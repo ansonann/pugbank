@@ -470,6 +470,19 @@
     .liquid-nav-btn:active {
       transform: scale(0.92);
     }
+
+    /* Mobile 60fps Performance: Lightweight list card without expensive per-item backdrop-filter */
+    .track-card {
+      background: rgba(19, 19, 24, 0.94);
+      border: 1px solid rgba(229, 193, 133, 0.13);
+      content-visibility: auto;
+      contain-intrinsic-size: auto 108px;
+      contain: layout style paint;
+    }
+    .tx-card {
+      background: rgba(19, 19, 24, 0.92);
+      border: 1px solid rgba(229, 193, 133, 0.12);
+    }
   </style>
 </head>
 <body class="vinyl-bg min-h-screen font-sans antialiased selection:bg-loverpink/30">
@@ -880,7 +893,7 @@
         <div class="space-y-2.5">
           <div class="relative">
             <i data-lucide="search" class="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-            <input id="trackSearch" oninput="renderTracks()" type="text" placeholder="搜尋編號、關鍵字或難度（如：高雄、音樂劇、色色、史詩）" class="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-zinc-900/90 border border-zinc-800 text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-champagne" />
+            <input id="trackSearch" oninput="debouncedRenderTracks()" type="text" placeholder="搜尋編號、關鍵字或難度（如：高雄、音樂劇、色色、史詩）" class="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-zinc-900/90 border border-zinc-800 text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-champagne" />
           </div>
 
           <div class="flex items-center justify-between gap-2">
@@ -1757,7 +1770,7 @@
         const amtSign = tx.amount > 0 ? `+${tx.amount}` : `${tx.amount}`;
         const timeStr = tx.created_at ? new Date(tx.created_at).toLocaleDateString('zh-TW', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
         return `
-          <div class="glass-card rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-3">
+          <div class="tx-card rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-3">
             <div class="flex items-center gap-2.5 min-w-0">
               <div class="w-8 h-8 rounded-full bg-zinc-900 border border-zinc-800 flex items-center justify-center text-sm shrink-0">${actor.emoji}</div>
               <div class="min-w-0">
@@ -1788,6 +1801,34 @@
       `).join('');
     }
 
+    let trackVisibleLimit = 20;
+    let _trackSearchTimer = null;
+
+    function debouncedRenderTracks() {
+      clearTimeout(_trackSearchTimer);
+      _trackSearchTimer = setTimeout(() => {
+        trackVisibleLimit = 20;
+        renderTracks();
+      }, 120);
+    }
+
+    function setTrackCategory(cat) {
+      currentCategory = cat;
+      trackVisibleLimit = 20;
+      renderTracks();
+    }
+
+    function setTrackStatusFilter(status) {
+      currentStatusFilter = status;
+      trackVisibleLimit = 20;
+      renderTracks();
+    }
+
+    function loadMoreTracks() {
+      trackVisibleLimit += 25;
+      renderTracks();
+    }
+
     function renderTracks() {
       const statusOpts = [
         { key: 'all', label: '全部' },
@@ -1795,12 +1836,12 @@
         { key: 'done', label: '已完成' }
       ];
       document.getElementById('trackStatusFilters').innerHTML = statusOpts.map((s) => `
-        <button onclick="currentStatusFilter='${s.key}'; renderTracks();" class="px-2.5 py-1 rounded-lg text-[11px] font-medium transition ${currentStatusFilter === s.key ? 'bg-zinc-200 text-obsidian font-bold' : 'bg-zinc-900 text-zinc-400 border border-zinc-800'}">${s.label}</button>
+        <button onclick="setTrackStatusFilter('${s.key}')" class="px-2.5 py-1 rounded-lg text-[11px] font-medium transition ${currentStatusFilter === s.key ? 'bg-zinc-200 text-obsidian font-bold' : 'bg-zinc-900 text-zinc-400 border border-zinc-800'}">${s.label}</button>
       `).join('');
 
       const cats = ['全部', '音樂劇＆黑膠', '拍片＆咖啡廳', '旅行＆高雄', '親密＆微醺', '運動＆日常', '自訂曲目'];
       document.getElementById('trackCategories').innerHTML = cats.map((c) => `
-        <button onclick="currentCategory='${c}'; renderTracks();" class="px-3 py-1.5 rounded-full text-[11px] font-medium shrink-0 transition ${currentCategory === c ? 'bg-champagne text-obsidian font-bold' : 'glass-card text-zinc-400'}">${c}</button>
+        <button onclick="setTrackCategory('${c}')" class="px-3 py-1.5 rounded-full text-[11px] font-medium shrink-0 transition ${currentCategory === c ? 'bg-champagne text-obsidian font-bold' : 'bg-zinc-900/90 border border-zinc-800 text-zinc-400'}">${c}</button>
       `).join('');
 
       const q = (document.getElementById('trackSearch').value || '').trim().toLowerCase();
@@ -1816,18 +1857,23 @@
         return matchStatus && matchCat && matchQ;
       });
 
-      document.getElementById('trackMatchCount').textContent = `顯示 ${filtered.length} 項`;
+      const visibleItems = q ? filtered : filtered.slice(0, trackVisibleLimit);
+      const remaining = filtered.length - visibleItems.length;
+      document.getElementById('trackMatchCount').textContent = remaining > 0
+        ? `顯示 ${visibleItems.length} / ${filtered.length} 項`
+        : `共 ${filtered.length} 項`;
 
       if (!filtered.length) {
-        document.getElementById('tracksList').innerHTML = '<div class="glass-card rounded-2xl p-6 text-center text-xs text-zinc-500">找不到符合條件的曲目，試著換個關鍵字或直接「新增自訂事件」！</div>';
+        document.getElementById('tracksList').innerHTML = '<div class="track-card rounded-2xl p-6 text-center text-xs text-zinc-500">找不到符合條件的曲目，試著換個關鍵字或直接「新增自訂事件」！</div>';
+        renderPolaroidWall();
         return;
       }
 
-      document.getElementById('tracksList').innerHTML = filtered.map((t) => {
+      const cardsHtml = visibleItems.map((t) => {
         const diffCls = DIFF_STYLE[t.difficulty] || DIFF_STYLE['中級'];
         const safeJsTitle = t.title.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
         return `
-          <div class="glass-card rounded-2xl p-3.5 space-y-2.5 transition ${t.completed ? 'opacity-65 border-emerald-500/30' : 'border-zinc-800/90'}">
+          <div class="track-card rounded-2xl p-3.5 space-y-2.5 ${t.completed ? 'opacity-65 border-emerald-500/30' : ''}">
             <div class="flex items-start gap-3">
               <div class="w-8 h-8 rounded-full flex items-center justify-center text-[10px] font-mono shrink-0 mt-0.5 ${t.completed ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-zinc-900 text-zinc-400 border border-zinc-800'}">
                 ${t.completed ? '✓' : String(t.id).padStart(3, '0')}
@@ -1844,8 +1890,8 @@
             </div>
             ${!t.completed ? `
               <div class="flex items-center justify-end gap-2 pt-1 border-t border-zinc-800/70">
-                <button onclick="openInviteModal('${safeJsTitle}', ${t.id})" class="px-3 py-1.5 rounded-lg bg-loverpink/10 hover:bg-loverpink/20 border border-loverpink/30 text-loverpink text-[11px] font-medium active:scale-95 transition">💌 邀對方</button>
-                <button onclick="completeTrack(${t.id})" class="px-3 py-1.5 rounded-lg bg-champagne/15 hover:bg-champagne/25 border border-champagne/35 text-champagne text-[11px] font-semibold active:scale-95 transition">✓ 完成領分</button>
+                <button onclick="openInviteModal('${safeJsTitle}', ${t.id})" class="px-3 py-1.5 rounded-lg bg-loverpink/10 border border-loverpink/30 text-loverpink text-[11px] font-medium active:scale-95">💌 邀對方</button>
+                <button onclick="completeTrack(${t.id})" class="px-3 py-1.5 rounded-lg bg-champagne/15 border border-champagne/35 text-champagne text-[11px] font-semibold active:scale-95">✓ 完成領分</button>
               </div>
             ` : `
               <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-zinc-800/70">
@@ -1856,7 +1902,15 @@
           </div>
         `;
       }).join('');
-      renderPolaroidWall();
+
+      const loadMoreHtml = remaining > 0 ? `
+        <button onclick="loadMoreTracks()" class="w-full py-3 rounded-2xl bg-zinc-900/90 border border-champagne/30 text-champagne text-xs font-semibold active:scale-[0.98] transition">
+          載入更多曲目（還有 ${remaining} 項）
+        </button>
+      ` : '';
+
+      document.getElementById('tracksList').innerHTML = cardsHtml + loadMoreHtml;
+      if (trackViewMode === 'wall') renderPolaroidWall();
     }
 
     function renderCoupons() {
