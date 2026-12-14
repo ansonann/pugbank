@@ -40,10 +40,15 @@ create table if not exists public.bucket_items (
   completed_by text
 );
 
--- 若舊表已存在，補上新欄位
+-- 若舊表已存在，補上新欄位（難度、自訂、回憶拍立得照片與心得、共同基金夢想目標）
 alter table public.bucket_items add column if not exists difficulty text not null default '中級';
 alter table public.bucket_items add column if not exists is_custom boolean not null default false;
 alter table public.bucket_items add column if not exists created_by text not null default 'system';
+alter table public.bucket_items add column if not exists photo_data text default '';
+alter table public.bucket_items add column if not exists memory_note text default '';
+
+alter table public.bank_state add column if not exists dream_title text not null default '✈️ 雙人出國看劇旅行基金';
+alter table public.bank_state add column if not exists dream_target integer not null default 2000;
 
 create table if not exists public.date_invitations (
   id uuid primary key default gen_random_uuid(),
@@ -311,7 +316,12 @@ begin
 end;
 $$;
 
-create or replace function public.complete_bucket_item(p_item_id integer)
+drop function if exists public.complete_bucket_item(integer);
+create or replace function public.complete_bucket_item(
+  p_item_id integer,
+  p_memory_note text default '',
+  p_photo_data text default ''
+)
 returns jsonb
 language plpgsql
 security definer
@@ -329,7 +339,11 @@ begin
   if v_item.completed then return jsonb_build_object('status', 'already_completed'); end if;
 
   update public.bucket_items
-  set completed = true, completed_at = now(), completed_by = v_my_role
+  set completed = true,
+      completed_at = now(),
+      completed_by = v_my_role,
+      memory_note = coalesce(p_memory_note, ''),
+      photo_data = coalesce(p_photo_data, '')
   where id = p_item_id;
 
   update public.profiles set points = points + v_item.fox_reward, updated_at = now() where role = 'fox';
@@ -338,6 +352,60 @@ begin
 
   insert into public.transactions (actor_role, action_type, title, amount, target, note)
   values (v_my_role, 'bucket_complete', '解鎖 Track #' || lpad(v_item.id::text, 3, '0') || ' ' || v_item.title, v_item.joint_reward, 'joint', '難易度：' || v_item.difficulty || ' · 雙方各 +' || v_item.fox_reward);
+
+  return jsonb_build_object('status', 'ok');
+end;
+$$;
+
+-- 補傳／編輯曲目回憶拍立得照片與心得
+create or replace function public.update_bucket_memory(
+  p_item_id integer,
+  p_memory_note text default '',
+  p_photo_data text default null
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_my_role text;
+begin
+  select role into v_my_role from public.profiles where id = auth.uid();
+  if v_my_role is null then raise exception '未綁定的帳號'; end if;
+
+  update public.bucket_items
+  set memory_note = coalesce(p_memory_note, memory_note),
+      photo_data = coalesce(p_photo_data, photo_data)
+  where id = p_item_id;
+
+  return jsonb_build_object('status', 'ok');
+end;
+$$;
+
+-- 更新雙人共同基金夢想目標
+create or replace function public.update_dream_goal(
+  p_title text,
+  p_target integer
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_my_role text;
+begin
+  select role into v_my_role from public.profiles where id = auth.uid();
+  if v_my_role is null then raise exception '未綁定的帳號'; end if;
+  if trim(coalesce(p_title, '')) = '' then raise exception '請輸入夢想目標名稱'; end if;
+  if p_target is null or p_target < 100 or p_target > 100000 then raise exception '目標分數請設在 100～100000 之間'; end if;
+
+  update public.bank_state
+  set dream_title = trim(p_title),
+      dream_target = p_target,
+      updated_at = now()
+  where id = 1;
 
   return jsonb_build_object('status', 'ok');
 end;
@@ -455,7 +523,9 @@ grant execute on function public.transfer_points(text, integer, text) to authent
 grant execute on function public.award_partner_task(text, integer, text) to authenticated;
 grant execute on function public.redeem_coupon(text, text, integer) to authenticated;
 grant execute on function public.use_coupon(uuid) to authenticated;
-grant execute on function public.complete_bucket_item(integer) to authenticated;
+grant execute on function public.complete_bucket_item(integer, text, text) to authenticated;
+grant execute on function public.update_bucket_memory(integer, text, text) to authenticated;
+grant execute on function public.update_dream_goal(text, integer) to authenticated;
 grant execute on function public.add_custom_bucket_item(text, text, text, integer, integer) to authenticated;
 grant execute on function public.create_invitation(text, integer, text, text) to authenticated;
 grant execute on function public.respond_invitation(uuid, text) to authenticated;
