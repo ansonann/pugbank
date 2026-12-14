@@ -1,0 +1,25 @@
+{
+  "name": "小巴銀行 PUG BANK · Lover Vinyl",
+  "short_name": "小巴銀行",
+  "description": "小巴銀行專屬黑膠告白卡與雙人戀愛積分 App",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#09090b",
+  "theme_color": "#09090b",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

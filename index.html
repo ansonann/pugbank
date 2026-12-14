@@ -1,0 +1,1496 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>小巴銀行 PUG BANK · Lover Vinyl</title>
+
+  <!-- PWA / App-like Full Screen (No URL Bar) -->
+  <meta name="application-name" content="小巴銀行" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="小巴銀行" />
+  <meta name="theme-color" content="#09090b" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
+
+  <!-- Fonts & Libraries -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./config.js"></script>
+  <script src="./tracks_seed.js"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans TC"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif']
+          },
+          colors: {
+            obsidian: '#09090b',
+            vinyl: '#111115',
+            champagne: '#e5c185',
+            rosegold: '#d49a89',
+            loverpink: '#f472b6'
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --sat: env(safe-area-inset-top, 0px);
+      --sab: env(safe-area-inset-bottom, 0px);
+    }
+    html, body {
+      background-color: #09090b;
+      color: #f4f4f5;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+      user-select: none;
+    }
+    .vinyl-bg {
+      background:
+        radial-gradient(circle at 85% 12%, rgba(212, 154, 137, 0.12), transparent 42%),
+        radial-gradient(circle at 12% 80%, rgba(244, 114, 182, 0.08), transparent 45%),
+        repeating-radial-gradient(circle at 50% -10%, rgba(255,255,255,0.018) 0px, rgba(255,255,255,0.018) 1px, transparent 1px, transparent 7px),
+        #09090b;
+    }
+    .glass-card {
+      background: rgba(20, 20, 25, 0.78);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(229, 193, 133, 0.14);
+    }
+    .gold-gradient-text {
+      background: linear-gradient(135deg, #f3d9a4 0%, #d49a89 55%, #f472b6 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .card-scene { perspective: 1200px; }
+    .card-3d {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 85.6 / 54;
+      transform-style: preserve-3d;
+      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: pointer;
+    }
+    .card-3d.is-flipped { transform: rotateY(180deg); }
+    .card-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 22px 45px -12px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(229, 193, 133, 0.25);
+    }
+    .card-face-back { transform: rotateY(180deg); }
+    @keyframes spinSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    .spin-vinyl { animation: spinSlow 24s linear infinite; }
+    .safe-top { padding-top: calc(var(--sat) + 12px); }
+    .safe-bottom { padding-bottom: calc(var(--sab) + 10px); }
+    .main-pad-bottom { padding-bottom: calc(var(--sab) + 92px); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Clean SVG Envelope Opening Ceremony (Zero clip-path tearing) */
+    .env-stage {
+      perspective: 1100px;
+      padding-top: 96px;
+      padding-bottom: 10px;
+    }
+    .env-wrap {
+      position: relative;
+      width: 308px;
+      height: 196px;
+      margin: 0 auto;
+      cursor: pointer;
+    }
+    .env-back-layer {
+      position: absolute;
+      inset: 0;
+      border-radius: 14px;
+      background: linear-gradient(155deg, #17171e 0%, #0b0b0f 100%);
+      border: 1px solid rgba(229, 193, 133, 0.35);
+      box-shadow: 0 26px 55px -10px rgba(0, 0, 0, 0.9), 0 0 28px rgba(212, 154, 137, 0.14);
+      z-index: 10;
+    }
+    .env-card-layer {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      top: 12px;
+      aspect-ratio: 85.6 / 54;
+      border-radius: 12px;
+      overflow: hidden;
+      z-index: 20;
+      opacity: 0;
+      transform: translateY(8px) scale(0.95);
+      transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease, box-shadow 0.6s ease;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.75);
+      border: 1px solid rgba(229, 193, 133, 0.45);
+      pointer-events: none;
+    }
+    .env-wrap.step-pull .env-card-layer {
+      opacity: 1;
+      transform: translateY(-136px) scale(1.0);
+    }
+    .env-wrap.step-show .env-card-layer {
+      z-index: 45;
+      opacity: 1;
+      transform: translateY(-62px) scale(1.06);
+      box-shadow: 0 24px 55px rgba(0, 0, 0, 0.9), 0 0 32px rgba(212, 154, 137, 0.38);
+    }
+    .env-front-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 30;
+      pointer-events: none;
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    .env-flap-layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 112px;
+      transform-origin: top center;
+      transition: transform 0.58s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 40;
+      pointer-events: none;
+    }
+    .env-wrap.step-flap .env-flap-layer {
+      transform: rotateX(180deg);
+    }
+    .env-wrap.step-pull .env-flap-layer,
+    .env-wrap.step-show .env-flap-layer {
+      transform: rotateX(180deg);
+      z-index: 15;
+    }
+    .env-seal-layer {
+      position: absolute;
+      left: 50%;
+      top: 98px;
+      transform: translate(-50%, -50%);
+      z-index: 50;
+      transition: opacity 0.28s ease, transform 0.28s ease;
+    }
+    .env-wrap.step-flap .env-seal-layer {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.55);
+      pointer-events: none;
+    }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up {
+      animation: fadeSlideUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+  </style>
+</head>
+<body class="vinyl-bg min-h-screen font-sans antialiased selection:bg-loverpink/30">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed left-1/2 -translate-x-1/2 z-[130] px-4 py-2.5 rounded-full glass-card border border-champagne/40 text-xs font-medium text-zinc-100 shadow-2xl transition-all duration-300 opacity-0 pointer-events-none max-w-[90vw] text-center" style="top: calc(var(--sat) + 14px);"></div>
+
+  <!-- ========================================================= -->
+  <!-- 1. LOGIN SCREEN (Identity Binding per Phone)              -->
+  <!-- ========================================================= -->
+  <section id="loginScreen" class="hidden fixed inset-0 z-[90] vinyl-bg flex flex-col justify-center px-6 safe-top safe-bottom overflow-y-auto">
+    <div class="max-w-sm w-full mx-auto">
+      <div class="flex flex-col items-center text-center mb-8">
+        <div class="relative w-24 h-24 mb-4">
+          <div class="absolute inset-0 rounded-full bg-gradient-to-tr from-champagne/30 to-loverpink/30 blur-xl"></div>
+          <img src="./icon-192.png" alt="小巴銀行" class="relative w-24 h-24 rounded-full border border-champagne/40 shadow-2xl spin-vinyl" />
+        </div>
+        <p class="text-[11px] tracking-[0.28em] uppercase text-champagne/80 mb-1">PUG BANK · LOVER VINYL</p>
+        <h1 class="text-2xl font-bold tracking-wide text-zinc-100">小巴銀行身分驗證</h1>
+        <p class="text-xs text-zinc-400 mt-1.5">每支手機各自綁定專屬身分，登入一次後將永久記憶</p>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3 mb-5">
+        <button type="button" id="pickHusky" onclick="selectLoginRole('husky')" class="role-pick-btn glass-card rounded-2xl p-4 text-left transition-all border-2 border-champagne/80 bg-champagne/10">
+          <div class="text-2xl mb-1.5">🐺</div>
+          <div class="font-bold text-sm text-zinc-100">大狗</div>
+          <div class="text-[11px] text-zinc-400 mt-0.5">TZU CHUN KAO</div>
+        </button>
+        <button type="button" id="pickFox" onclick="selectLoginRole('fox')" class="role-pick-btn glass-card rounded-2xl p-4 text-left transition-all border border-zinc-800">
+          <div class="text-2xl mb-1.5">🦊</div>
+          <div class="font-bold text-sm text-zinc-100">小狐狸</div>
+          <div class="text-[11px] text-zinc-400 mt-0.5">發卡行長 · FOX</div>
+        </button>
+      </div>
+
+      <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs text-zinc-400 mb-1.5">專屬密碼</label>
+          <input id="loginPassword" type="password" required autocomplete="current-password" placeholder="請輸入你的專屬密碼" class="w-full px-4 py-3.5 rounded-xl bg-zinc-900/90 border border-zinc-700/80 text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-champagne transition" />
+        </div>
+        <button id="loginSubmitBtn" type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-champagne via-rosegold to-loverpink text-obsidian font-bold text-sm tracking-wide shadow-lg shadow-rosegold/20 active:scale-[0.98] transition">
+          驗證身分並進入銀行
+        </button>
+        <p id="loginError" class="text-xs text-rose-400 text-center min-h-[16px]"></p>
+      </form>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- 2. 3D ENVELOPE ACTIVATION CEREMONY OVERLAY                -->
+  <!-- ========================================================= -->
+  <section id="ceremonyOverlay" class="hidden fixed inset-0 z-[100] vinyl-bg flex flex-col items-center justify-center px-6 safe-top safe-bottom overflow-y-auto">
+    <div class="max-w-sm w-full mx-auto text-center py-6">
+      <p class="text-[11px] tracking-[0.3em] uppercase text-champagne/80 mb-1.5">SPECIAL DELIVERY · 2026.12.18</p>
+      <h2 class="text-2xl font-bold gold-gradient-text mb-1">小巴銀行・專屬開卡信函</h2>
+      <p class="text-xs text-zinc-400">致 TZU CHUN KAO · Lover Vinyl Edition</p>
+
+      <!-- Clean SVG Animated Envelope -->
+      <div class="env-stage">
+        <div id="envelopeWrap" class="env-wrap" onclick="openEnvelopeCeremony()">
+          <!-- 1. Back of Envelope -->
+          <div class="env-back-layer"></div>
+
+          <!-- 2. Real Card tucked inside & sliding out -->
+          <div class="env-card-layer">
+            <img src="./正面.jpeg" alt="小巴銀行黑膠卡正面" class="w-full h-full object-cover" />
+          </div>
+
+          <!-- 3. Crisp SVG Front Pocket -->
+          <svg class="env-front-svg" viewBox="0 0 308 196" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="envLeft" x1="0" y1="0" x2="154" y2="196" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#1b1b23"/>
+                <stop offset="100%" stop-color="#0f0f14"/>
+              </linearGradient>
+              <linearGradient id="envRight" x1="308" y1="0" x2="154" y2="196" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#17171f"/>
+                <stop offset="100%" stop-color="#0d0d12"/>
+              </linearGradient>
+              <linearGradient id="envBottom" x1="154" y1="90" x2="154" y2="196" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#15151c"/>
+                <stop offset="100%" stop-color="#09090d"/>
+              </linearGradient>
+            </defs>
+            <polygon points="0,0 154,104 0,196" fill="url(#envLeft)" />
+            <polygon points="308,0 154,104 308,196" fill="url(#envRight)" />
+            <polygon points="0,196 154,92 308,196" fill="url(#envBottom)" />
+            <path d="M0 0 L154 104 L308 0" stroke="#e5c185" stroke-opacity="0.22" stroke-width="1"/>
+            <path d="M0 196 L154 92 L308 196" stroke="#d49a89" stroke-opacity="0.32" stroke-width="1"/>
+            <rect x="0.5" y="0.5" width="307" height="195" rx="13.5" stroke="#e5c185" stroke-opacity="0.32"/>
+            <text x="16" y="180" fill="#e5c185" fill-opacity="0.6" font-size="9" letter-spacing="2.2" font-family="Georgia, serif">PUG BANK</text>
+            <text x="292" y="180" text-anchor="end" fill="#a1a1aa" fill-opacity="0.7" font-size="9" letter-spacing="1.5">TO: TZU CHUN</text>
+          </svg>
+
+          <!-- 4. Crisp SVG Top Flap -->
+          <div class="env-flap-layer">
+            <svg width="308" height="112" viewBox="0 0 308 112" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:block; filter: drop-shadow(0 6px 10px rgba(0,0,0,0.55));">
+              <defs>
+                <linearGradient id="envFlapGrad" x1="154" y1="0" x2="154" y2="112" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#22222b"/>
+                  <stop offset="100%" stop-color="#121218"/>
+                </linearGradient>
+              </defs>
+              <path d="M2 0 H306 L154 108 Z" fill="url(#envFlapGrad)" stroke="#e5c185" stroke-opacity="0.35" stroke-width="1"/>
+            </svg>
+          </div>
+
+          <!-- 5. Rose-Gold Pug Wax Seal -->
+          <div class="env-seal-layer">
+            <div class="w-16 h-16 rounded-full bg-gradient-to-br from-champagne via-rosegold to-amber-700 p-[2.5px] shadow-[0_8px_24px_rgba(212,154,137,0.45)] active:scale-95 transition">
+              <div class="w-full h-full rounded-full bg-obsidian flex items-center justify-center">
+                <img src="./icon-192.png" alt="封蠟" class="w-12 h-12 rounded-full" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <p id="envelopeHint" class="text-xs tracking-[0.2em] text-champagne/90 font-medium animate-pulse mt-1">
+        輕觸封蠟・拆開專屬黑膠信封
+      </p>
+
+      <!-- Confession Message (Revealed after envelope opens) -->
+      <div id="confessionBlock" class="hidden mt-4 glass-card rounded-2xl p-5 text-left border border-champagne/25 space-y-3 animate-fade-up">
+        <p class="text-xs text-champagne font-medium tracking-wider">致 2026/09/07 遇見的大狗：</p>
+        <p class="text-[13px] leading-relaxed text-zinc-300">
+          從高雄到台北、從 Tinder 配對到一起聊《三個不結婚的女人》，每次跟你相處都像放上一張最喜歡的《Lover》黑膠——這張小巴銀行專屬卡，是我想正式邀請你一起把接下來的 100 件事慢慢完成的證明。
+        </p>
+        <p class="text-[11px] text-zinc-400 border-t border-zinc-800 pt-2.5">
+          「經持卡人簽名開卡即代表正式開始交往，享終身免年費、無限額度偏愛與專屬積分兌換權益。」
+        </p>
+        <button id="activateBtn" onclick="confirmActivation()" class="w-full mt-2 py-3.5 rounded-xl bg-gradient-to-r from-champagne via-rosegold to-loverpink text-obsidian font-bold text-sm shadow-lg active:scale-[0.98] transition">
+          我願意・正式簽署開卡 ✨
+        </button>
+      </div>
+
+      <button id="skipPreviewBtn" onclick="closeCeremonyOnly()" class="hidden mt-4 text-xs text-zinc-500 underline underline-offset-4">
+        關閉預覽回到主畫面
+      </button>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- 3. MAIN APP SHELL                                         -->
+  <!-- ========================================================= -->
+  <div id="appShell" class="hidden max-w-md mx-auto min-h-screen flex flex-col">
+
+    <!-- Top Header -->
+    <header class="sticky top-0 z-40 safe-top pb-3 px-5 bg-obsidian/80 backdrop-blur-xl border-b border-zinc-900/90 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <img src="./icon-192.png" alt="小巴銀行" class="w-8 h-8 rounded-full border border-champagne/40" />
+        <div>
+          <div class="text-sm font-bold tracking-wider text-zinc-100 leading-tight">小巴銀行 <span class="text-[10px] font-serif text-champagne font-normal">PUG BANK</span></div>
+          <div id="connectionBadge" class="text-[10px] text-zinc-400 flex items-center gap-1">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block"></span>
+            <span>即時雲端同步</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="identityPill" class="px-3 py-1.5 rounded-full glass-card border border-champagne/30 flex items-center gap-1.5 text-xs font-medium text-champagne">
+        <span id="myEmoji">🐺</span>
+        <span id="myNameLabel">大狗</span>
+      </div>
+    </header>
+
+    <!-- Demo Mode Banner -->
+    <div id="demoBanner" class="hidden mx-5 mt-3 px-3.5 py-2.5 rounded-xl bg-amber-500/10 border border-amber-400/30 text-[11px] text-amber-200 leading-relaxed">
+      <strong>本機預覽模式</strong>：尚未填入 <code class="text-champagne">config.js</code> 金鑰，目前先載入完整 100 件事與所有互動功能供試玩。
+    </div>
+
+    <!-- PWA Add-to-Home-Screen Guide -->
+    <div id="pwaInstallBanner" class="hidden mx-5 mt-3 px-3.5 py-2.5 rounded-xl glass-card border border-champagne/25 flex items-start justify-between gap-3">
+      <div class="text-[11px] text-zinc-300 leading-relaxed">
+        <span class="text-champagne font-semibold">像原生 App 一樣全螢幕打開：</span>
+        點瀏覽器下方「分享 ⎋」→「<strong>加入主畫面</strong>」，以後從桌面開啟就不會有網址列！
+      </div>
+      <button onclick="dismissInstallBanner()" class="text-zinc-500 hover:text-zinc-300 p-0.5"><i data-lucide="x" class="w-4 h-4"></i></button>
+    </div>
+
+    <!-- Main Scrollable Content -->
+    <main class="flex-1 px-5 pt-4 main-pad-bottom space-y-5">
+
+      <!-- ==================== TAB 1: HOME ==================== -->
+      <div id="tab-home" class="tab-panel space-y-5">
+
+        <!-- Live Incoming / Upcoming Date Invitations Banner -->
+        <div id="homeInvitationsBox" class="hidden space-y-2.5"></div>
+
+        <!-- Days Counter Strip -->
+        <div class="glass-card rounded-2xl px-4 py-3 flex items-center justify-between">
+          <div>
+            <div id="dayCounterLabel" class="text-[11px] text-zinc-400">距離 2026/12/18 正式交往</div>
+            <div id="dayCounterValue" class="text-lg font-bold gold-gradient-text mt-0.5">倒數 4 天</div>
+          </div>
+          <div class="text-right">
+            <div class="text-[10px] tracking-widest uppercase text-zinc-500">CARD STATUS</div>
+            <div id="cardStatusBadge" class="text-xs font-medium text-champagne mt-0.5">● Lover Vinyl 啟用中</div>
+          </div>
+        </div>
+
+        <!-- 3D Flippable Physical Card -->
+        <div>
+          <div class="card-scene">
+            <div id="vinylCard3D" class="card-3d" onclick="this.classList.toggle('is-flipped')">
+              <div class="card-face">
+                <img src="./正面.jpeg" alt="小巴銀行正面" class="w-full h-full object-cover" />
+              </div>
+              <div class="card-face card-face-back">
+                <img src="./背面.jpeg" alt="小巴銀行背面" class="w-full h-full object-cover" />
+              </div>
+            </div>
+          </div>
+          <p class="text-center text-[11px] text-zinc-500 mt-2.5 flex items-center justify-center gap-1.5">
+            <i data-lucide="refresh-cw" class="w-3 h-3 text-champagne/70"></i> 輕觸卡片翻面檢視背面簽名與專屬卡號
+          </p>
+        </div>
+
+        <!-- Balances Grid -->
+        <div class="grid grid-cols-2 gap-3">
+          <div class="glass-card rounded-2xl p-4 border-champagne/30">
+            <div class="text-[11px] text-zinc-400 flex items-center justify-between">
+              <span>我的積分餘額</span>
+              <span id="balMyEmoji">🐺</span>
+            </div>
+            <div id="balMyPoints" class="text-2xl font-bold text-zinc-100 mt-1.5 tracking-tight">200 <span class="text-xs font-normal text-champagne">pts</span></div>
+            <div id="balMyName" class="text-[10px] text-zinc-500 mt-1">大狗帳戶</div>
+          </div>
+
+          <div class="glass-card rounded-2xl p-4">
+            <div class="text-[11px] text-zinc-400 flex items-center justify-between">
+              <span>對方的餘額</span>
+              <span id="balPartnerEmoji">🦊</span>
+            </div>
+            <div id="balPartnerPoints" class="text-2xl font-bold text-zinc-200 mt-1.5 tracking-tight">200 <span class="text-xs font-normal text-zinc-400">pts</span></div>
+            <div id="balPartnerName" class="text-[10px] text-zinc-500 mt-1">小狐狸帳戶</div>
+          </div>
+        </div>
+
+        <!-- Joint Fund Card -->
+        <div class="glass-card rounded-2xl p-4 flex items-center justify-between bg-gradient-to-r from-zinc-900/90 to-rosegold/10 border-rosegold/25">
+          <div>
+            <div class="text-[11px] text-rosegold font-medium flex items-center gap-1.5">
+              <i data-lucide="disc" class="w-3.5 h-3.5 spin-vinyl"></i> 雙人共同夢想基金
+            </div>
+            <div id="balJointFund" class="text-2xl font-bold text-zinc-100 mt-1">520 <span class="text-xs font-normal text-rosegold">pts</span></div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="openInviteModal('', null)" class="px-3 py-2.5 rounded-xl bg-loverpink/15 hover:bg-loverpink/25 border border-loverpink/40 text-loverpink text-xs font-semibold active:scale-95 transition flex items-center gap-1">
+              <span>💌</span> 約會
+            </button>
+            <button onclick="openTransferModal()" class="px-3 py-2.5 rounded-xl bg-champagne/15 hover:bg-champagne/25 border border-champagne/40 text-champagne text-xs font-semibold active:scale-95 transition flex items-center gap-1">
+              <span>💸</span> 轉帳
+            </button>
+          </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div>
+          <div class="flex items-center justify-between mb-2.5">
+            <h3 class="text-xs font-semibold tracking-wider uppercase text-zinc-400">近期交易明細</h3>
+            <span class="text-[10px] text-zinc-500">最新 15 筆</span>
+          </div>
+          <div id="txList" class="space-y-2"></div>
+        </div>
+      </div>
+
+      <!-- ==================== TAB 2: AWARD PARTNER ==================== -->
+      <div id="tab-award" class="tab-panel hidden space-y-4">
+        <div class="glass-card rounded-2xl p-4 border-rosegold/25">
+          <div class="text-xs text-champagne font-semibold mb-1">💝 頒發暖心積分給 <span id="awardPartnerNameLabel">小狐狸</span></div>
+          <p class="text-[11px] text-zinc-400 leading-relaxed">
+            你的手機已綁定專屬身分，點擊下方任務會直接把積分發給對方（無法幫自己刷分喔！）。
+          </p>
+        </div>
+
+        <div id="presetTasksGrid" class="grid grid-cols-1 gap-2.5"></div>
+
+        <div class="glass-card rounded-2xl p-4 space-y-3">
+          <div class="text-xs font-semibold text-zinc-200">✨ 自訂暖心獎賞</div>
+          <input id="customTaskTitle" type="text" placeholder="例如：幫我拍超帥照片、排戲完接送" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900/90 border border-zinc-800 text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-champagne" />
+          <div class="flex items-center gap-2">
+            <input id="customTaskAmount" type="number" min="1" max="500" value="20" class="w-24 px-3.5 py-2.5 rounded-xl bg-zinc-900/90 border border-zinc-800 text-xs text-zinc-100 focus:outline-none focus:border-champagne" />
+            <button onclick="submitCustomAward()" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-champagne to-rosegold text-obsidian font-bold text-xs active:scale-[0.98] transition">
+              立即發送積分給對方
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== TAB 3: 100+ TRACKS & INVITES ==================== -->
+      <div id="tab-tracks" class="tab-panel hidden space-y-4">
+        <!-- Invitations Strip inside Tracks Tab -->
+        <div id="tracksInvitationsBox" class="hidden space-y-2.5"></div>
+
+        <!-- Progress + Quick Actions -->
+        <div class="glass-card rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="text-sm font-bold text-zinc-100">我們的 100+ 首戀愛曲目</div>
+              <div class="text-[11px] text-zinc-400">依難易度分級給分 · 支援自訂事件與約會邀請</div>
+            </div>
+            <div id="trackProgressText" class="text-lg font-bold gold-gradient-text">0 / 100</div>
+          </div>
+          <div class="w-full h-2 rounded-full bg-zinc-900 overflow-hidden">
+            <div id="trackProgressBar" class="h-full bg-gradient-to-r from-champagne via-rosegold to-loverpink transition-all duration-500" style="width: 0%"></div>
+          </div>
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button onclick="openCustomTrackModal()" class="py-2 px-3 rounded-xl bg-champagne/15 border border-champagne/35 text-champagne text-xs font-semibold flex items-center justify-center gap-1.5 active:scale-95 transition">
+              <span>➕</span> 新增自訂事件
+            </button>
+            <button onclick="openInviteModal('', null)" class="py-2 px-3 rounded-xl bg-loverpink/15 border border-loverpink/35 text-loverpink text-xs font-semibold flex items-center justify-center gap-1.5 active:scale-95 transition">
+              <span>💌</span> 提出約會邀請
+            </button>
+          </div>
+        </div>
+
+        <!-- Search Bar + Status Filter + Category Filter -->
+        <div class="space-y-2.5">
+          <div class="relative">
+            <i data-lucide="search" class="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input id="trackSearch" oninput="renderTracks()" type="text" placeholder="搜尋編號、關鍵字或難度（如：高雄、音樂劇、色色、史詩）" class="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-zinc-900/90 border border-zinc-800 text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-champagne" />
+          </div>
+
+          <div class="flex items-center justify-between gap-2">
+            <div id="trackStatusFilters" class="flex gap-1.5"></div>
+            <span id="trackMatchCount" class="text-[10px] text-zinc-500 shrink-0"></span>
+          </div>
+
+          <div id="trackCategories" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+        </div>
+
+        <div id="tracksList" class="space-y-2.5"></div>
+      </div>
+
+      <!-- ==================== TAB 4: COUPONS & SETTINGS ==================== -->
+      <div id="tab-coupons" class="tab-panel hidden space-y-5">
+        <div>
+          <h3 class="text-xs font-semibold tracking-wider uppercase text-zinc-400 mb-2.5">特權兌換商城（扣自己的積分）</h3>
+          <div id="couponShopGrid" class="grid grid-cols-2 gap-2.5"></div>
+        </div>
+
+        <div>
+          <h3 class="text-xs font-semibold tracking-wider uppercase text-zinc-400 mb-2.5">已兌換票券夾</h3>
+          <div id="ownedCouponsList" class="space-y-2"></div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4 space-y-3 border-zinc-800">
+          <h3 class="text-xs font-semibold tracking-wider uppercase text-zinc-400">銀行與卡片設定</h3>
+          <button onclick="openCeremony(true)" class="w-full py-2.5 px-3.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-xs text-zinc-200 flex items-center justify-between transition">
+            <span class="flex items-center gap-2"><i data-lucide="sparkles" class="w-4 h-4 text-champagne"></i> 重播黑膠開卡儀式</span>
+            <i data-lucide="chevron-right" class="w-4 h-4 text-zinc-500"></i>
+          </button>
+          <button id="logoutBtn" onclick="handleLogout()" class="w-full py-2.5 px-3.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/20 text-xs text-rose-300 flex items-center justify-between transition">
+            <span class="flex items-center gap-2"><i data-lucide="log-out" class="w-4 h-4"></i> 登出此裝置帳號</span>
+            <i data-lucide="chevron-right" class="w-4 h-4 text-rose-400/60"></i>
+          </button>
+        </div>
+      </div>
+
+    </main>
+
+    <!-- Bottom Native-Style Tab Bar -->
+    <nav class="fixed bottom-0 left-0 right-0 z-40 bg-obsidian/90 backdrop-blur-xl border-t border-zinc-900 safe-bottom">
+      <div class="max-w-md mx-auto grid grid-cols-4 pt-2">
+        <button onclick="switchTab('home')" data-tab="home" class="nav-btn relative flex flex-col items-center gap-1 py-1 text-champagne">
+          <i data-lucide="credit-card" class="w-5 h-5"></i>
+          <span class="text-[10px] font-medium">卡片</span>
+          <span id="homeInviteDot" class="hidden absolute top-0.5 right-6 w-2 h-2 rounded-full bg-loverpink"></span>
+        </button>
+        <button onclick="switchTab('award')" data-tab="award" class="nav-btn flex flex-col items-center gap-1 py-1 text-zinc-500">
+          <i data-lucide="heart" class="w-5 h-5"></i>
+          <span class="text-[10px] font-medium">獎賞對方</span>
+        </button>
+        <button onclick="switchTab('tracks')" data-tab="tracks" class="nav-btn relative flex flex-col items-center gap-1 py-1 text-zinc-500">
+          <i data-lucide="disc" class="w-5 h-5"></i>
+          <span class="text-[10px] font-medium">100 曲目</span>
+        </button>
+        <button onclick="switchTab('coupons')" data-tab="coupons" class="nav-btn flex flex-col items-center gap-1 py-1 text-zinc-500">
+          <i data-lucide="ticket" class="w-5 h-5"></i>
+          <span class="text-[10px] font-medium">特權券</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 4. TRANSFER MODAL                                         -->
+  <!-- ========================================================= -->
+  <div id="transferModal" class="hidden fixed inset-0 z-[110] bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+    <div class="w-full max-w-sm glass-card rounded-3xl p-5 border border-champagne/30 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-bold text-zinc-100">發起積分轉帳</h3>
+        <button onclick="closeTransferModal()" class="text-zinc-500 hover:text-zinc-200"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button type="button" id="tfTargetPartner" onclick="setTransferTarget('partner')" class="py-2.5 rounded-xl border border-champagne bg-champagne/15 text-xs font-semibold text-champagne">轉給對方</button>
+        <button type="button" id="tfTargetJoint" onclick="setTransferTarget('joint')" class="py-2.5 rounded-xl border border-zinc-800 bg-zinc-900 text-xs font-medium text-zinc-400">存入共同基金</button>
+      </div>
+      <div>
+        <label class="block text-xs text-zinc-400 mb-1">轉帳點數（將從你的帳戶扣除）</label>
+        <input id="tfAmount" type="number" min="1" value="50" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 text-sm text-zinc-100 focus:outline-none focus:border-champagne" />
+      </div>
+      <div>
+        <label class="block text-xs text-zinc-400 mb-1">備註（選填）</label>
+        <input id="tfNote" type="text" placeholder="例如：今天辛苦了 ❤️" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-champagne" />
+      </div>
+      <button onclick="submitTransfer()" class="w-full py-3 rounded-xl bg-gradient-to-r from-champagne via-rosegold to-loverpink text-obsidian font-bold text-sm active:scale-[0.98] transition">確認轉出</button>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 5. CUSTOM TRACK MODAL (Add Custom Item + Custom Points)   -->
+  <!-- ========================================================= -->
+  <div id="customTrackModal" class="hidden fixed inset-0 z-[110] bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+    <div class="w-full max-w-sm glass-card rounded-3xl p-5 border border-champagne/30 space-y-3.5">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-bold text-zinc-100">＋ 新增我們的自訂曲目</h3>
+        <button onclick="closeCustomTrackModal()" class="text-zinc-500 hover:text-zinc-200"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+
+      <div>
+        <label class="block text-xs text-zinc-400 mb-1">想一起做的事</label>
+        <input id="ctTitle" type="text" placeholder="例如：一起去駁二看展覽拍 Vlog" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-champagne" />
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <div>
+          <label class="block text-xs text-zinc-400 mb-1">分類</label>
+          <select id="ctCategory" class="w-full px-3 py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 text-xs text-zinc-100 focus:outline-none focus:border-champagne">
+            <option value="自訂曲目">自訂曲目</option>
+            <option value="音樂劇＆黑膠">音樂劇＆黑膠</option>
+            <option value="拍片＆咖啡廳">拍片＆咖啡廳</option>
+            <option value="旅行＆高雄">旅行＆高雄</option>
+            <option value="親密＆微醺">親密＆微醺</option>
+            <option value="運動＆日常">運動＆日常</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs text-zinc-400 mb-1">難易度（自動帶入建議分）</label>
+          <select id="ctDifficulty" onchange="applyDifficultyPreset()" class="w-full px-3 py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 text-xs text-zinc-100 focus:outline-none focus:border-champagne">
+            <option value="簡單">簡單（+15 / 基金+20）</option>
+            <option value="中級" selected>中級（+30 / 基金+40）</option>
+            <option value="進階">進階（+50 / 基金+80）</option>
+            <option value="史詩">史詩（+100 / 基金+180）</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <div>
+          <label class="block text-xs text-zinc-400 mb-1">雙方各自獲得積分</label>
+          <input id="ctPersonalPts" type="number" min="5" max="500" value="30" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 text-xs text-zinc-100 focus:outline-none focus:border-champagne" />
+        </div>
+        <div>
+          <label class="block text-xs text-zinc-400 mb-1">共同基金獲得積分</label>
+          <input id="ctJointPts" type="number" min="0" max="1000" value="40" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 text-xs text-zinc-100 focus:outline-none focus:border-champagne" />
+        </div>
+      </div>
+
+      <button onclick="submitCustomTrack()" class="w-full py-3 rounded-xl bg-gradient-to-r from-champagne via-rosegold to-loverpink text-obsidian font-bold text-sm active:scale-[0.98] transition">
+        加入戀愛清單 ✨
+      </button>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 6. DATE INVITATION MODAL                                  -->
+  <!-- ========================================================= -->
+  <div id="inviteModal" class="hidden fixed inset-0 z-[110] bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+    <div class="w-full max-w-sm glass-card rounded-3xl p-5 border border-loverpink/35 space-y-3.5">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-bold text-zinc-100">💌 提出約會邀請</h3>
+        <button onclick="closeInviteModal()" class="text-zinc-500 hover:text-zinc-200"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <p class="text-[11px] text-zinc-400">送出後，對方手機打開就會看到：「<span id="invitePreviewSender" class="text-loverpink font-medium">你</span> 提出了『……』的邀請」</p>
+
+      <div>
+        <label class="block text-xs text-zinc-400 mb-1">約會內容</label>
+        <input id="invTitle" type="text" placeholder="例如：週末去北海岸看海＋咖啡廳探店" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-loverpink" />
+      </div>
+
+      <div>
+        <label class="block text-xs text-zinc-400 mb-1">預計時間（選填）</label>
+        <input id="invTime" type="text" placeholder="例如：這週六下午 2:00 / 下次放假" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-loverpink" />
+      </div>
+
+      <div>
+        <label class="block text-xs text-zinc-400 mb-1">想對對方說的話（選填）</label>
+        <input id="invNote" type="text" placeholder="例如：好想見你，想抱緊緊 ❤️" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-loverpink" />
+      </div>
+
+      <button onclick="submitInvitation()" class="w-full py-3 rounded-xl bg-gradient-to-r from-loverpink via-rosegold to-champagne text-obsidian font-bold text-sm active:scale-[0.98] transition">
+        寄出專屬約會邀請 💌
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================
+    // STATE & PRESETS
+    // =========================================================
+    const CFG = window.PUG_BANK_CONFIG || {};
+    const IS_DEMO = !CFG.SUPABASE_URL || CFG.SUPABASE_URL === 'YOUR_SUPABASE_URL';
+    let sb = null;
+    if (!IS_DEMO && window.supabase) {
+      sb = window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY);
+    }
+
+    let selectedLoginRole = 'husky';
+    let myRole = 'husky';
+    let currentCategory = '全部';
+    let currentStatusFilter = 'all'; // 'all' | 'todo' | 'done'
+    let transferTarget = 'partner';
+    let isCeremonyPreview = false;
+    let inviteBucketItemId = null;
+
+    let state = {
+      profiles: {
+        fox: { role: 'fox', display_name: '小狐狸', emoji: '🦊', points: 200 },
+        husky: { role: 'husky', display_name: '大狗', emoji: '🐺', points: 200 }
+      },
+      bank: { activated: false, joint_fund: 520, start_date: '2026-12-18' },
+      tracks: [],
+      invitations: [],
+      transactions: [],
+      coupons: []
+    };
+
+    const DIFF_STYLE = {
+      '簡單': 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+      '中級': 'bg-champagne/15 text-champagne border-champagne/30',
+      '進階': 'bg-rosegold/20 text-rosegold border-rosegold/35',
+      '史詩': 'bg-loverpink/20 text-loverpink border-loverpink/40'
+    };
+
+    const DIFF_DEFAULTS = {
+      '簡單': { p: 15, j: 20 },
+      '中級': { p: 30, j: 40 },
+      '進階': { p: 50, j: 80 },
+      '史詩': { p: 100, j: 180 }
+    };
+
+    const PRESET_TASKS = [
+      { title: '幫對方全身或肩頸按摩 15 分鐘', amount: 30, emoji: '💆‍♂️', desc: '消除排戲／剪片疲勞的五星級服務' },
+      { title: '陪去咖啡廳工作或探店拍出神照', amount: 25, emoji: '📸', desc: '專屬男友視角攝影師認證' },
+      { title: '一起去健身房報到或督促運動', amount: 30, emoji: '🏋️‍♂️', desc: '越練越帥一起變更好' },
+      { title: '接送上下班、排練或買宵夜投餵', amount: 30, emoji: '🧋', desc: '在新北被照顧的感覺最暖了' },
+      { title: '在外面大方親親抱抱超級甜', amount: 20, emoji: '💋', desc: '隨時隨地補滿戀愛能量' },
+      { title: '鬧脾氣時主動抱抱和好不隔夜', amount: 50, emoji: '🫂', desc: '最珍貴的溫柔與安全感' }
+    ];
+
+    const COUPON_SHOP = [
+      { title: '無條件全身按摩券', desc: '指定部位精油按摩 20 分鐘', cost: 60, emoji: '💆‍♂️' },
+      { title: '專屬攝影師出動券', desc: '咖啡廳探店／拍片無怨言掌鏡', cost: 40, emoji: '📸' },
+      { title: '指定宵夜外送券', desc: '半夜想吃什麼對方負責變出來', cost: 50, emoji: '🧋' },
+      { title: '黑膠／歌單指定權', desc: '今晚房間播放清單由你全權決定', cost: 30, emoji: '🎵' },
+      { title: '深夜微醺抱抱特權', desc: '今晚行程全部聽你的安排', cost: 80, emoji: '🌙' },
+      { title: '週末約會決定權', desc: '去哪看海、爬山、吃什麼你說了算', cost: 100, emoji: '🎟️' }
+    ];
+
+    // =========================================================
+    // BOOTSTRAP & PWA REGISTRATION
+    // =========================================================
+    window.addEventListener('DOMContentLoaded', async () => {
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+      lucide.createIcons();
+      checkPwaInstallBanner();
+
+      if (IS_DEMO) {
+        document.getElementById('demoBanner').classList.remove('hidden');
+        document.getElementById('connectionBadge').innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-400 inline-block"></span><span>本機預覽模式</span>';
+        state.tracks = JSON.parse(JSON.stringify(window.PUG_BANK_SEED_TRACKS || []));
+        state.invitations = [
+          { id: 'demo-inv-1', from_role: 'fox', to_role: 'husky', title: '挑一間口袋名單質感咖啡廳探店，拍出讓彼此都滿意的男友視角大片', proposed_time: '這週六下午 2:30', note: '想跟你一起去喝拿鐵拍片 ❤️', status: 'pending' }
+        ];
+        document.getElementById('appShell').classList.remove('hidden');
+        renderAll();
+        if (!state.bank.activated) openCeremony(false);
+        return;
+      }
+
+      const { data: { session } } = await sb.auth.getSession();
+      if (!session) {
+        showLoginScreen();
+      } else {
+        await initAuthenticatedApp(session.user);
+      }
+
+      sb.auth.onAuthStateChange(async (event) => {
+        if (event === 'SIGNED_OUT') {
+          document.getElementById('appShell').classList.add('hidden');
+          showLoginScreen();
+        }
+      });
+    });
+
+    function checkPwaInstallBanner() {
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      const dismissed = localStorage.getItem('pug_pwa_banner_dismissed') === '1';
+      if (!isStandalone && !dismissed) {
+        document.getElementById('pwaInstallBanner').classList.remove('hidden');
+      }
+    }
+    function dismissInstallBanner() {
+      localStorage.setItem('pug_pwa_banner_dismissed', '1');
+      document.getElementById('pwaInstallBanner').classList.add('hidden');
+    }
+
+    // =========================================================
+    // LOGIN & IDENTITY BINDING
+    // =========================================================
+    function showLoginScreen() {
+      document.getElementById('loginScreen').classList.remove('hidden');
+      selectLoginRole('husky');
+    }
+
+    function selectLoginRole(role) {
+      selectedLoginRole = role;
+      const huskyBtn = document.getElementById('pickHusky');
+      const foxBtn = document.getElementById('pickFox');
+      if (role === 'husky') {
+        huskyBtn.className = 'role-pick-btn glass-card rounded-2xl p-4 text-left transition-all border-2 border-champagne/80 bg-champagne/10';
+        foxBtn.className = 'role-pick-btn glass-card rounded-2xl p-4 text-left transition-all border border-zinc-800';
+      } else {
+        foxBtn.className = 'role-pick-btn glass-card rounded-2xl p-4 text-left transition-all border-2 border-loverpink/80 bg-loverpink/10';
+        huskyBtn.className = 'role-pick-btn glass-card rounded-2xl p-4 text-left transition-all border border-zinc-800';
+      }
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const errEl = document.getElementById('loginError');
+      const btn = document.getElementById('loginSubmitBtn');
+      const password = document.getElementById('loginPassword').value.trim();
+      const email = CFG.ACCOUNTS[selectedLoginRole].email;
+
+      errEl.textContent = '';
+      btn.disabled = true;
+      btn.textContent = '驗證中...';
+
+      try {
+        const { data, error } = await sb.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+        document.getElementById('loginScreen').classList.add('hidden');
+        await initAuthenticatedApp(data.user);
+      } catch (err) {
+        errEl.textContent = '密碼不正確或帳號尚未建立，請再試一次';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '驗證身分並進入銀行';
+      }
+    }
+
+    async function handleLogout() {
+      if (IS_DEMO) return showToast('目前為本機預覽模式');
+      if (!confirm('確定要登出此裝置的小巴銀行帳號嗎？')) return;
+      await sb.auth.signOut();
+    }
+
+    // =========================================================
+    // LOAD DATA & REALTIME SYNC
+    // =========================================================
+    async function initAuthenticatedApp(user) {
+      await fetchAllData(user.id);
+      document.getElementById('appShell').classList.remove('hidden');
+      renderAll();
+
+      if (!state.bank.activated && myRole === 'husky') {
+        openCeremony(false);
+      }
+
+      sb.channel('pug-bank-realtime')
+        .on('postgres_changes', { event: '*', schema: 'public' }, async () => {
+          await fetchAllData(user.id);
+          renderAll();
+        })
+        .subscribe();
+    }
+
+    async function fetchAllData(userId) {
+      const [profRes, bankRes, trackRes, invRes, txRes, cpnRes] = await Promise.all([
+        sb.from('profiles').select('*'),
+        sb.from('bank_state').select('*').eq('id', 1).single(),
+        sb.from('bucket_items').select('*').order('id', { ascending: true }),
+        sb.from('date_invitations').select('*').order('created_at', { ascending: false }).limit(20),
+        sb.from('transactions').select('*').order('created_at', { ascending: false }).limit(15),
+        sb.from('coupons').select('*').order('created_at', { ascending: false })
+      ]);
+
+      if (profRes.data) {
+        profRes.data.forEach((p) => {
+          state.profiles[p.role] = p;
+          if (p.id === userId) myRole = p.role;
+        });
+      }
+      if (bankRes.data) state.bank = bankRes.data;
+      if (trackRes.data) state.tracks = trackRes.data;
+      if (invRes.data) state.invitations = invRes.data;
+      if (txRes.data) state.transactions = txRes.data;
+      if (cpnRes.data) state.coupons = cpnRes.data;
+    }
+
+    // =========================================================
+    // CEREMONY LOGIC
+    // =========================================================
+    let envelopeOpened = false;
+    function openCeremony(previewOnly = false) {
+      isCeremonyPreview = previewOnly;
+      envelopeOpened = false;
+      document.getElementById('ceremonyOverlay').classList.remove('hidden');
+      document.getElementById('confessionBlock').classList.add('hidden');
+      document.getElementById('envelopeHint').classList.remove('hidden');
+      const wrap = document.getElementById('envelopeWrap');
+      wrap.classList.remove('step-flap', 'step-pull', 'step-show');
+
+      const skipBtn = document.getElementById('skipPreviewBtn');
+      if (previewOnly || myRole === 'fox' || state.bank.activated) skipBtn.classList.remove('hidden');
+      else skipBtn.classList.add('hidden');
+    }
+
+    function openEnvelopeCeremony() {
+      if (envelopeOpened) return;
+      envelopeOpened = true;
+      const wrap = document.getElementById('envelopeWrap');
+      document.getElementById('envelopeHint').classList.add('hidden');
+
+      // Step 1: Seal fades + Flap flips open cleanly
+      wrap.classList.add('step-flap');
+
+      // Step 2: After flap finishes opening, card glides up from inside the pocket
+      setTimeout(() => {
+        wrap.classList.add('step-pull');
+      }, 520);
+
+      // Step 3: Card clears pocket, moves to front layer & settles with confetti + confession letter
+      setTimeout(() => {
+        wrap.classList.add('step-show');
+        fireConfetti(0.5);
+      }, 1050);
+
+      setTimeout(() => {
+        document.getElementById('confessionBlock').classList.remove('hidden');
+      }, 1280);
+    }
+
+    function closeCeremonyOnly() {
+      document.getElementById('ceremonyOverlay').classList.add('hidden');
+    }
+
+    async function confirmActivation() {
+      fireConfetti();
+      if (IS_DEMO || isCeremonyPreview || state.bank.activated || myRole !== 'husky') {
+        if (IS_DEMO) state.bank.activated = true;
+        document.getElementById('ceremonyOverlay').classList.add('hidden');
+        renderAll();
+        showToast(myRole === 'fox' ? '開卡儀式預覽完成 ✨' : '小巴銀行正式啟用 ❤️');
+        return;
+      }
+
+      const { error } = await sb.rpc('activate_card');
+      if (error) return showToast(error.message);
+      document.getElementById('ceremonyOverlay').classList.add('hidden');
+      showToast('歡迎加入小巴銀行，交往正式開始 ❤️');
+    }
+
+    // =========================================================
+    // ACTIONS: TRANSFER, AWARD, TRACKS, CUSTOM TRACK, INVITES, COUPONS
+    // =========================================================
+    function openTransferModal() {
+      setTransferTarget('partner');
+      document.getElementById('tfAmount').value = 50;
+      document.getElementById('tfNote').value = '';
+      document.getElementById('transferModal').classList.remove('hidden');
+    }
+    function closeTransferModal() { document.getElementById('transferModal').classList.add('hidden'); }
+    function setTransferTarget(t) {
+      transferTarget = t;
+      const pBtn = document.getElementById('tfTargetPartner');
+      const jBtn = document.getElementById('tfTargetJoint');
+      pBtn.className = t === 'partner' ? 'py-2.5 rounded-xl border border-champagne bg-champagne/15 text-xs font-semibold text-champagne' : 'py-2.5 rounded-xl border border-zinc-800 bg-zinc-900 text-xs font-medium text-zinc-400';
+      jBtn.className = t === 'joint' ? 'py-2.5 rounded-xl border border-rosegold bg-rosegold/15 text-xs font-semibold text-rosegold' : 'py-2.5 rounded-xl border border-zinc-800 bg-zinc-900 text-xs font-medium text-zinc-400';
+    }
+
+    async function submitTransfer() {
+      const amount = parseInt(document.getElementById('tfAmount').value, 10);
+      const note = document.getElementById('tfNote').value.trim();
+      if (!amount || amount <= 0) return showToast('請輸入正確點數');
+
+      if (IS_DEMO) {
+        const me = state.profiles[myRole];
+        const partnerRole = myRole === 'fox' ? 'husky' : 'fox';
+        if (me.points < amount) return showToast('你的積分餘額不足');
+        me.points -= amount;
+        if (transferTarget === 'partner') state.profiles[partnerRole].points += amount;
+        else state.bank.joint_fund += amount;
+        state.transactions.unshift({ actor_role: myRole, title: transferTarget === 'partner' ? '愛心轉帳給對方' : '存入雙人共同基金', amount, note, created_at: new Date().toISOString() });
+        closeTransferModal();
+        renderAll();
+        return showToast('轉帳成功 ✨');
+      }
+
+      const { error } = await sb.rpc('transfer_points', { p_target: transferTarget, p_amount: amount, p_note: note });
+      if (error) return showToast(error.message);
+      closeTransferModal();
+      showToast('轉帳已即時同步 ✨');
+    }
+
+    async function awardPartner(title, amount) {
+      if (IS_DEMO) {
+        const partnerRole = myRole === 'fox' ? 'husky' : 'fox';
+        state.profiles[partnerRole].points += amount;
+        state.transactions.unshift({ actor_role: myRole, title, amount, note: '頒發給對方', created_at: new Date().toISOString() });
+        renderAll();
+        return showToast(`已頒發 +${amount} 分給對方 💝`);
+      }
+
+      const { error } = await sb.rpc('award_partner_task', { p_title: title, p_amount: amount, p_note: '' });
+      if (error) return showToast(error.message);
+      fireConfetti(0.45);
+      showToast(`已頒發 +${amount} 分給對方 💝`);
+    }
+
+    function submitCustomAward() {
+      const title = document.getElementById('customTaskTitle').value.trim() || '暖心表現獎勵';
+      const amount = parseInt(document.getElementById('customTaskAmount').value, 10);
+      if (!amount || amount <= 0 || amount > 500) return showToast('單次點數請填 1～500');
+      awardPartner(title, amount);
+      document.getElementById('customTaskTitle').value = '';
+    }
+
+    async function completeTrack(id) {
+      const item = state.tracks.find((t) => t.id === id);
+      if (!item || item.completed) return;
+      if (!confirm(`確定已完成「${item.title}」並領取積分（雙方各 +${item.fox_reward}、共同基金 +${item.joint_reward}）嗎？`)) return;
+
+      if (IS_DEMO) {
+        item.completed = true;
+        state.profiles.fox.points += item.fox_reward;
+        state.profiles.husky.points += item.husky_reward;
+        state.bank.joint_fund += item.joint_reward;
+        state.transactions.unshift({ actor_role: myRole, title: `解鎖 Track #${String(id).padStart(3,'0')} ${item.title}`, amount: item.joint_reward, note: `難易度：${item.difficulty}`, created_at: new Date().toISOString() });
+        fireConfetti(0.7);
+        renderAll();
+        return showToast('曲目解鎖成功！雙方與共同基金已入帳 🎵');
+      }
+
+      const { error } = await sb.rpc('complete_bucket_item', { p_item_id: id });
+      if (error) return showToast(error.message);
+      fireConfetti(0.7);
+      showToast('曲目解鎖成功！獎勵已同步入帳 🎵');
+    }
+
+    // Custom Track Modal
+    function openCustomTrackModal() {
+      document.getElementById('ctTitle').value = '';
+      document.getElementById('ctCategory').value = '自訂曲目';
+      document.getElementById('ctDifficulty').value = '中級';
+      applyDifficultyPreset();
+      document.getElementById('customTrackModal').classList.remove('hidden');
+    }
+    function closeCustomTrackModal() { document.getElementById('customTrackModal').classList.add('hidden'); }
+    function applyDifficultyPreset() {
+      const d = document.getElementById('ctDifficulty').value;
+      const def = DIFF_DEFAULTS[d] || { p: 30, j: 40 };
+      document.getElementById('ctPersonalPts').value = def.p;
+      document.getElementById('ctJointPts').value = def.j;
+    }
+
+    async function submitCustomTrack() {
+      const title = document.getElementById('ctTitle').value.trim();
+      const category = document.getElementById('ctCategory').value;
+      const difficulty = document.getElementById('ctDifficulty').value;
+      const pPts = parseInt(document.getElementById('ctPersonalPts').value, 10);
+      const jPts = parseInt(document.getElementById('ctJointPts').value, 10);
+
+      if (!title) return showToast('請輸入想一起做的事情！');
+      if (!pPts || pPts < 5 || pPts > 500) return showToast('個人積分請設在 5～500 之間');
+      if (isNaN(jPts) || jPts < 0 || jPts > 1000) return showToast('共同基金積分請設在 0～1000 之間');
+
+      if (IS_DEMO) {
+        const nextId = state.tracks.reduce((m, t) => Math.max(m, t.id), 100) + 1;
+        state.tracks.push({ id: nextId, title, category, difficulty, fox_reward: pPts, husky_reward: pPts, joint_reward: jPts, is_custom: true, completed: false });
+        closeCustomTrackModal();
+        renderAll();
+        return showToast(`已新增自訂曲目 #${nextId} ✨`);
+      }
+
+      const { error } = await sb.rpc('add_custom_bucket_item', {
+        p_title: title,
+        p_category: category,
+        p_difficulty: difficulty,
+        p_personal_reward: pPts,
+        p_joint_reward: jPts
+      });
+      if (error) return showToast(error.message);
+      closeCustomTrackModal();
+      showToast('已新增自訂曲目並同步給對方 ✨');
+    }
+
+    // Date Invitation Modal
+    function openInviteModal(prefillTitle, bucketId) {
+      inviteBucketItemId = bucketId || null;
+      document.getElementById('invTitle').value = prefillTitle || '';
+      document.getElementById('invTime').value = '';
+      document.getElementById('invNote').value = '';
+      const me = state.profiles[myRole];
+      document.getElementById('invitePreviewSender').textContent = `${me.emoji} ${me.display_name}`;
+      document.getElementById('inviteModal').classList.remove('hidden');
+    }
+    function closeInviteModal() { document.getElementById('inviteModal').classList.add('hidden'); }
+
+    async function submitInvitation() {
+      const title = document.getElementById('invTitle').value.trim();
+      const proposedTime = document.getElementById('invTime').value.trim();
+      const note = document.getElementById('invNote').value.trim();
+      if (!title) return showToast('請輸入想邀請對方做的事！');
+
+      if (IS_DEMO) {
+        const partnerRole = myRole === 'fox' ? 'husky' : 'fox';
+        state.invitations.unshift({
+          id: 'demo-' + Date.now(),
+          from_role: myRole,
+          to_role: partnerRole,
+          bucket_item_id: inviteBucketItemId,
+          title,
+          proposed_time: proposedTime,
+          note,
+          status: 'pending'
+        });
+        closeInviteModal();
+        renderAll();
+        return showToast('已寄出專屬約會邀請 💌');
+      }
+
+      const { error } = await sb.rpc('create_invitation', {
+        p_title: title,
+        p_bucket_item_id: inviteBucketItemId,
+        p_proposed_time: proposedTime,
+        p_note: note
+      });
+      if (error) return showToast(error.message);
+      closeInviteModal();
+      showToast('已寄出專屬約會邀請 💌');
+    }
+
+    async function respondInvitation(id, status) {
+      if (IS_DEMO) {
+        const inv = state.invitations.find((x) => x.id === id);
+        if (inv) inv.status = status;
+        if (status === 'accepted') fireConfetti(0.6);
+        renderAll();
+        return showToast(status === 'accepted' ? '太棒了！約會正式成立 ✨' : '已通知對方改個時間再約 🗓️');
+      }
+
+      const { error } = await sb.rpc('respond_invitation', { p_invitation_id: id, p_status: status });
+      if (error) return showToast(error.message);
+      if (status === 'accepted') fireConfetti(0.6);
+      showToast(status === 'accepted' ? '太棒了！約會正式成立 ✨' : '已通知對方改個時間再約 🗓️');
+    }
+
+    async function redeemCoupon(title, desc, cost) {
+      if (!confirm(`確定要花費 ${cost} 積分兌換「${title}」嗎？`)) return;
+      if (IS_DEMO) {
+        const me = state.profiles[myRole];
+        if (me.points < cost) return showToast('積分不足喔！');
+        me.points -= cost;
+        state.coupons.unshift({ id: String(Date.now()), owner_role: myRole, title, description: desc, cost, used: false });
+        state.transactions.unshift({ actor_role: myRole, title: `兌換特權券：${title}`, amount: -cost, created_at: new Date().toISOString() });
+        renderAll();
+        return showToast(`已兌換「${title}」🎟️`);
+      }
+
+      const { error } = await sb.rpc('redeem_coupon', { p_title: title, p_description: desc, p_cost: cost });
+      if (error) return showToast(error.message);
+      showToast(`已兌換「${title}」🎟️`);
+    }
+
+    async function useCoupon(id) {
+      if (!confirm('確定要核銷使用這張特權券嗎？')) return;
+      if (IS_DEMO) {
+        const c = state.coupons.find((x) => x.id === id);
+        if (c) c.used = true;
+        renderAll();
+        return showToast('票券已核銷 ✨');
+      }
+      const { error } = await sb.rpc('use_coupon', { p_coupon_id: id });
+      if (error) return showToast(error.message);
+      showToast('票券已核銷 ✨');
+    }
+
+    // =========================================================
+    // RENDERING
+    // =========================================================
+    function renderAll() {
+      const partnerRole = myRole === 'fox' ? 'husky' : 'fox';
+      const me = state.profiles[myRole];
+      const partner = state.profiles[partnerRole];
+
+      document.getElementById('myEmoji').textContent = me.emoji;
+      document.getElementById('myNameLabel').textContent = me.display_name;
+      document.getElementById('balMyEmoji').textContent = me.emoji;
+      document.getElementById('balMyPoints').innerHTML = `${me.points} <span class="text-xs font-normal text-champagne">pts</span>`;
+      document.getElementById('balMyName').textContent = `${me.display_name}（本機綁定）`;
+
+      document.getElementById('balPartnerEmoji').textContent = partner.emoji;
+      document.getElementById('balPartnerPoints').innerHTML = `${partner.points} <span class="text-xs font-normal text-zinc-400">pts</span>`;
+      document.getElementById('balPartnerName').textContent = `${partner.display_name}帳戶`;
+
+      document.getElementById('balJointFund').innerHTML = `${state.bank.joint_fund} <span class="text-xs font-normal text-rosegold">pts</span>`;
+      document.getElementById('awardPartnerNameLabel').textContent = `${partner.emoji} ${partner.display_name}`;
+      document.getElementById('cardStatusBadge').textContent = state.bank.activated ? '● Lover Vinyl 正式啟用' : '○ 等待開卡儀式';
+
+      renderDateCounter();
+      renderInvitations();
+      renderTransactions();
+      renderPresetTasks();
+      renderTracks();
+      renderCoupons();
+      lucide.createIcons();
+    }
+
+    function renderInvitations() {
+      const incoming = state.invitations.filter((i) => i.to_role === myRole && i.status === 'pending');
+      const outgoing = state.invitations.filter((i) => i.from_role === myRole && i.status === 'pending').slice(0, 2);
+      const accepted = state.invitations.filter((i) => i.status === 'accepted').slice(0, 2);
+
+      const dot = document.getElementById('homeInviteDot');
+      if (incoming.length > 0) dot.classList.remove('hidden');
+      else dot.classList.add('hidden');
+
+      let html = '';
+      incoming.forEach((inv) => {
+        const sender = state.profiles[inv.from_role] || { emoji: '💌', display_name: '對方' };
+        html += `
+          <div class="glass-card rounded-2xl p-4 border border-loverpink/45 bg-gradient-to-br from-loverpink/15 via-zinc-900/90 to-rosegold/10 space-y-2.5 shadow-lg">
+            <div class="flex items-center gap-2 text-xs font-bold text-loverpink">
+              <span>💌 收到約會邀請</span>
+            </div>
+            <div class="text-[13px] font-semibold text-zinc-100 leading-snug">
+              ${sender.emoji} ${sender.display_name} 提出了「<span class="text-champagne">${escapeHtml(inv.title)}</span>」的邀請
+            </div>
+            ${(inv.proposed_time || inv.note) ? `<div class="text-[11px] text-zinc-300 space-y-0.5">${inv.proposed_time ? `<div>🗓️ 時間：${escapeHtml(inv.proposed_time)}</div>` : ''}${inv.note ? `<div>💬 留言：${escapeHtml(inv.note)}</div>` : ''}</div>` : ''}
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <button onclick="respondInvitation('${inv.id}', 'accepted')" class="py-2 rounded-xl bg-gradient-to-r from-loverpink to-rosegold text-obsidian font-bold text-xs active:scale-95 transition">我赴約！接受 ✨</button>
+              <button onclick="respondInvitation('${inv.id}', 'reschedule')" class="py-2 rounded-xl bg-zinc-900 border border-zinc-700 text-zinc-300 text-xs font-medium active:scale-95 transition">改個時間 🗓️</button>
+            </div>
+          </div>
+        `;
+      });
+
+      outgoing.forEach((inv) => {
+        html += `
+          <div class="glass-card rounded-xl px-3.5 py-2.5 border-champagne/25 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-[11px] text-champagne font-medium truncate">💌 你提出了「${escapeHtml(inv.title)}」的邀請</div>
+              <div class="text-[10px] text-zinc-400">等待對方回覆中${inv.proposed_time ? ' · ' + escapeHtml(inv.proposed_time) : ''}</div>
+            </div>
+            <span class="text-[10px] px-2 py-0.5 rounded-full bg-champagne/15 text-champagne shrink-0">待回覆</span>
+          </div>
+        `;
+      });
+
+      accepted.forEach((inv) => {
+        html += `
+          <div class="glass-card rounded-xl px-3.5 py-2.5 border-emerald-500/30 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-[11px] text-emerald-300 font-medium truncate">✨ 約會已成立：${escapeHtml(inv.title)}</div>
+              <div class="text-[10px] text-zinc-400">${inv.proposed_time ? escapeHtml(inv.proposed_time) : '準備一起出發吧！'}</div>
+            </div>
+            <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 shrink-0">已赴約</span>
+          </div>
+        `;
+      });
+
+      ['homeInvitationsBox', 'tracksInvitationsBox'].forEach((boxId) => {
+        const el = document.getElementById(boxId);
+        if (html) {
+          el.innerHTML = html;
+          el.classList.remove('hidden');
+        } else {
+          el.innerHTML = '';
+          el.classList.add('hidden');
+        }
+      });
+    }
+
+    function renderDateCounter() {
+      const target = new Date('2026-12-18T00:00:00+08:00');
+      const now = new Date();
+      const diffDays = Math.ceil((target - now) / (1000 * 60 * 60 * 24));
+      const labelEl = document.getElementById('dayCounterLabel');
+      const valEl = document.getElementById('dayCounterValue');
+      if (diffDays > 0) {
+        labelEl.textContent = '距離 2026/12/18 正式交往';
+        valEl.textContent = `倒數 ${diffDays} 天`;
+      } else {
+        const together = Math.floor((now - target) / (1000 * 60 * 60 * 24)) + 1;
+        labelEl.textContent = 'SINCE 2026.12.18 · 在一起';
+        valEl.textContent = `第 ${together} 天 ❤️`;
+      }
+    }
+
+    function renderTransactions() {
+      const container = document.getElementById('txList');
+      if (!state.transactions.length) {
+        container.innerHTML = '<div class="glass-card rounded-2xl p-4 text-center text-xs text-zinc-500">尚無交易紀錄，開始互動累積第一筆回憶吧！</div>';
+        return;
+      }
+      container.innerHTML = state.transactions.map((tx) => {
+        const actor = state.profiles[tx.actor_role] || { emoji: '✨', display_name: '系統' };
+        const amtClass = tx.amount < 0 ? 'text-rose-400' : 'text-champagne';
+        const amtSign = tx.amount > 0 ? `+${tx.amount}` : `${tx.amount}`;
+        const timeStr = tx.created_at ? new Date(tx.created_at).toLocaleDateString('zh-TW', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
+        return `
+          <div class="glass-card rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-8 h-8 rounded-full bg-zinc-900 border border-zinc-800 flex items-center justify-center text-sm shrink-0">${actor.emoji}</div>
+              <div class="min-w-0">
+                <div class="text-xs font-medium text-zinc-200 truncate">${escapeHtml(tx.title)}</div>
+                <div class="text-[10px] text-zinc-500 truncate">${actor.display_name}${tx.note ? ' · ' + escapeHtml(tx.note) : ''} · ${timeStr}</div>
+              </div>
+            </div>
+            <div class="text-xs font-bold ${amtClass} shrink-0">${tx.amount === 0 ? '記錄' : amtSign + ' pts'}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderPresetTasks() {
+      document.getElementById('presetTasksGrid').innerHTML = PRESET_TASKS.map((t) => `
+        <button onclick="awardPartner('${t.title}', ${t.amount})" class="glass-card rounded-2xl p-3.5 flex items-center justify-between text-left hover:border-champagne/40 active:scale-[0.98] transition">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-champagne/10 border border-champagne/25 flex items-center justify-center text-base">
+              ${t.emoji}
+            </div>
+            <div>
+              <div class="text-xs font-semibold text-zinc-100">${t.title}</div>
+              <div class="text-[10px] text-zinc-400 mt-0.5">${t.desc}</div>
+            </div>
+          </div>
+          <div class="px-2.5 py-1 rounded-full bg-champagne/15 text-champagne text-xs font-bold shrink-0">+${t.amount}</div>
+        </button>
+      `).join('');
+    }
+
+    function renderTracks() {
+      const statusOpts = [
+        { key: 'all', label: '全部' },
+        { key: 'todo', label: '待解鎖' },
+        { key: 'done', label: '已完成' }
+      ];
+      document.getElementById('trackStatusFilters').innerHTML = statusOpts.map((s) => `
+        <button onclick="currentStatusFilter='${s.key}'; renderTracks();" class="px-2.5 py-1 rounded-lg text-[11px] font-medium transition ${currentStatusFilter === s.key ? 'bg-zinc-200 text-obsidian font-bold' : 'bg-zinc-900 text-zinc-400 border border-zinc-800'}">${s.label}</button>
+      `).join('');
+
+      const cats = ['全部', '音樂劇＆黑膠', '拍片＆咖啡廳', '旅行＆高雄', '親密＆微醺', '運動＆日常', '自訂曲目'];
+      document.getElementById('trackCategories').innerHTML = cats.map((c) => `
+        <button onclick="currentCategory='${c}'; renderTracks();" class="px-3 py-1.5 rounded-full text-[11px] font-medium shrink-0 transition ${currentCategory === c ? 'bg-champagne text-obsidian font-bold' : 'glass-card text-zinc-400'}">${c}</button>
+      `).join('');
+
+      const q = (document.getElementById('trackSearch').value || '').trim().toLowerCase();
+      const doneCount = state.tracks.filter((t) => t.completed).length;
+      const total = state.tracks.length || 100;
+      document.getElementById('trackProgressText').textContent = `${doneCount} / ${total}`;
+      document.getElementById('trackProgressBar').style.width = `${Math.round((doneCount / total) * 100)}%`;
+
+      const filtered = state.tracks.filter((t) => {
+        const matchStatus = currentStatusFilter === 'all' || (currentStatusFilter === 'done' ? t.completed : !t.completed);
+        const matchCat = currentCategory === '全部' || (currentCategory === '自訂曲目' ? (t.is_custom || t.category === '自訂曲目') : t.category === currentCategory);
+        const matchQ = !q || t.title.toLowerCase().includes(q) || (t.category || '').toLowerCase().includes(q) || (t.difficulty || '').toLowerCase().includes(q) || String(t.id).includes(q);
+        return matchStatus && matchCat && matchQ;
+      });
+
+      document.getElementById('trackMatchCount').textContent = `顯示 ${filtered.length} 項`;
+
+      if (!filtered.length) {
+        document.getElementById('tracksList').innerHTML = '<div class="glass-card rounded-2xl p-6 text-center text-xs text-zinc-500">找不到符合條件的曲目，試著換個關鍵字或直接「新增自訂事件」！</div>';
+        return;
+      }
+
+      document.getElementById('tracksList').innerHTML = filtered.map((t) => {
+        const diffCls = DIFF_STYLE[t.difficulty] || DIFF_STYLE['中級'];
+        const safeJsTitle = t.title.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        return `
+          <div class="glass-card rounded-2xl p-3.5 space-y-2.5 transition ${t.completed ? 'opacity-65 border-emerald-500/30' : 'border-zinc-800/90'}">
+            <div class="flex items-start gap-3">
+              <div class="w-8 h-8 rounded-full flex items-center justify-center text-[10px] font-mono shrink-0 mt-0.5 ${t.completed ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-zinc-900 text-zinc-400 border border-zinc-800'}">
+                ${t.completed ? '✓' : String(t.id).padStart(3, '0')}
+              </div>
+              <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                  <span class="text-[10px] px-2 py-0.5 rounded-full border ${diffCls} font-semibold">${escapeHtml(t.difficulty || '中級')}</span>
+                  <span class="text-[10px] text-zinc-500">${escapeHtml(t.category)}</span>
+                  ${t.is_custom ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-zinc-800 text-champagne">自訂</span>' : ''}
+                </div>
+                <div class="text-xs font-medium leading-relaxed ${t.completed ? 'line-through text-zinc-400' : 'text-zinc-100'}">${escapeHtml(t.title)}</div>
+                <div class="text-[10px] text-zinc-400 mt-1">雙方各 <span class="text-champagne font-semibold">+${t.fox_reward}</span> · 共同基金 <span class="text-rosegold font-semibold">+${t.joint_reward}</span></div>
+              </div>
+            </div>
+            ${!t.completed ? `
+              <div class="flex items-center justify-end gap-2 pt-1 border-t border-zinc-800/70">
+                <button onclick="openInviteModal('${safeJsTitle}', ${t.id})" class="px-3 py-1.5 rounded-lg bg-loverpink/10 hover:bg-loverpink/20 border border-loverpink/30 text-loverpink text-[11px] font-medium active:scale-95 transition">💌 邀對方</button>
+                <button onclick="completeTrack(${t.id})" class="px-3 py-1.5 rounded-lg bg-champagne/15 hover:bg-champagne/25 border border-champagne/35 text-champagne text-[11px] font-semibold active:scale-95 transition">✓ 完成領分</button>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderCoupons() {
+      document.getElementById('couponShopGrid').innerHTML = COUPON_SHOP.map((c) => `
+        <button onclick="redeemCoupon('${c.title}', '${c.desc}', ${c.cost})" class="glass-card rounded-2xl p-3.5 text-left flex flex-col justify-between gap-2 hover:border-champagne/40 active:scale-[0.98] transition">
+          <div>
+            <div class="text-xl mb-1">${c.emoji}</div>
+            <div class="text-xs font-bold text-zinc-100">${c.title}</div>
+            <div class="text-[10px] text-zinc-400 mt-0.5 leading-snug">${c.desc}</div>
+          </div>
+          <div class="text-[11px] font-bold text-champagne pt-1 border-t border-zinc-800/80">${c.cost} pts 兌換</div>
+        </button>
+      `).join('');
+
+      const listEl = document.getElementById('ownedCouponsList');
+      if (!state.coupons.length) {
+        listEl.innerHTML = '<div class="glass-card rounded-xl p-4 text-center text-xs text-zinc-500">目前還沒有兌換任何特權券喔！</div>';
+        return;
+      }
+      listEl.innerHTML = state.coupons.map((c) => {
+        const owner = state.profiles[c.owner_role] || { emoji: '🎟️', display_name: '' };
+        return `
+          <div class="glass-card rounded-xl p-3 flex items-center justify-between gap-3 ${c.used ? 'opacity-50' : 'border-champagne/25'}">
+            <div>
+              <div class="text-xs font-semibold text-zinc-100">${owner.emoji} ${escapeHtml(c.title)}</div>
+              <div class="text-[10px] text-zinc-400 mt-0.5">${owner.display_name}持有 · ${c.used ? '已使用完畢' : '隨時可出示使用'}</div>
+            </div>
+            ${c.used
+              ? '<span class="text-[10px] px-2.5 py-1 rounded-full bg-zinc-800 text-zinc-400">已核銷</span>'
+              : `<button onclick="useCoupon('${c.id}')" class="text-[11px] px-3 py-1.5 rounded-lg bg-champagne/15 border border-champagne/40 text-champagne font-semibold active:scale-95">核銷</button>`
+            }
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================
+    // NAVIGATION & HELPERS
+    // =========================================================
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-panel').forEach((el) => el.classList.add('hidden'));
+      document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        if (btn.dataset.tab === tabName) {
+          btn.classList.remove('text-zinc-500');
+          btn.classList.add('text-champagne');
+        } else {
+          btn.classList.remove('text-champagne');
+          btn.classList.add('text-zinc-500');
+        }
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('opacity-0', 'pointer-events-none');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        t.classList.add('opacity-0', 'pointer-events-none');
+      }, 2800);
+    }
+
+    function fireConfetti(scale = 1) {
+      if (!window.confetti) return;
+      confetti({
+        particleCount: Math.round(70 * scale),
+        spread: 68,
+        origin: { y: 0.65 },
+        colors: ['#e5c185', '#d49a89', '#f472b6', '#ffffff']
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+  </script>
+</body>
+</html>
