@@ -27,6 +27,180 @@
   <script src="./config.js"></script>
   <script src="./tracks_seed.js"></script>
 
+
+  <!-- ========================================================= -->
+  <!-- 7. DREAM GOAL MODAL                                       -->
+  <!-- ========================================================= -->
+  <div id="dreamModal" class="hidden fixed inset-0 z-[110] bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+    <div class="w-full max-w-sm glass-card rounded-3xl p-5 border border-champagne/30 space-y-3.5">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-bold text-zinc-100">✈️ 設定共同基金夢想目標</h3>
+        <button onclick="closeDreamModal()" class="text-zinc-500 hover:text-zinc-200"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div>
+        <label class="block text-xs text-zinc-400 mb-1">夢想目標名稱</label>
+        <input id="dreamTitleInput" type="text" placeholder="例如：✈️ 東京看劇＋逛黑膠基金" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 text-xs text-zinc-100 focus:outline-none focus:border-champagne" />
+      </div>
+      <div>
+        <label class="block text-xs text-zinc-400 mb-1">目標總積分（pts）</label>
+        <input id="dreamTargetInput" type="number" min="100" max="100000" value="2000" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 text-xs text-zinc-100 focus:outline-none focus:border-champagne" />
+      </div>
+      <button onclick="submitDreamGoal()" class="w-full py-3 rounded-xl bg-gradient-to-r from-champagne via-rosegold to-loverpink text-obsidian font-bold text-sm active:scale-[0.98] transition">儲存共同目標 ✨</button>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 8. DATE ROULETTE MODAL (黑膠約會抽籤轉盤)                   -->
+  <!-- ========================================================= -->
+  <div id="dateRouletteModal" class="hidden fixed inset-0 z-[110] bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+    <div class="w-full max-w-sm glass-card rounded-3xl p-5 border border-champagne/35 space-y-4 text-center">
+      <div class="flex items-center justify-between text-left">
+        <h3 class="text-sm font-bold text-zinc-100">🎲 黑膠約會抽籤機</h3>
+        <button onclick="closeDateRouletteModal()" class="text-zinc-500 hover:text-zinc-200"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+
+      <div class="flex gap-1.5 justify-center flex-wrap" id="rouletteDiffPills"></div>
+
+      <!-- Spinning Vinyl Display -->
+      <div class="py-5 px-4 rounded-2xl bg-zinc-950/90 border border-champagne/25 space-y-3">
+        <div id="rouletteVinylIcon" class="mx-auto w-16 h-16 rounded-full border-2 border-champagne/50 bg-obsidian flex items-center justify-center text-2xl shadow-lg">💿</div>
+        <div id="rouletteResultTitle" class="text-sm font-bold text-zinc-100 min-h-[40px] flex items-center justify-center leading-snug">按下開始，隨機抽一件未完成的事！</div>
+        <div id="rouletteResultMeta" class="text-[11px] text-champagne min-h-[16px]"></div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2">
+        <button id="spinDateBtn" onclick="spinDateRoulette()" class="py-3 rounded-xl bg-gradient-to-r from-champagne to-rosegold text-obsidian font-bold text-xs active:scale-95 transition">🎲 開始抽籤</button>
+        <button id="inviteRouletteBtn" onclick="inviteDrawnTrack()" disabled class="py-3 rounded-xl bg-loverpink/20 border border-loverpink/40 text-loverpink font-bold text-xs disabled:opacity-35 active:scale-95 transition">💌 馬上邀對方</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 9. POLAROID MEMORY MODAL (完成打勾＋上傳合照＋寫心得)        -->
+  <!-- ========================================================= -->
+  <div id="memoryModal" class="hidden fixed inset-0 z-[115] bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+    <div class="w-full max-w-sm glass-card rounded-3xl p-5 border border-champagne/35 space-y-3.5 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 id="memoryModalHeading" class="text-sm font-bold text-zinc-100">📸 解鎖曲目・留下拍立得回憶</h3>
+        <button onclick="closeMemoryModal()" class="text-zinc-500 hover:text-zinc-200"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div id="memoryTrackTitle" class="text-xs font-medium text-champagne bg-champagne/10 border border-champagne/25 rounded-xl px-3 py-2"></div>
+
+      <!-- Photo Upload Preview -->
+      <div>
+        <label class="block text-xs text-zinc-400 mb-1.5">上傳合照或紀念照（選填，會自動壓縮）</label>
+        <label class="block w-full rounded-2xl border border-dashed border-zinc-700 hover:border-champagne/60 bg-zinc-950/70 p-3 text-center cursor-pointer transition">
+          <input id="memoryPhotoInput" type="file" accept="image/*" class="hidden" onchange="handleMemoryPhotoSelect(event)" />
+          <div id="memoryPhotoPreviewWrap" class="hidden">
+            <img id="memoryPhotoPreview" class="w-full max-h-48 object-cover rounded-xl mb-1.5" />
+            <span class="text-[10px] text-champagne">點擊可更換照片</span>
+          </div>
+          <div id="memoryPhotoPlaceholder" class="py-4 text-xs text-zinc-400 space-y-1">
+            <div class="text-2xl">📷</div>
+            <div>點這裡從手機相簿選一張照片</div>
+          </div>
+        </label>
+      </div>
+
+      <div>
+        <label class="block text-xs text-zinc-400 mb-1">留下一句當天的心得（選填）</label>
+        <textarea id="memoryNoteInput" rows="2" placeholder="例如：今天布丁超好吃，他幫我拍的照片帥炸！" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-champagne"></textarea>
+      </div>
+
+      <button id="memorySubmitBtn" onclick="submitTrackMemory()" class="w-full py-3 rounded-xl bg-gradient-to-r from-champagne via-rosegold to-loverpink text-obsidian font-bold text-sm active:scale-[0.98] transition">
+        ✓ 確認完成並領取積分
+      </button>
+    </div>
+  </div>
+
+  <!-- Polaroid Fullscreen Lightbox -->
+  <div id="lightboxModal" onclick="this.classList.add('hidden')" class="hidden fixed inset-0 z-[125] bg-black/90 backdrop-blur-md flex items-center justify-center p-5">
+    <div onclick="event.stopPropagation()" class="w-full max-w-sm bg-zinc-950 border border-champagne/30 rounded-2xl p-3.5 shadow-2xl space-y-2.5">
+      <img id="lightboxImg" class="w-full max-h-[60vh] object-cover rounded-xl" />
+      <div id="lightboxTitle" class="text-xs font-bold text-champagne"></div>
+      <div id="lightboxNote" class="text-xs text-zinc-300 leading-relaxed"></div>
+      <div class="flex justify-between items-center pt-1">
+        <span id="lightboxDate" class="text-[10px] text-zinc-500"></span>
+        <button onclick="document.getElementById('lightboxModal').classList.add('hidden')" class="text-xs text-zinc-400 underline">關閉</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 10. CUSTOM FOOD LIST MODAL                                -->
+  <!-- ========================================================= -->
+  <div id="foodEditModal" class="hidden fixed inset-0 z-[110] bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+    <div class="w-full max-w-sm glass-card rounded-3xl p-5 border border-champagne/30 space-y-3.5 max-h-[85vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 id="foodEditTitle" class="text-sm font-bold text-zinc-100">➕ 自訂口袋名單美食</h3>
+        <button onclick="closeFoodEditModal()" class="text-zinc-500 hover:text-zinc-200"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="flex gap-2">
+        <input id="newFoodInput" type="text" placeholder="輸入愛店或食物（例如：永和霸味薑母鴨）" class="flex-1 px-3 py-2 rounded-xl bg-zinc-900 border border-zinc-800 text-xs text-zinc-100 focus:outline-none focus:border-champagne" />
+        <button onclick="addCustomFoodItem()" class="px-3.5 py-2 rounded-xl bg-champagne text-obsidian font-bold text-xs shrink-0">加入</button>
+      </div>
+      <div id="foodEditList" class="space-y-1.5 max-h-56 overflow-y-auto pr-1"></div>
+      <button onclick="resetFoodDefaults()" class="w-full py-2 rounded-xl bg-zinc-900 border border-zinc-800 text-[11px] text-zinc-400">恢復預設清單</button>
+    </div>
+  </div>
+
+
+  <!-- ========================================================= -->
+  <!-- 11. CHANGE PASSWORD MODAL (做法 A：登入後自行改專屬密碼)     -->
+  <!-- ========================================================= -->
+  <div id="changePwdModal" class="hidden fixed inset-0 z-[115] bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+    <div class="w-full max-w-sm glass-card rounded-3xl p-5 border border-champagne/30 space-y-3.5">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-bold text-zinc-100">🔑 修改我的專屬密碼</h3>
+        <button onclick="closeChangePwdModal()" class="text-zinc-500 hover:text-zinc-200"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <p class="text-[11px] text-zinc-400">修改後只有你自己知道這組密碼，對方也無法登入你的帳號。</p>
+      <div>
+        <label class="block text-xs text-zinc-400 mb-1">新密碼（至少 6 碼）</label>
+        <input id="newPwd1" type="password" minlength="6" placeholder="輸入新的專屬密碼" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 text-xs text-zinc-100 focus:outline-none focus:border-champagne" />
+      </div>
+      <div>
+        <label class="block text-xs text-zinc-400 mb-1">再輸入一次確認</label>
+        <input id="newPwd2" type="password" minlength="6" placeholder="再次輸入新密碼" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 text-xs text-zinc-100 focus:outline-none focus:border-champagne" />
+      </div>
+      <button id="changePwdBtn" onclick="submitChangePassword()" class="w-full py-3 rounded-xl bg-gradient-to-r from-champagne via-rosegold to-loverpink text-obsidian font-bold text-sm active:scale-[0.98] transition">確認更新密碼</button>
+    </div>
+  </div>
+
+
+  <!-- ========================================================= -->
+  <!-- 12. ACCOUNT & CARD SETTINGS MODAL (Top-Right Profile Pill) -->
+  <!-- ========================================================= -->
+  <div id="settingsModal" onclick="if(event.target===this) closeSettingsModal()" class="hidden fixed inset-0 z-[112] bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+    <div class="w-full max-w-sm glass-card rounded-3xl p-5 border border-champagne/30 space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div id="settingsEmoji" class="w-10 h-10 rounded-full bg-champagne/15 border border-champagne/35 flex items-center justify-center text-xl">🐺</div>
+          <div>
+            <div id="settingsName" class="text-sm font-bold text-zinc-100">大狗</div>
+            <div class="text-[11px] text-zinc-400">小巴銀行 · 銀行與卡片設定</div>
+          </div>
+        </div>
+        <button onclick="closeSettingsModal()" class="text-zinc-500 hover:text-zinc-200"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+
+      <div class="space-y-2.5">
+        <button onclick="closeSettingsModal(); openCeremony(true);" class="w-full py-3 px-4 rounded-xl bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-800 text-xs text-zinc-100 flex items-center justify-between transition active:scale-[0.99]">
+          <span class="flex items-center gap-2.5"><i data-lucide="sparkles" class="w-4 h-4 text-champagne"></i> 重播黑膠信封開卡儀式</span>
+          <i data-lucide="chevron-right" class="w-4 h-4 text-zinc-500"></i>
+        </button>
+        <button onclick="closeSettingsModal(); openChangePwdModal();" class="w-full py-3 px-4 rounded-xl bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-800 text-xs text-zinc-100 flex items-center justify-between transition active:scale-[0.99]">
+          <span class="flex items-center gap-2.5"><span>🔑</span> 修改我的專屬密碼</span>
+          <i data-lucide="chevron-right" class="w-4 h-4 text-zinc-500"></i>
+        </button>
+        <button id="logoutBtn" onclick="closeSettingsModal(); handleLogout();" class="w-full py-3 px-4 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/25 text-xs text-rose-300 flex items-center justify-between transition active:scale-[0.99]">
+          <span class="flex items-center gap-2.5"><i data-lucide="log-out" class="w-4 h-4"></i> 登出此裝置帳號</span>
+          <i data-lucide="chevron-right" class="w-4 h-4 text-rose-400/60"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -46,6 +220,7 @@
         }
       }
     };
+
   </script>
 
   <style>
@@ -102,15 +277,14 @@
     .spin-vinyl { animation: spinSlow 24s linear infinite; }
     .safe-top { padding-top: calc(var(--sat) + 12px); }
     .safe-bottom { padding-bottom: calc(var(--sab) + 10px); }
-    .main-pad-bottom { padding-bottom: calc(var(--sab) + 92px); }
+    .main-pad-bottom { padding-bottom: calc(var(--sab) + 112px); }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-    /* Clean SVG Envelope Opening Ceremony (Zero clip-path tearing) */
+    /* Rock-Solid 2D SVG Envelope Opening Ceremony (Zero Safari 3D Z-fighting) */
     .env-stage {
-      perspective: 1100px;
-      padding-top: 96px;
-      padding-bottom: 10px;
+      padding-top: 112px;
+      padding-bottom: 18px;
     }
     .env-wrap {
       position: relative;
@@ -118,6 +292,18 @@
       height: 196px;
       margin: 0 auto;
       cursor: pointer;
+    }
+    .env-body-group {
+      position: absolute;
+      inset: 0;
+      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.65s ease;
+    }
+    .env-wrap.step-pull .env-body-group {
+      transform: translateY(44px);
+    }
+    .env-wrap.step-show .env-body-group {
+      transform: translateY(58px) scale(0.95);
+      opacity: 0.28;
     }
     .env-back-layer {
       position: absolute;
@@ -138,7 +324,7 @@
       overflow: hidden;
       z-index: 20;
       opacity: 0;
-      transform: translateY(8px) scale(0.95);
+      transform: translateY(6px) scale(0.96);
       transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease, box-shadow 0.6s ease;
       box-shadow: 0 12px 28px rgba(0, 0, 0, 0.75);
       border: 1px solid rgba(229, 193, 133, 0.45);
@@ -146,13 +332,13 @@
     }
     .env-wrap.step-pull .env-card-layer {
       opacity: 1;
-      transform: translateY(-136px) scale(1.0);
+      transform: translateY(-132px) scale(1.0);
     }
     .env-wrap.step-show .env-card-layer {
-      z-index: 45;
+      z-index: 50;
       opacity: 1;
-      transform: translateY(-62px) scale(1.06);
-      box-shadow: 0 24px 55px rgba(0, 0, 0, 0.9), 0 0 32px rgba(212, 154, 137, 0.38);
+      transform: translateY(-72px) scale(1.06);
+      box-shadow: 0 24px 55px rgba(0, 0, 0, 0.92), 0 0 34px rgba(212, 154, 137, 0.4);
     }
     .env-front-svg {
       position: absolute;
@@ -171,29 +357,31 @@
       width: 100%;
       height: 112px;
       transform-origin: top center;
-      transition: transform 0.58s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: scaleY(1);
+      transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
       z-index: 40;
       pointer-events: none;
     }
     .env-wrap.step-flap .env-flap-layer {
-      transform: rotateX(180deg);
+      transform: scaleY(-1);
     }
     .env-wrap.step-pull .env-flap-layer,
     .env-wrap.step-show .env-flap-layer {
-      transform: rotateX(180deg);
-      z-index: 15;
+      transform: scaleY(-1);
+      z-index: 5;
+      opacity: 0.45;
     }
     .env-seal-layer {
       position: absolute;
       left: 50%;
       top: 98px;
       transform: translate(-50%, -50%);
-      z-index: 50;
-      transition: opacity 0.28s ease, transform 0.28s ease;
+      z-index: 55;
+      transition: opacity 0.25s ease, transform 0.25s ease;
     }
     .env-wrap.step-flap .env-seal-layer {
       opacity: 0;
-      transform: translate(-50%, -50%) scale(0.55);
+      transform: translate(-50%, -50%) scale(0.5);
       pointer-events: none;
     }
     @keyframes fadeSlideUp {
@@ -202,6 +390,85 @@
     }
     .animate-fade-up {
       animation: fadeSlideUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* iOS Liquid Glass Floating Tab Bar */
+    .liquid-dock-wrap {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: calc(var(--sab) + 12px);
+      z-index: 45;
+      display: flex;
+      justify-content: center;
+      padding: 0 14px;
+      pointer-events: none;
+    }
+    .liquid-dock {
+      pointer-events: auto;
+      position: relative;
+      width: 100%;
+      max-width: 404px;
+      padding: 6px;
+      border-radius: 9999px;
+      background: linear-gradient(
+        165deg,
+        rgba(255, 255, 255, 0.16) 0%,
+        rgba(32, 32, 42, 0.44) 46%,
+        rgba(18, 18, 24, 0.56) 100%
+      );
+      backdrop-filter: blur(28px) saturate(200%) brightness(1.08);
+      -webkit-backdrop-filter: blur(28px) saturate(200%) brightness(1.08);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow:
+        inset 0 1.2px 0.8px rgba(255, 255, 255, 0.44),
+        inset 0 -1px 1px rgba(212, 154, 137, 0.18),
+        0 18px 42px -8px rgba(0, 0, 0, 0.82),
+        0 0 0 0.5px rgba(229, 193, 133, 0.16);
+      overflow: hidden;
+    }
+    .liquid-dock::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: radial-gradient(
+        ellipse 85% 45% at 50% 0%,
+        rgba(255, 255, 255, 0.22) 0%,
+        rgba(255, 255, 255, 0.03) 55%,
+        transparent 100%
+      );
+      pointer-events: none;
+    }
+    .liquid-active-pill {
+      position: absolute;
+      top: 6px;
+      bottom: 6px;
+      left: 6px;
+      width: calc((100% - 12px) / 5);
+      border-radius: 9999px;
+      background: linear-gradient(
+        155deg,
+        rgba(255, 255, 255, 0.24) 0%,
+        rgba(229, 193, 133, 0.18) 55%,
+        rgba(244, 114, 182, 0.12) 100%
+      );
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, 0.55),
+        inset 0 -1px 2px rgba(212, 154, 137, 0.25),
+        0 4px 16px rgba(0, 0, 0, 0.35);
+      transition: transform 0.46s cubic-bezier(0.32, 1.18, 0.45, 1);
+      pointer-events: none;
+      z-index: 1;
+    }
+    .liquid-nav-btn {
+      position: relative;
+      z-index: 2;
+      transition: color 0.25s ease, transform 0.18s ease;
+    }
+    .liquid-nav-btn:active {
+      transform: scale(0.92);
     }
   </style>
 </head>
@@ -263,15 +530,17 @@
       <!-- Clean SVG Animated Envelope -->
       <div class="env-stage">
         <div id="envelopeWrap" class="env-wrap" onclick="openEnvelopeCeremony()">
-          <!-- 1. Back of Envelope -->
-          <div class="env-back-layer"></div>
-
-          <!-- 2. Real Card tucked inside & sliding out -->
+          <!-- Real Card (Separate layer so it never collides with envelope lines) -->
           <div class="env-card-layer">
             <img src="./正面.jpeg" alt="小巴銀行黑膠卡正面" class="w-full h-full object-cover" />
           </div>
 
-          <!-- 3. Crisp SVG Front Pocket -->
+          <!-- Envelope Body Group (Glides down softly while card emerges) -->
+          <div class="env-body-group">
+            <!-- 1. Back of Envelope -->
+            <div class="env-back-layer"></div>
+
+            <!-- 2. Crisp SVG Front Pocket -->
           <svg class="env-front-svg" viewBox="0 0 308 196" fill="none" xmlns="http://www.w3.org/2000/svg">
             <defs>
               <linearGradient id="envLeft" x1="0" y1="0" x2="154" y2="196" gradientUnits="userSpaceOnUse">
@@ -310,11 +579,12 @@
             </svg>
           </div>
 
-          <!-- 5. Rose-Gold Pug Wax Seal -->
-          <div class="env-seal-layer">
-            <div class="w-16 h-16 rounded-full bg-gradient-to-br from-champagne via-rosegold to-amber-700 p-[2.5px] shadow-[0_8px_24px_rgba(212,154,137,0.45)] active:scale-95 transition">
-              <div class="w-full h-full rounded-full bg-obsidian flex items-center justify-center">
-                <img src="./icon-192.png" alt="封蠟" class="w-12 h-12 rounded-full" />
+            <!-- 4. Rose-Gold Pug Wax Seal -->
+            <div class="env-seal-layer">
+              <div class="w-16 h-16 rounded-full bg-gradient-to-br from-champagne via-rosegold to-amber-700 p-[2.5px] shadow-[0_8px_24px_rgba(212,154,137,0.45)] active:scale-95 transition">
+                <div class="w-full h-full rounded-full bg-obsidian flex items-center justify-center">
+                  <img src="./icon-192.png" alt="封蠟" class="w-12 h-12 rounded-full" />
+                </div>
               </div>
             </div>
           </div>
@@ -363,10 +633,11 @@
         </div>
       </div>
 
-      <div id="identityPill" class="px-3 py-1.5 rounded-full glass-card border border-champagne/30 flex items-center gap-1.5 text-xs font-medium text-champagne">
+      <button type="button" id="identityPill" onclick="openSettingsModal()" class="px-3 py-1.5 rounded-full glass-card border border-champagne/35 hover:border-champagne/70 flex items-center gap-1.5 text-xs font-medium text-champagne active:scale-95 transition">
         <span id="myEmoji">🐺</span>
         <span id="myNameLabel">大狗</span>
-      </div>
+        <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-champagne/70"></i>
+      </button>
     </header>
 
     <!-- Demo Mode Banner -->
@@ -442,21 +713,38 @@
           </div>
         </div>
 
-        <!-- Joint Fund Card -->
-        <div class="glass-card rounded-2xl p-4 flex items-center justify-between bg-gradient-to-r from-zinc-900/90 to-rosegold/10 border-rosegold/25">
-          <div>
-            <div class="text-[11px] text-rosegold font-medium flex items-center gap-1.5">
-              <i data-lucide="disc" class="w-3.5 h-3.5 spin-vinyl"></i> 雙人共同夢想基金
+        <!-- Joint Fund Card + Dream Goal Progress Bar -->
+        <div class="glass-card rounded-2xl p-4 space-y-3 bg-gradient-to-r from-zinc-900/90 to-rosegold/10 border-rosegold/25">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <div class="text-[11px] text-rosegold font-medium flex items-center gap-1.5">
+                <i data-lucide="disc" class="w-3.5 h-3.5 spin-vinyl"></i> 雙人共同夢想基金
+              </div>
+              <div id="balJointFund" class="text-2xl font-bold text-zinc-100 mt-1">520 <span class="text-xs font-normal text-rosegold">pts</span></div>
             </div>
-            <div id="balJointFund" class="text-2xl font-bold text-zinc-100 mt-1">520 <span class="text-xs font-normal text-rosegold">pts</span></div>
+            <div class="flex items-center gap-1.5">
+              <button onclick="openInviteModal('', null)" class="px-3 py-2 rounded-xl bg-loverpink/15 hover:bg-loverpink/25 border border-loverpink/40 text-loverpink text-xs font-semibold active:scale-95 transition flex items-center gap-1">
+                <span>💌</span> 約會
+              </button>
+              <button onclick="openTransferModal()" class="px-3 py-2 rounded-xl bg-champagne/15 hover:bg-champagne/25 border border-champagne/40 text-champagne text-xs font-semibold active:scale-95 transition flex items-center gap-1">
+                <span>💸</span> 轉帳
+              </button>
+            </div>
           </div>
-          <div class="flex items-center gap-2">
-            <button onclick="openInviteModal('', null)" class="px-3 py-2.5 rounded-xl bg-loverpink/15 hover:bg-loverpink/25 border border-loverpink/40 text-loverpink text-xs font-semibold active:scale-95 transition flex items-center gap-1">
-              <span>💌</span> 約會
-            </button>
-            <button onclick="openTransferModal()" class="px-3 py-2.5 rounded-xl bg-champagne/15 hover:bg-champagne/25 border border-champagne/40 text-champagne text-xs font-semibold active:scale-95 transition flex items-center gap-1">
-              <span>💸</span> 轉帳
-            </button>
+
+          <!-- Dream Goal Progress -->
+          <div class="pt-2.5 border-t border-zinc-800/80 space-y-1.5">
+            <div class="flex items-center justify-between text-[11px]">
+              <span id="dreamGoalTitle" class="text-zinc-200 font-medium truncate">✈️ 雙人出國看劇旅行基金</span>
+              <button onclick="openDreamModal()" class="text-[10px] text-champagne/80 hover:text-champagne shrink-0 ml-2">✏️ 改目標</button>
+            </div>
+            <div class="w-full h-2 rounded-full bg-zinc-950/90 overflow-hidden border border-zinc-800">
+              <div id="dreamGoalBar" class="h-full bg-gradient-to-r from-champagne via-rosegold to-loverpink transition-all duration-700" style="width: 26%"></div>
+            </div>
+            <div class="flex items-center justify-between text-[10px] text-zinc-400">
+              <span id="dreamGoalPercent">已達成 26%</span>
+              <span id="dreamGoalRemaining">目標 2,000 pts</span>
+            </div>
           </div>
         </div>
 
@@ -467,6 +755,65 @@
             <span class="text-[10px] text-zinc-500">最新 15 筆</span>
           </div>
           <div id="txList" class="space-y-2"></div>
+        </div>
+      </div>
+
+      <!-- ==================== TAB 2: FOOD ROULETTE (今天吃什麼) ==================== -->
+      <div id="tab-food" class="tab-panel hidden space-y-4">
+        <div class="glass-card rounded-2xl p-4 space-y-3 border-champagne/25">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-sm font-bold text-zinc-100">🍜 今天吃什麼・黑膠轉盤</h2>
+              <p class="text-[11px] text-zinc-400 mt-0.5">選擇預算價位，轉出今天要一起吃的美食</p>
+            </div>
+            <button onclick="openFoodEditModal()" class="px-2.5 py-1.5 rounded-lg bg-zinc-900 border border-zinc-700 text-[11px] text-champagne font-medium active:scale-95">➕ 自訂清單</button>
+          </div>
+
+          <!-- Budget Mode Toggle -->
+          <div class="grid grid-cols-2 gap-2">
+            <button id="foodModeSimple" onclick="setFoodMode('simple')" class="py-2.5 px-3 rounded-xl border border-champagne bg-champagne/15 text-champagne text-xs font-bold transition">
+              🥢 簡單吃（$1～200）
+            </button>
+            <button id="foodModeFancy" onclick="setFoodMode('fancy')" class="py-2.5 px-3 rounded-xl border border-zinc-800 bg-zinc-900 text-zinc-400 text-xs font-medium transition">
+              🥂 精緻吃（$200+）
+            </button>
+          </div>
+        </div>
+
+        <!-- Vinyl Roulette Wheel -->
+        <div class="glass-card rounded-3xl p-5 flex flex-col items-center relative overflow-hidden">
+          <!-- Golden Pointer -->
+          <div class="w-0 h-0 border-l-[10px] border-l-transparent border-r-[10px] border-r-transparent border-t-[18px] border-t-champagne drop-shadow-[0_4px_10px_rgba(229,193,133,0.7)] z-20 -mb-2"></div>
+
+          <div class="relative w-[290px] h-[290px] flex items-center justify-center">
+            <canvas id="foodWheelCanvas" width="580" height="580" class="w-[290px] h-[290px] rounded-full shadow-[0_18px_45px_rgba(0,0,0,0.85)]"></canvas>
+            <!-- Center Spin Hub -->
+            <button id="spinFoodBtn" onclick="spinFoodWheel()" class="absolute w-16 h-16 rounded-full bg-gradient-to-br from-champagne via-rosegold to-amber-700 p-[2px] shadow-2xl active:scale-95 transition z-10">
+              <div class="w-full h-full rounded-full bg-obsidian flex flex-col items-center justify-center">
+                <span class="text-xs font-bold text-champagne leading-none">GO</span>
+                <span class="text-[9px] text-zinc-400 mt-0.5">轉起來</span>
+              </div>
+            </button>
+          </div>
+
+          <!-- Spin Result Card -->
+          <div id="foodResultCard" class="hidden w-full mt-5 p-4 rounded-2xl bg-gradient-to-r from-champagne/15 via-rosegold/15 to-loverpink/15 border border-champagne/40 text-center space-y-2.5 animate-fade-up">
+            <div class="text-[10px] tracking-widest uppercase text-champagne">TODAY'S PICK</div>
+            <div id="foodResultText" class="text-lg font-bold text-zinc-100">滷肉飯＋燙青菜</div>
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <button onclick="spinFoodWheel()" class="py-2 rounded-xl bg-zinc-900 border border-zinc-700 text-zinc-200 text-xs font-medium active:scale-95">🎲 再轉一次</button>
+              <button onclick="inviteFoodResult()" class="py-2 rounded-xl bg-gradient-to-r from-loverpink to-rosegold text-obsidian text-xs font-bold active:scale-95">💌 就吃這個！邀對方</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Current Pool Preview Chips -->
+        <div class="glass-card rounded-2xl p-4 space-y-2">
+          <div class="flex items-center justify-between">
+            <span id="foodPoolLabel" class="text-xs font-semibold text-zinc-300">目前轉盤選項（簡單吃）</span>
+            <span id="foodPoolCount" class="text-[10px] text-zinc-500">12 項</span>
+          </div>
+          <div id="foodPoolChips" class="flex flex-wrap gap-1.5"></div>
         </div>
       </div>
 
@@ -510,13 +857,22 @@
           <div class="w-full h-2 rounded-full bg-zinc-900 overflow-hidden">
             <div id="trackProgressBar" class="h-full bg-gradient-to-r from-champagne via-rosegold to-loverpink transition-all duration-500" style="width: 0%"></div>
           </div>
-          <div class="grid grid-cols-2 gap-2 pt-1">
-            <button onclick="openCustomTrackModal()" class="py-2 px-3 rounded-xl bg-champagne/15 border border-champagne/35 text-champagne text-xs font-semibold flex items-center justify-center gap-1.5 active:scale-95 transition">
-              <span>➕</span> 新增自訂事件
+          <div class="grid grid-cols-3 gap-2 pt-1">
+            <button onclick="openDateRouletteModal()" class="py-2 px-2 rounded-xl bg-gradient-to-r from-champagne/20 to-rosegold/20 border border-champagne/40 text-champagne text-[11px] font-semibold flex items-center justify-center gap-1 active:scale-95 transition">
+              <span>🎲</span> 抽約會
             </button>
-            <button onclick="openInviteModal('', null)" class="py-2 px-3 rounded-xl bg-loverpink/15 border border-loverpink/35 text-loverpink text-xs font-semibold flex items-center justify-center gap-1.5 active:scale-95 transition">
-              <span>💌</span> 提出約會邀請
+            <button onclick="openCustomTrackModal()" class="py-2 px-2 rounded-xl bg-zinc-900 border border-zinc-700 text-zinc-200 text-[11px] font-semibold flex items-center justify-center gap-1 active:scale-95 transition">
+              <span>➕</span> 自訂
             </button>
+            <button onclick="openInviteModal('', null)" class="py-2 px-2 rounded-xl bg-loverpink/15 border border-loverpink/35 text-loverpink text-[11px] font-semibold flex items-center justify-center gap-1 active:scale-95 transition">
+              <span>💌</span> 邀約
+            </button>
+          </div>
+
+          <!-- View Switcher: List vs Polaroid Memory Wall -->
+          <div class="grid grid-cols-2 gap-1.5 pt-1">
+            <button id="viewModeList" onclick="setTrackViewMode('list')" class="py-1.5 rounded-xl bg-zinc-200 text-obsidian text-[11px] font-bold transition">📋 100 曲目清單</button>
+            <button id="viewModeWall" onclick="setTrackViewMode('wall')" class="py-1.5 rounded-xl bg-zinc-900 text-zinc-400 border border-zinc-800 text-[11px] font-medium transition">📸 回憶拍立得牆</button>
           </div>
         </div>
 
@@ -536,6 +892,7 @@
         </div>
 
         <div id="tracksList" class="space-y-2.5"></div>
+        <div id="polaroidWall" class="hidden grid grid-cols-2 gap-3"></div>
       </div>
 
       <!-- ==================== TAB 4: COUPONS & SETTINGS ==================== -->
@@ -550,41 +907,38 @@
           <div id="ownedCouponsList" class="space-y-2"></div>
         </div>
 
-        <div class="glass-card rounded-2xl p-4 space-y-3 border-zinc-800">
-          <h3 class="text-xs font-semibold tracking-wider uppercase text-zinc-400">銀行與卡片設定</h3>
-          <button onclick="openCeremony(true)" class="w-full py-2.5 px-3.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-xs text-zinc-200 flex items-center justify-between transition">
-            <span class="flex items-center gap-2"><i data-lucide="sparkles" class="w-4 h-4 text-champagne"></i> 重播黑膠開卡儀式</span>
-            <i data-lucide="chevron-right" class="w-4 h-4 text-zinc-500"></i>
-          </button>
-          <button id="logoutBtn" onclick="handleLogout()" class="w-full py-2.5 px-3.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/20 text-xs text-rose-300 flex items-center justify-between transition">
-            <span class="flex items-center gap-2"><i data-lucide="log-out" class="w-4 h-4"></i> 登出此裝置帳號</span>
-            <i data-lucide="chevron-right" class="w-4 h-4 text-rose-400/60"></i>
-          </button>
-        </div>
+
       </div>
 
     </main>
 
-    <!-- Bottom Native-Style Tab Bar -->
-    <nav class="fixed bottom-0 left-0 right-0 z-40 bg-obsidian/90 backdrop-blur-xl border-t border-zinc-900 safe-bottom">
-      <div class="max-w-md mx-auto grid grid-cols-4 pt-2">
-        <button onclick="switchTab('home')" data-tab="home" class="nav-btn relative flex flex-col items-center gap-1 py-1 text-champagne">
-          <i data-lucide="credit-card" class="w-5 h-5"></i>
-          <span class="text-[10px] font-medium">卡片</span>
-          <span id="homeInviteDot" class="hidden absolute top-0.5 right-6 w-2 h-2 rounded-full bg-loverpink"></span>
-        </button>
-        <button onclick="switchTab('award')" data-tab="award" class="nav-btn flex flex-col items-center gap-1 py-1 text-zinc-500">
-          <i data-lucide="heart" class="w-5 h-5"></i>
-          <span class="text-[10px] font-medium">獎賞對方</span>
-        </button>
-        <button onclick="switchTab('tracks')" data-tab="tracks" class="nav-btn relative flex flex-col items-center gap-1 py-1 text-zinc-500">
-          <i data-lucide="disc" class="w-5 h-5"></i>
-          <span class="text-[10px] font-medium">100 曲目</span>
-        </button>
-        <button onclick="switchTab('coupons')" data-tab="coupons" class="nav-btn flex flex-col items-center gap-1 py-1 text-zinc-500">
-          <i data-lucide="ticket" class="w-5 h-5"></i>
-          <span class="text-[10px] font-medium">特權券</span>
-        </button>
+    <!-- iOS Liquid Glass Floating Tab Bar (5 Tabs) -->
+    <nav class="liquid-dock-wrap" aria-label="主導覽列">
+      <div class="liquid-dock">
+        <div id="navLiquidPill" class="liquid-active-pill" style="transform: translateX(0%);"></div>
+        <div class="grid grid-cols-5 relative">
+          <button onclick="switchTab('home')" data-tab="home" data-idx="0" class="nav-btn liquid-nav-btn flex flex-col items-center justify-center gap-0.5 py-2 text-champagne">
+            <i data-lucide="credit-card" class="w-[19px] h-[19px]"></i>
+            <span class="text-[10px] font-semibold tracking-wide">卡片</span>
+            <span id="homeInviteDot" class="hidden absolute top-1.5 right-4 w-2 h-2 rounded-full bg-loverpink shadow-[0_0_8px_#f472b6]"></span>
+          </button>
+          <button onclick="switchTab('food')" data-tab="food" data-idx="1" class="nav-btn liquid-nav-btn flex flex-col items-center justify-center gap-0.5 py-2 text-zinc-300/70">
+            <i data-lucide="utensils" class="w-[19px] h-[19px]"></i>
+            <span class="text-[10px] font-medium">吃什麼</span>
+          </button>
+          <button onclick="switchTab('tracks')" data-tab="tracks" data-idx="2" class="nav-btn liquid-nav-btn flex flex-col items-center justify-center gap-0.5 py-2 text-zinc-300/70">
+            <i data-lucide="disc" class="w-[19px] h-[19px]"></i>
+            <span class="text-[10px] font-medium">100 曲目</span>
+          </button>
+          <button onclick="switchTab('award')" data-tab="award" data-idx="3" class="nav-btn liquid-nav-btn flex flex-col items-center justify-center gap-0.5 py-2 text-zinc-300/70">
+            <i data-lucide="heart" class="w-[19px] h-[19px]"></i>
+            <span class="text-[10px] font-medium">獎賞</span>
+          </button>
+          <button onclick="switchTab('coupons')" data-tab="coupons" data-idx="4" class="nav-btn liquid-nav-btn flex flex-col items-center justify-center gap-0.5 py-2 text-zinc-300/70">
+            <i data-lucide="ticket" class="w-[19px] h-[19px]"></i>
+            <span class="text-[10px] font-medium">特權券</span>
+          </button>
+        </div>
       </div>
     </nav>
   </div>
@@ -725,7 +1079,7 @@
         fox: { role: 'fox', display_name: '小狐狸', emoji: '🦊', points: 200 },
         husky: { role: 'husky', display_name: '大狗', emoji: '🐺', points: 200 }
       },
-      bank: { activated: false, joint_fund: 520, start_date: '2026-12-18' },
+      bank: { activated: false, joint_fund: 520, start_date: '2026-12-18', dream_title: '✈️ 雙人出國看劇旅行基金', dream_target: 2000 },
       tracks: [],
       invitations: [],
       transactions: [],
@@ -938,13 +1292,13 @@
       // Step 2: After flap finishes opening, card glides up from inside the pocket
       setTimeout(() => {
         wrap.classList.add('step-pull');
-      }, 520);
+      }, 480);
 
       // Step 3: Card clears pocket, moves to front layer & settles with confetti + confession letter
       setTimeout(() => {
         wrap.classList.add('step-show');
         fireConfetti(0.5);
-      }, 1050);
+      }, 980);
 
       setTimeout(() => {
         document.getElementById('confessionBlock').classList.remove('hidden');
@@ -1036,26 +1390,108 @@
       document.getElementById('customTaskTitle').value = '';
     }
 
-    async function completeTrack(id) {
+    let activeMemoryTrackId = null;
+    let activeMemoryEditOnly = false;
+    let pendingPhotoData = '';
+
+    function completeTrack(id) {
+      openMemoryModal(id, false);
+    }
+
+    function openMemoryModal(id, editOnly = false) {
       const item = state.tracks.find((t) => t.id === id);
-      if (!item || item.completed) return;
-      if (!confirm(`確定已完成「${item.title}」並領取積分（雙方各 +${item.fox_reward}、共同基金 +${item.joint_reward}）嗎？`)) return;
+      if (!item) return;
+      activeMemoryTrackId = id;
+      activeMemoryEditOnly = editOnly;
+      pendingPhotoData = item.photo_data || '';
+
+      document.getElementById('memoryModalHeading').textContent = editOnly ? '📸 編輯這首曲目的拍立得回憶' : '📸 解鎖曲目・留下拍立得回憶';
+      document.getElementById('memoryTrackTitle').textContent = `#${String(item.id).padStart(3, '0')} ${item.title}`;
+      document.getElementById('memoryNoteInput').value = item.memory_note || '';
+      document.getElementById('memoryPhotoInput').value = '';
+      document.getElementById('memorySubmitBtn').textContent = editOnly ? '儲存拍立得回憶 ✨' : `✓ 完成領分（雙方各 +${item.fox_reward}、基金 +${item.joint_reward}）`;
+
+      if (pendingPhotoData) {
+        document.getElementById('memoryPhotoPreview').src = pendingPhotoData;
+        document.getElementById('memoryPhotoPreviewWrap').classList.remove('hidden');
+        document.getElementById('memoryPhotoPlaceholder').classList.add('hidden');
+      } else {
+        document.getElementById('memoryPhotoPreviewWrap').classList.add('hidden');
+        document.getElementById('memoryPhotoPlaceholder').classList.remove('hidden');
+      }
+      document.getElementById('memoryModal').classList.remove('hidden');
+    }
+
+    function closeMemoryModal() {
+      document.getElementById('memoryModal').classList.add('hidden');
+    }
+
+    function handleMemoryPhotoSelect(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxW = 900;
+          const scale = Math.min(1, maxW / img.width);
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          pendingPhotoData = canvas.toDataURL('image/jpeg', 0.78);
+          document.getElementById('memoryPhotoPreview').src = pendingPhotoData;
+          document.getElementById('memoryPhotoPreviewWrap').classList.remove('hidden');
+          document.getElementById('memoryPhotoPlaceholder').classList.add('hidden');
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function submitTrackMemory() {
+      const item = state.tracks.find((t) => t.id === activeMemoryTrackId);
+      if (!item) return;
+      const note = document.getElementById('memoryNoteInput').value.trim();
 
       if (IS_DEMO) {
-        item.completed = true;
-        state.profiles.fox.points += item.fox_reward;
-        state.profiles.husky.points += item.husky_reward;
-        state.bank.joint_fund += item.joint_reward;
-        state.transactions.unshift({ actor_role: myRole, title: `解鎖 Track #${String(id).padStart(3,'0')} ${item.title}`, amount: item.joint_reward, note: `難易度：${item.difficulty}`, created_at: new Date().toISOString() });
-        fireConfetti(0.7);
+        if (!activeMemoryEditOnly && !item.completed) {
+          item.completed = true;
+          item.completed_at = new Date().toISOString();
+          state.profiles.fox.points += item.fox_reward;
+          state.profiles.husky.points += item.husky_reward;
+          state.bank.joint_fund += item.joint_reward;
+          state.transactions.unshift({ actor_role: myRole, title: `解鎖 Track #${String(item.id).padStart(3,'0')} ${item.title}`, amount: item.joint_reward, note: `難易度：${item.difficulty}`, created_at: new Date().toISOString() });
+          fireConfetti(0.7);
+        }
+        item.memory_note = note;
+        item.photo_data = pendingPhotoData;
+        closeMemoryModal();
         renderAll();
-        return showToast('曲目解鎖成功！雙方與共同基金已入帳 🎵');
+        return showToast(activeMemoryEditOnly ? '拍立得回憶已更新 📸' : '曲目解鎖成功！獎勵與回憶已保存 🎵');
       }
 
-      const { error } = await sb.rpc('complete_bucket_item', { p_item_id: id });
+      if (activeMemoryEditOnly) {
+        const { error } = await sb.rpc('update_bucket_memory', {
+          p_item_id: item.id,
+          p_memory_note: note,
+          p_photo_data: pendingPhotoData || null
+        });
+        if (error) return showToast(error.message);
+        closeMemoryModal();
+        return showToast('拍立得回憶已同步更新 📸');
+      }
+
+      const { error } = await sb.rpc('complete_bucket_item', {
+        p_item_id: item.id,
+        p_memory_note: note,
+        p_photo_data: pendingPhotoData
+      });
       if (error) return showToast(error.message);
+      closeMemoryModal();
       fireConfetti(0.7);
-      showToast('曲目解鎖成功！獎勵已同步入帳 🎵');
+      showToast('曲目解鎖成功！獎勵與回憶已同步 🎵');
     }
 
     // Custom Track Modal
@@ -1218,6 +1654,7 @@
       document.getElementById('awardPartnerNameLabel').textContent = `${partner.emoji} ${partner.display_name}`;
       document.getElementById('cardStatusBadge').textContent = state.bank.activated ? '● Lover Vinyl 正式啟用' : '○ 等待開卡儀式';
 
+      renderDreamGoal();
       renderDateCounter();
       renderInvitations();
       renderTransactions();
@@ -1410,10 +1847,16 @@
                 <button onclick="openInviteModal('${safeJsTitle}', ${t.id})" class="px-3 py-1.5 rounded-lg bg-loverpink/10 hover:bg-loverpink/20 border border-loverpink/30 text-loverpink text-[11px] font-medium active:scale-95 transition">💌 邀對方</button>
                 <button onclick="completeTrack(${t.id})" class="px-3 py-1.5 rounded-lg bg-champagne/15 hover:bg-champagne/25 border border-champagne/35 text-champagne text-[11px] font-semibold active:scale-95 transition">✓ 完成領分</button>
               </div>
-            ` : ''}
+            ` : `
+              <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-zinc-800/70">
+                <div class="text-[11px] text-zinc-400 truncate">${t.memory_note ? '💬 ' + escapeHtml(t.memory_note) : (t.photo_data ? '📸 已留下拍立得合照' : '尚未上傳回憶照片')}</div>
+                <button onclick="openMemoryModal(${t.id}, true)" class="px-2.5 py-1 rounded-lg bg-zinc-900 border border-zinc-700 text-champagne text-[10px] font-medium shrink-0 active:scale-95">📸 ${t.photo_data ? '編輯回憶' : '補傳合照'}</button>
+              </div>
+            `}
           </div>
         `;
       }).join('');
+      renderPolaroidWall();
     }
 
     function renderCoupons() {
@@ -1456,15 +1899,20 @@
     function switchTab(tabName) {
       document.querySelectorAll('.tab-panel').forEach((el) => el.classList.add('hidden'));
       document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+      const pill = document.getElementById('navLiquidPill');
       document.querySelectorAll('.nav-btn').forEach((btn) => {
         if (btn.dataset.tab === tabName) {
-          btn.classList.remove('text-zinc-500');
+          btn.classList.remove('text-zinc-300/70');
           btn.classList.add('text-champagne');
+          if (pill && btn.dataset.idx !== undefined) {
+            pill.style.transform = `translateX(${Number(btn.dataset.idx) * 100}%)`;
+          }
         } else {
           btn.classList.remove('text-champagne');
-          btn.classList.add('text-zinc-500');
+          btn.classList.add('text-zinc-300/70');
         }
       });
+      if (tabName === 'food') { drawFoodWheel(); renderFoodPoolChips(); }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -1491,6 +1939,441 @@
     function escapeHtml(str) {
       return String(str || '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
     }
+
+    // =========================================================
+    // DREAM GOAL PROGRESS BAR
+    // =========================================================
+    function renderDreamGoal() {
+      const title = state.bank.dream_title || '✈️ 雙人出國看劇旅行基金';
+      const target = Math.max(100, Number(state.bank.dream_target) || 2000);
+      const cur = Number(state.bank.joint_fund) || 0;
+      const pct = Math.min(100, Math.round((cur / target) * 100));
+      const rem = Math.max(0, target - cur);
+
+      document.getElementById('dreamGoalTitle').textContent = title;
+      document.getElementById('dreamGoalBar').style.width = `${pct}%`;
+      document.getElementById('dreamGoalPercent').textContent = pct >= 100 ? '🎉 目標已達成！隨時可以出發' : `已達成 ${pct}%`;
+      document.getElementById('dreamGoalRemaining').textContent = rem > 0 ? `還差 ${rem.toLocaleString()} pts（目標 ${target.toLocaleString()}）` : `目標 ${target.toLocaleString()} pts`;
+    }
+
+    function openDreamModal() {
+      document.getElementById('dreamTitleInput').value = state.bank.dream_title || '✈️ 雙人出國看劇旅行基金';
+      document.getElementById('dreamTargetInput').value = state.bank.dream_target || 2000;
+      document.getElementById('dreamModal').classList.remove('hidden');
+    }
+    function closeDreamModal() { document.getElementById('dreamModal').classList.add('hidden'); }
+
+    async function submitDreamGoal() {
+      const title = document.getElementById('dreamTitleInput').value.trim();
+      const target = parseInt(document.getElementById('dreamTargetInput').value, 10);
+      if (!title) return showToast('請輸入夢想目標名稱');
+      if (!target || target < 100) return showToast('目標積分最少要 100 pts');
+
+      if (IS_DEMO) {
+        state.bank.dream_title = title;
+        state.bank.dream_target = target;
+        closeDreamModal();
+        renderDreamGoal();
+        return showToast('共同基金夢想目標已更新 ✨');
+      }
+
+      const { error } = await sb.rpc('update_dream_goal', { p_title: title, p_target: target });
+      if (error) return showToast(error.message);
+      closeDreamModal();
+      showToast('共同基金夢想目標已同步更新 ✨');
+    }
+
+    // =========================================================
+    // POLAROID MEMORY WALL
+    // =========================================================
+    let trackViewMode = 'list';
+    function setTrackViewMode(mode) {
+      trackViewMode = mode;
+      const lBtn = document.getElementById('viewModeList');
+      const wBtn = document.getElementById('viewModeWall');
+      const listEl = document.getElementById('tracksList');
+      const wallEl = document.getElementById('polaroidWall');
+      if (mode === 'list') {
+        lBtn.className = 'py-1.5 rounded-xl bg-zinc-200 text-obsidian text-[11px] font-bold transition';
+        wBtn.className = 'py-1.5 rounded-xl bg-zinc-900 text-zinc-400 border border-zinc-800 text-[11px] font-medium transition';
+        listEl.classList.remove('hidden');
+        wallEl.classList.add('hidden');
+      } else {
+        wBtn.className = 'py-1.5 rounded-xl bg-champagne text-obsidian text-[11px] font-bold transition';
+        lBtn.className = 'py-1.5 rounded-xl bg-zinc-900 text-zinc-400 border border-zinc-800 text-[11px] font-medium transition';
+        listEl.classList.add('hidden');
+        wallEl.classList.remove('hidden');
+        renderPolaroidWall();
+      }
+    }
+
+    function renderPolaroidWall() {
+      const wall = document.getElementById('polaroidWall');
+      if (!wall) return;
+      const done = state.tracks.filter((t) => t.completed);
+      if (!done.length) {
+        wall.innerHTML = '<div class="col-span-2 glass-card rounded-2xl p-6 text-center text-xs text-zinc-400 space-y-1"><div class="text-2xl">📸</div><div>還沒有解鎖任何拍立得回憶喔！</div><div class="text-[11px] text-zinc-500">完成 100 件事裡的任一項並上傳合照，就會出現在這裡</div></div>';
+        return;
+      }
+      wall.innerHTML = done.map((t) => {
+        const dt = t.completed_at ? new Date(t.completed_at).toLocaleDateString('zh-TW') : '已解鎖';
+        return `
+          <div onclick="openLightbox(${t.id})" class="bg-zinc-950 border border-champagne/25 rounded-2xl p-2 pb-3 shadow-xl cursor-pointer active:scale-[0.98] transition flex flex-col justify-between">
+            <div class="aspect-square rounded-xl overflow-hidden bg-zinc-900 mb-2 flex items-center justify-center relative">
+              ${t.photo_data
+                ? `<img src="${t.photo_data}" class="w-full h-full object-cover" />`
+                : `<div class="text-center px-2 space-y-1"><div class="text-2xl">💿</div><div class="text-[10px] text-zinc-500">點擊補傳合照</div></div>`
+              }
+              <span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-black/70 text-[9px] font-mono text-champagne">#${String(t.id).padStart(3,'0')}</span>
+            </div>
+            <div class="px-1 space-y-0.5">
+              <div class="text-[11px] font-semibold text-zinc-100 line-clamp-2 leading-snug">${escapeHtml(t.title)}</div>
+              ${t.memory_note ? `<div class="text-[10px] text-zinc-400 line-clamp-1">${escapeHtml(t.memory_note)}</div>` : ''}
+              <div class="text-[9px] text-zinc-500 pt-0.5">${dt}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openLightbox(id) {
+      const t = state.tracks.find((x) => x.id === id);
+      if (!t) return;
+      if (!t.photo_data) return openMemoryModal(id, true);
+      document.getElementById('lightboxImg').src = t.photo_data;
+      document.getElementById('lightboxTitle').textContent = `#${String(t.id).padStart(3,'0')} ${t.title}`;
+      document.getElementById('lightboxNote').textContent = t.memory_note || '屬於大狗與小狐狸的珍藏回憶 ❤️';
+      document.getElementById('lightboxDate').textContent = t.completed_at ? new Date(t.completed_at).toLocaleDateString('zh-TW') : '';
+      document.getElementById('lightboxModal').classList.remove('hidden');
+    }
+
+    // =========================================================
+    // DATE ROULETTE (黑膠約會抽籤機)
+    // =========================================================
+    let rouletteDiff = '全部';
+    let drawnTrack = null;
+    let isRouletteSpinning = false;
+
+    function openDateRouletteModal() {
+      drawnTrack = null;
+      renderRouletteDiffPills();
+      document.getElementById('rouletteResultTitle').textContent = '按下開始，隨機抽一件未完成的事！';
+      document.getElementById('rouletteResultMeta').textContent = '';
+      document.getElementById('inviteRouletteBtn').disabled = true;
+      document.getElementById('dateRouletteModal').classList.remove('hidden');
+    }
+    function closeDateRouletteModal() { document.getElementById('dateRouletteModal').classList.add('hidden'); }
+
+    function renderRouletteDiffPills() {
+      const opts = ['全部', '簡單', '中級', '進階', '史詩'];
+      document.getElementById('rouletteDiffPills').innerHTML = opts.map((d) => `
+        <button onclick="rouletteDiff='${d}'; renderRouletteDiffPills();" class="px-2.5 py-1 rounded-full text-[11px] transition ${rouletteDiff === d ? 'bg-champagne text-obsidian font-bold' : 'bg-zinc-900 text-zinc-400 border border-zinc-800'}">${d}</button>
+      `).join('');
+    }
+
+    function spinDateRoulette() {
+      if (isRouletteSpinning) return;
+      const pool = state.tracks.filter((t) => !t.completed && (rouletteDiff === '全部' || t.difficulty === rouletteDiff));
+      if (!pool.length) return showToast('這個難度的事件已經全部完成囉！');
+
+      isRouletteSpinning = true;
+      const disc = document.getElementById('rouletteVinylIcon');
+      const titleEl = document.getElementById('rouletteResultTitle');
+      const metaEl = document.getElementById('rouletteResultMeta');
+      const invBtn = document.getElementById('inviteRouletteBtn');
+      disc.classList.add('spin-vinyl');
+      invBtn.disabled = true;
+
+      let ticks = 0;
+      const maxTicks = 18;
+      const timer = setInterval(() => {
+        const pick = pool[Math.floor(Math.random() * pool.length)];
+        titleEl.textContent = `#${String(pick.id).padStart(3,'0')} ${pick.title}`;
+        metaEl.textContent = `${pick.difficulty} · 雙方各 +${pick.fox_reward} · 基金 +${pick.joint_reward}`;
+        ticks++;
+        if (ticks >= maxTicks) {
+          clearInterval(timer);
+          drawnTrack = pick;
+          disc.classList.remove('spin-vinyl');
+          invBtn.disabled = false;
+          isRouletteSpinning = false;
+          fireConfetti(0.45);
+        }
+      }, 75);
+    }
+
+    function inviteDrawnTrack() {
+      if (!drawnTrack) return;
+      const t = drawnTrack;
+      closeDateRouletteModal();
+      openInviteModal(t.title, t.id);
+    }
+
+    // =========================================================
+    // TODAY'S FOOD ROULETTE WHEEL (今天吃什麼轉盤)
+    // =========================================================
+    const DEFAULT_FOODS = {
+      simple: [
+        '滷肉飯＋燙青菜',
+        '牛肉麵／乾拌麵',
+        '水餃／鍋貼＋酸辣湯',
+        '雞肉飯便當',
+        '夜市小吃鹽酥雞',
+        '平價迴轉壽司',
+        '平價義大利麵',
+        '麥當勞／摩斯',
+        '臭豆腐＋麵線',
+        '泰式打拋豬簡餐',
+        '個人小火鍋',
+        '永和豆漿／蛋餅'
+      ],
+      fancy: [
+        '質感咖啡廳早午餐',
+        '日式燒肉／和牛',
+        '麻辣鍋／質感涮涮鍋',
+        '排隊拉麵名店',
+        '義式餐酒館微醺',
+        '日式居酒屋串燒',
+        '韓式烤肉＋部隊鍋',
+        '質感泰式／越式料理',
+        '港式飲茶點心',
+        '牛排館／鐵板燒',
+        '精緻日料／海鮮丼',
+        '飯店 Buffet 吃到飽'
+      ]
+    };
+
+    let foodMode = 'simple';
+    let foodLists = JSON.parse(localStorage.getItem('pug_bank_food_lists') || 'null') || JSON.parse(JSON.stringify(DEFAULT_FOODS));
+    let foodAngle = 0;
+    let isFoodSpinning = false;
+    let lastFoodResult = '';
+
+    function saveFoodLists() {
+      localStorage.setItem('pug_bank_food_lists', JSON.stringify(foodLists));
+    }
+
+    function setFoodMode(mode) {
+      if (isFoodSpinning) return;
+      foodMode = mode;
+      const sBtn = document.getElementById('foodModeSimple');
+      const fBtn = document.getElementById('foodModeFancy');
+      if (mode === 'simple') {
+        sBtn.className = 'py-2.5 px-3 rounded-xl border border-champagne bg-champagne/15 text-champagne text-xs font-bold transition';
+        fBtn.className = 'py-2.5 px-3 rounded-xl border border-zinc-800 bg-zinc-900 text-zinc-400 text-xs font-medium transition';
+      } else {
+        fBtn.className = 'py-2.5 px-3 rounded-xl border border-loverpink bg-loverpink/15 text-loverpink text-xs font-bold transition';
+        sBtn.className = 'py-2.5 px-3 rounded-xl border border-zinc-800 bg-zinc-900 text-zinc-400 text-xs font-medium transition';
+      }
+      document.getElementById('foodResultCard').classList.add('hidden');
+      drawFoodWheel();
+      renderFoodPoolChips();
+    }
+
+    function drawFoodWheel() {
+      const canvas = document.getElementById('foodWheelCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const items = foodLists[foodMode] || [];
+      const n = items.length || 1;
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+      const r = cx - 10;
+      const slice = (Math.PI * 2) / n;
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const palette = foodMode === 'simple'
+        ? ['#18181f', '#25201a', '#14141a', '#2b221a']
+        : ['#1b1520', '#2b1824', '#16141d', '#291d1c'];
+
+      for (let i = 0; i < n; i++) {
+        const start = foodAngle + i * slice - Math.PI / 2;
+        const end = start + slice;
+
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, r, start, end);
+        ctx.closePath();
+        ctx.fillStyle = palette[i % palette.length];
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(229, 193, 133, 0.28)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Label
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(start + slice / 2);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = i % 2 === 0 ? '#f4f4f5' : '#e5c185';
+        ctx.font = '600 21px "Noto Sans TC", sans-serif';
+        const label = items[i].length > 9 ? items[i].slice(0, 9) + '…' : items[i];
+        ctx.fillText(label, r - 24, 7);
+        ctx.restore();
+      }
+
+      // Outer Champagne Vinyl Ring
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.strokeStyle = foodMode === 'simple' ? 'rgba(229, 193, 133, 0.7)' : 'rgba(244, 114, 182, 0.7)';
+      ctx.lineWidth = 5;
+      ctx.stroke();
+    }
+
+    function spinFoodWheel() {
+      const items = foodLists[foodMode] || [];
+      if (isFoodSpinning || items.length < 2) return showToast('轉盤至少需要 2 個選項喔！');
+
+      isFoodSpinning = true;
+      document.getElementById('foodResultCard').classList.add('hidden');
+
+      const startAngle = foodAngle;
+      const extraSpins = Math.PI * 2 * (5 + Math.random() * 3);
+      const targetAngle = startAngle + extraSpins;
+      const duration = 3400;
+      const startTime = performance.now();
+
+      function animate(now) {
+        const elapsed = now - startTime;
+        const t = Math.min(1, elapsed / duration);
+        // Cubic ease-out
+        const ease = 1 - Math.pow(1 - t, 3);
+        foodAngle = startAngle + (targetAngle - startAngle) * ease;
+        drawFoodWheel();
+
+        if (t < 1) {
+          requestAnimationFrame(animate);
+        } else {
+          foodAngle = foodAngle % (Math.PI * 2);
+          const n = items.length;
+          const slice = (Math.PI * 2) / n;
+          // Pointer is at top (-PI/2); compute which slice sits at 0 relative to -PI/2
+          const norm = ((Math.PI * 2) - (foodAngle % (Math.PI * 2))) % (Math.PI * 2);
+          const idx = Math.floor(norm / slice) % n;
+          lastFoodResult = items[idx];
+
+          document.getElementById('foodResultText').textContent = (foodMode === 'simple' ? '🥢 ' : '🥂 ') + lastFoodResult;
+          document.getElementById('foodResultCard').classList.remove('hidden');
+          isFoodSpinning = false;
+          fireConfetti(0.5);
+        }
+      }
+      requestAnimationFrame(animate);
+    }
+
+    function inviteFoodResult() {
+      if (!lastFoodResult) return;
+      const tag = foodMode === 'simple' ? '簡單吃' : '精緻吃';
+      openInviteModal(`今天${tag}：${lastFoodResult}`, null);
+    }
+
+    function renderFoodPoolChips() {
+      const items = foodLists[foodMode] || [];
+      document.getElementById('foodPoolLabel').textContent = foodMode === 'simple' ? '目前轉盤選項（🥢 簡單吃 $1～200）' : '目前轉盤選項（🥂 精緻吃 $200+）';
+      document.getElementById('foodPoolCount').textContent = `${items.length} 項`;
+      document.getElementById('foodPoolChips').innerHTML = items.map((f) => `
+        <span class="px-2.5 py-1 rounded-full bg-zinc-900 border border-zinc-800 text-[11px] text-zinc-300">${escapeHtml(f)}</span>
+      `).join('');
+    }
+
+    function openFoodEditModal() {
+      document.getElementById('foodEditTitle').textContent = foodMode === 'simple' ? '✏️ 編輯「簡單吃」清單' : '✏️ 編輯「精緻吃」清單';
+      document.getElementById('newFoodInput').value = '';
+      renderFoodEditList();
+      document.getElementById('foodEditModal').classList.remove('hidden');
+    }
+    function closeFoodEditModal() { document.getElementById('foodEditModal').classList.add('hidden'); }
+
+    function renderFoodEditList() {
+      const items = foodLists[foodMode] || [];
+      document.getElementById('foodEditList').innerHTML = items.map((f, i) => `
+        <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-zinc-900/90 border border-zinc-800 text-xs text-zinc-200">
+          <span>${escapeHtml(f)}</span>
+          <button onclick="removeFoodItem(${i})" class="text-rose-400 text-[11px] px-2">刪除</button>
+        </div>
+      `).join('');
+    }
+
+    function addCustomFoodItem() {
+      const val = document.getElementById('newFoodInput').value.trim();
+      if (!val) return;
+      foodLists[foodMode].push(val);
+      saveFoodLists();
+      document.getElementById('newFoodInput').value = '';
+      renderFoodEditList();
+      drawFoodWheel();
+      renderFoodPoolChips();
+    }
+
+    function removeFoodItem(idx) {
+      if (foodLists[foodMode].length <= 2) return showToast('至少要保留 2 個選項喔！');
+      foodLists[foodMode].splice(idx, 1);
+      saveFoodLists();
+      renderFoodEditList();
+      drawFoodWheel();
+      renderFoodPoolChips();
+    }
+
+    function resetFoodDefaults() {
+      foodLists[foodMode] = [...DEFAULT_FOODS[foodMode]];
+      saveFoodLists();
+      renderFoodEditList();
+      drawFoodWheel();
+      renderFoodPoolChips();
+      showToast('已恢復預設美食清單');
+    }
+
+
+    // =========================================================
+    // CHANGE OWN PASSWORD (做法 A)
+    // =========================================================
+    function openChangePwdModal() {
+      document.getElementById('newPwd1').value = '';
+      document.getElementById('newPwd2').value = '';
+      document.getElementById('changePwdModal').classList.remove('hidden');
+    }
+    function closeChangePwdModal() { document.getElementById('changePwdModal').classList.add('hidden'); }
+
+    async function submitChangePassword() {
+      const p1 = document.getElementById('newPwd1').value.trim();
+      const p2 = document.getElementById('newPwd2').value.trim();
+      if (p1.length < 6) return showToast('密碼長度至少要 6 碼喔！');
+      if (p1 !== p2) return showToast('兩次輸入的密碼不一致');
+
+      if (IS_DEMO) {
+        closeChangePwdModal();
+        return showToast('本機預覽模式：接上 Supabase 後即可真實更新密碼 🔑');
+      }
+
+      const btn = document.getElementById('changePwdBtn');
+      btn.disabled = true;
+      btn.textContent = '更新中...';
+      try {
+        const { error } = await sb.auth.updateUser({ password: p1 });
+        if (error) throw error;
+        closeChangePwdModal();
+        showToast('專屬密碼已更新完成 🔑');
+      } catch (err) {
+        showToast('更新失敗：' + (err.message || '請稍後再試'));
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '確認更新密碼';
+      }
+    }
+
+
+    function openSettingsModal() {
+      const me = state.profiles[myRole] || { emoji: '🐺', display_name: '大狗' };
+      document.getElementById('settingsEmoji').textContent = me.emoji;
+      document.getElementById('settingsName').textContent = me.display_name;
+      document.getElementById('settingsModal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+    function closeSettingsModal() {
+      document.getElementById('settingsModal').classList.add('hidden');
+    }
+
   </script>
 </body>
 </html>
