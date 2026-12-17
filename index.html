@@ -9,7 +9,7 @@
   <meta name="application-name" content="小巴銀行" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
   <meta name="apple-mobile-web-app-title" content="小巴銀行" />
   <meta name="theme-color" content="#09090b" />
   <link rel="manifest" href="./manifest.json" />
@@ -275,7 +275,7 @@
     .card-face-back { transform: rotateY(180deg); }
     @keyframes spinSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
     .spin-vinyl { animation: spinSlow 24s linear infinite; }
-    .safe-top { padding-top: calc(var(--sat) + 12px); }
+    .safe-top { padding-top: calc(var(--sat) + 16px); }
     .safe-bottom { padding-bottom: calc(var(--sab) + 10px); }
     .main-pad-bottom { padding-bottom: calc(var(--sab) + 112px); }
     .no-scrollbar::-webkit-scrollbar { display: none; }
@@ -634,7 +634,7 @@
   <div id="appShell" class="hidden max-w-md mx-auto min-h-screen flex flex-col">
 
     <!-- Top Header -->
-    <header class="sticky top-0 z-40 safe-top pb-3 px-5 bg-obsidian/80 backdrop-blur-xl border-b border-zinc-900/90 flex items-center justify-between">
+    <header class="sticky top-0 z-40 safe-top pb-3.5 px-5 bg-[#09090b] border-b border-zinc-900 flex items-center justify-between">
       <div class="flex items-center gap-2.5">
         <img src="./icon-192.png" alt="小巴銀行" class="w-8 h-8 rounded-full border border-champagne/40" />
         <div>
