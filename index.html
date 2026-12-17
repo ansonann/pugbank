@@ -483,6 +483,25 @@
       background: rgba(19, 19, 24, 0.92);
       border: 1px solid rgba(229, 193, 133, 0.12);
     }
+
+    /* Unmistakable Login Role Selector States */
+    .role-card-idle {
+      background: rgba(18, 18, 24, 0.85);
+      border: 1.5px solid rgba(63, 63, 70, 0.7);
+      opacity: 0.65;
+    }
+    .role-card-active-husky {
+      background: linear-gradient(145deg, rgba(229, 193, 133, 0.22), rgba(24, 24, 30, 0.92));
+      border: 2px solid #e5c185;
+      box-shadow: 0 0 24px rgba(229, 193, 133, 0.28);
+      opacity: 1;
+    }
+    .role-card-active-fox {
+      background: linear-gradient(145deg, rgba(244, 114, 182, 0.22), rgba(24, 24, 30, 0.92));
+      border: 2px solid #f472b6;
+      box-shadow: 0 0 24px rgba(244, 114, 182, 0.28);
+      opacity: 1;
+    }
   </style>
 </head>
 <body class="vinyl-bg min-h-screen font-sans antialiased selection:bg-loverpink/30">
@@ -506,12 +525,14 @@
       </div>
 
       <div class="grid grid-cols-2 gap-3 mb-5">
-        <button type="button" id="pickHusky" onclick="selectLoginRole('husky')" class="role-pick-btn glass-card rounded-2xl p-4 text-left transition-all border-2 border-champagne/80 bg-champagne/10">
+        <button type="button" id="pickHusky" onclick="selectLoginRole('husky')" class="role-card-active-husky relative rounded-2xl p-4 text-left transition-all active:scale-95">
+          <span id="badgeHusky" class="absolute top-2.5 right-2.5 text-[10px] px-2 py-0.5 rounded-full bg-champagne text-obsidian font-bold">✓ 已選</span>
           <div class="text-2xl mb-1.5">🐺</div>
           <div class="font-bold text-sm text-zinc-100">大狗</div>
           <div class="text-[11px] text-zinc-400 mt-0.5">TZU CHUN KAO</div>
         </button>
-        <button type="button" id="pickFox" onclick="selectLoginRole('fox')" class="role-pick-btn glass-card rounded-2xl p-4 text-left transition-all border border-zinc-800">
+        <button type="button" id="pickFox" onclick="selectLoginRole('fox')" class="role-card-idle relative rounded-2xl p-4 text-left transition-all active:scale-95">
+          <span id="badgeFox" class="hidden absolute top-2.5 right-2.5 text-[10px] px-2 py-0.5 rounded-full bg-loverpink text-obsidian font-bold">✓ 已選</span>
           <div class="text-2xl mb-1.5">🦊</div>
           <div class="font-bold text-sm text-zinc-100">小狐狸</div>
           <div class="text-[11px] text-zinc-400 mt-0.5">發卡行長 · FOX</div>
@@ -520,7 +541,7 @@
 
       <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4">
         <div>
-          <label class="block text-xs text-zinc-400 mb-1.5">專屬密碼</label>
+          <label id="loginPwdLabel" class="block text-xs text-champagne font-medium mb-1.5">🐺 大狗的專屬密碼</label>
           <input id="loginPassword" type="password" required autocomplete="current-password" placeholder="請輸入你的專屬密碼" class="w-full px-4 py-3.5 rounded-xl bg-zinc-900/90 border border-zinc-700/80 text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-champagne transition" />
         </div>
         <button id="loginSubmitBtn" type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-champagne via-rosegold to-loverpink text-obsidian font-bold text-sm tracking-wide shadow-lg shadow-rosegold/20 active:scale-[0.98] transition">
@@ -1193,12 +1214,21 @@
       selectedLoginRole = role;
       const huskyBtn = document.getElementById('pickHusky');
       const foxBtn = document.getElementById('pickFox');
+      const bHusky = document.getElementById('badgeHusky');
+      const bFox = document.getElementById('badgeFox');
+      const pwdLabel = document.getElementById('loginPwdLabel');
       if (role === 'husky') {
-        huskyBtn.className = 'role-pick-btn glass-card rounded-2xl p-4 text-left transition-all border-2 border-champagne/80 bg-champagne/10';
-        foxBtn.className = 'role-pick-btn glass-card rounded-2xl p-4 text-left transition-all border border-zinc-800';
+        huskyBtn.className = 'role-card-active-husky relative rounded-2xl p-4 text-left transition-all active:scale-95';
+        foxBtn.className = 'role-card-idle relative rounded-2xl p-4 text-left transition-all active:scale-95';
+        if (bHusky) bHusky.classList.remove('hidden');
+        if (bFox) bFox.classList.add('hidden');
+        if (pwdLabel) pwdLabel.textContent = '🐺 大狗的專屬密碼';
       } else {
-        foxBtn.className = 'role-pick-btn glass-card rounded-2xl p-4 text-left transition-all border-2 border-loverpink/80 bg-loverpink/10';
-        huskyBtn.className = 'role-pick-btn glass-card rounded-2xl p-4 text-left transition-all border border-zinc-800';
+        foxBtn.className = 'role-card-active-fox relative rounded-2xl p-4 text-left transition-all active:scale-95';
+        huskyBtn.className = 'role-card-idle relative rounded-2xl p-4 text-left transition-all active:scale-95';
+        if (bFox) bFox.classList.remove('hidden');
+        if (bHusky) bHusky.classList.add('hidden');
+        if (pwdLabel) pwdLabel.textContent = '🦊 小狐狸的專屬密碼';
       }
     }
 
@@ -1219,7 +1249,7 @@
         document.getElementById('loginScreen').classList.add('hidden');
         await initAuthenticatedApp(data.user);
       } catch (err) {
-        errEl.textContent = '密碼不正確或帳號尚未建立，請再試一次';
+        errEl.textContent = '登入失敗（' + (err.message || '密碼不正確或帳號未驗證') + '）';
       } finally {
         btn.disabled = false;
         btn.textContent = '驗證身分並進入銀行';
