@@ -471,9 +471,12 @@
         </button>
       </div>
 
-      <div class="mt-4 flex items-center justify-center gap-4">
-        <button id="skipPreviewBtn" onclick="closeCeremonyOnly()" class="hidden text-xs text-zinc-400 underline underline-offset-4">
+      <div class="mt-5 flex flex-wrap items-center justify-center gap-3">
+        <button id="skipPreviewBtn" onclick="closeCeremonyOnly()" class="hidden px-4 py-2 rounded-full bg-zinc-900/90 border border-zinc-700 text-xs text-zinc-200 active:scale-95 transition">
           關閉預覽回到主畫面
+        </button>
+        <button type="button" onclick="handleLogout()" class="px-4 py-2 rounded-full bg-rose-500/15 border border-rose-500/35 text-xs text-rose-300 font-medium active:scale-95 transition">
+          登出切換帳號
         </button>
       </div>
     </div>
