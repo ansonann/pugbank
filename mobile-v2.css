@@ -1,0 +1,126 @@
+/* Keep the title on a solid, unfiltered layer, outside the scrollable content. */
+:root { color-scheme:dark; --paper:#0b0b0f; --gold:#f0cc93; --edge:max(16px,env(safe-area-inset-left),env(safe-area-inset-right)); }
+html { -webkit-text-size-adjust:100%; text-size-adjust:100%; scroll-padding-top:calc(var(--sat) + 86px) }
+body { min-height:100dvh; overflow-wrap:anywhere }
+button,[role=button] { touch-action:manipulation }
+button:disabled { opacity:.6; cursor:wait }
+button:focus-visible,[role=button]:focus-visible { outline:2px solid var(--gold);outline-offset:3px }
+input:not([type=file]),textarea,select { font-size:16px !important; user-select:text; -webkit-user-select:text; min-width:0; max-width:100% }
+#appShell { min-height:100dvh; padding-top:calc(var(--sat) + 72px) }
+#appShell header { position:fixed; inset:0 0 auto; margin:auto; max-width:28rem; padding:var(--sat) max(var(--edge),20px) 0; height:calc(var(--sat) + 72px); background:var(--paper); border-color:#28242a; z-index:50; }
+.brand-title { font-size:17px; font-weight:700; letter-spacing:.05em; line-height:24px; white-space:nowrap }
+.brand-title span { color:var(--gold); font:600 12px/20px -apple-system,BlinkMacSystemFont,Arial,sans-serif; letter-spacing:.1em; vertical-align:1px }
+#connectionBadge { font-size:12px; font-weight:500; line-height:18px; color:#c4c1c8; gap:6px }
+#identityPill { min-height:42px; background:#201b1a; color:#f7d697; font-size:13px; white-space:nowrap; transition:background .2s }
+#identityPill:active { background:#342923 }
+#toast { top:calc(var(--sat) + 80px); width:max-content; max-width:min(90vw,400px); font-size:14px; line-height:1.5; background:#262227; color:#fff; pointer-events:none; transition:opacity .18s }
+#toast.opacity-0 { visibility:hidden }
+#loginScreen,#ceremonyOverlay { justify-content:flex-start; padding-inline:max(var(--edge),24px); overscroll-behavior:contain }
+#loginScreen>div,#ceremonyOverlay>div { margin-block:auto; flex:none }
+#loginScreen h1 { font-size:25px; letter-spacing:.065em; line-height:36px }
+#loginScreen .eyebrow,#ceremonyOverlay>div>p:first-child { font:600 12px/20px -apple-system,BlinkMacSystemFont,Arial,sans-serif; letter-spacing:.19em; color:var(--gold) }
+#ceremonyOverlay h2 { color:#f1c78f; -webkit-text-fill-color:currentColor; background:none; font-size:clamp(20px,5.9vw,24px); line-height:1.55 }
+#loginError:empty { margin:0; min-height:0 }
+#loginError { font-size:14px }
+#loginInstall { margin:18px auto 0; padding:10px 20px; font-size:14px; color:var(--gold); min-height:44px; border-radius:999px; border:1px solid #725938; background:#211d19 }
+#pwaInstallBanner { background:#1e1b19; align-items:center; padding:2px 8px 2px 14px }
+#pwaInstallBanner button { min-height:44px; color:var(--gold) }
+#pwaInstallBanner button:last-child { min-width:40px;display:grid;place-items:center }
+#installDialog { color:#f8f7f5; background:#19181d; border:1px solid #504337; margin:auto; border-radius:26px; padding:24px; width:min(90vw,380px); max-height:85dvh; box-shadow:0 20px 68px #000a }
+#installDialog::backdrop { background:rgba(0,0,0,.78) }
+#installDialog h2 { font-size:20px; font-weight:bold; margin:14px 0 4px }
+#installDialog p { font-size:14px; line-height:1.7; color:#cdc9ce }
+#installSteps { margin:18px 0 20px; font-size:15px; line-height:1.65; list-style:decimal; padding-left:22px }
+#installSteps li { padding-left:5px; margin:8px 0 }
+#installSteps li::marker { color:var(--gold);font-weight:700 }
+#installDialog button { width:100%; min-height:46px; border-radius:14px; font-weight:600; margin-top:8px }
+#installNow { background:linear-gradient(105deg,#e9c68d,#e4ac9d,#f48abc); color:#141214 }
+#installDismiss { background:#2b282e; color:#f7d69b }
+#bootScreen { text-align:center; padding:32px; min-height:100vh; min-height:100dvh; place-content:center; color:#f3d8a5; line-height:1.8 }
+#bootScreen:not(.hidden) { display:grid }
+#bootScreen img { margin:0 auto 18px; width:76px; border-radius:50% }
+#bootScreen button { padding:10px 20px; margin-top:18px; border:1px solid #775e46; border-radius:28px }
+#bootScreen p { font-size:15px; max-width:330px; color:#ddd5cf }
+body:has([id$=Modal]:not(.hidden)),body:has(#ceremonyOverlay:not(.hidden)),body:has(dialog[open]) { overflow:hidden }
+[id$=Modal] { padding:max(16px,var(--sat)) var(--edge) max(16px,var(--sab)); overflow-y:auto; overscroll-behavior:contain; align-items:flex-start; background:#070609cf }
+[id$=Modal]>div:first-child { margin-top:auto; background-color:#19181d; backdrop-filter:none; -webkit-backdrop-filter:none }
+[id$=Modal] button[aria-label="關閉"] { display:grid; place-items:center; min-width:42px; min-height:42px; margin:-8px -8px -8px 0; color:#dad5d5 }
+@media(min-width:640px){ [id$=Modal]>div:first-child { margin-bottom:auto } }
+#lightboxImg { object-fit:contain }
+#lightboxModal { align-items:center }
+#lightboxModal>div:first-child { background:transparent; margin-block:auto }
+.env-wrap { max-width:100% }
+.card-3d,.env-card-layer { aspect-ratio:3/2 }
+.env-wrap.step-show .env-card-layer { transform:translateY(-72px) }
+.card-3d:not(.is-flipped) { transform:none }
+#confessionBlock { animation-fill-mode:backwards; background:#1b191e; position:relative; z-index:32; backdrop-filter:none; -webkit-backdrop-filter:none }
+#confessionBlock p:nth-of-type(2) { font-size:15px;line-height:1.8 }
+#confessionBlock p:last-of-type { font-size:13px;line-height:1.65 }
+.tab-panel { margin-top:0 !important }
+.tab-panel .glass-card { background-color:rgba(23,22,27,.96); backdrop-filter:none; -webkit-backdrop-filter:none }
+#trackCategories { max-width:100%; overflow-wrap:normal }
+#trackProgressText { white-space:nowrap; margin-left:6px }
+#trackStatusFilters button,#trackCategories button,.track-card button { min-height:36px; font-size:12px }
+#trackStatusFilters { flex:none }
+#trackStatusFilters + span { white-space:nowrap }
+#trackSearch { text-overflow:ellipsis }
+#trackCategories button { flex-shrink:0 }
+#tracksList .text-xs { font-size:14px }
+#appShell .text-zinc-500 { color:#aaa6af }
+.nav-btn span { font-size:11px; white-space:nowrap }
+.liquid-dock { background-color:rgba(16,16,21,.82) }
+#foodWheelCanvas,.wheel-frame { max-width:100%; height:auto; aspect-ratio:1/1 }
+@media(max-width:360px){
+  #appShell header,#appShell main { padding-inline:14px }
+  .brand-title {font-size:16px}
+  .brand-title span {font-size:11px; letter-spacing:.05em}
+  #identityPill {padding-inline:8px;gap:4px}
+  #loginScreen,#ceremonyOverlay {padding-inline:16px}
+  #trackStatusFilters button {padding-inline:6px}
+  #trackProgressText { font-size:15px }
+  .nav-btn span {font-size:10px}
+  #tab-home>div:nth-child(2) {padding-inline:10px}
+}
+@media(max-height:700px){ #loginScreen .login-brand { margin-bottom:20px } #loginScreen .login-brand>div,#loginScreen .spin-vinyl { width:72px; height:72px } }
+@media(prefers-reduced-motion:reduce){ *,*::before,*::after {animation:none!important;transition:none!important;scroll-behavior:auto!important} }
+/* Explicitly hide the inactive side. Older WebKit can composite both faces backwards. */
+.card-scene { perspective:none }
+.card-3d,.card-3d.is-flipped { transform:none; transform-style:flat; transition:none }
+.card-face,.card-face-back { transform:none; backface-visibility:visible; -webkit-backface-visibility:visible }
+.card-3d:not(.is-flipped) .card-face-back,.card-3d.is-flipped .card-face:first-child { display:none }
+#envelopeHint { animation:none; color:#f7d396 }
+#loginScreen .role-card-idle { opacity:.88 }
+#loginScreen .role-card-idle .text-zinc-400 {color:#c8c5ce}
+#loginScreen .login-brand p:last-child {font-size:14px;line-height:1.5;color:#c5c2c8}
+#tab-home>div:nth-child(2) { gap:6px }
+#trackStatusFilters+span {font-size:11px}
+@media(max-width:355px) { #trackStatusFilters+span {font-size:10px} }
+#homeInvitationsBox.hidden+div,#tracksInvitationsBox.hidden+div { margin-top:0 }
+#tab-home>p,#tab-home>div>p { color:#b6b2ba }
+#dayCounterLabel,#cardStatusBadge { font-size:12px;line-height:18px }
+#dayCounterValue { background:none; color:#f6d29b; -webkit-text-fill-color:currentColor }
+@media(max-width:360px){#dayCounterLabel,#cardStatusBadge {font-size:11px}}
+/* Bounded work on long mobile lists. */
+.reading-tracks {background:#0c0b10}
+.reading-tracks .liquid-dock {background:#1c1b20;backdrop-filter:none;-webkit-backdrop-filter:none}
+#tracksList .track-card {content-visibility:visible;contain:layout paint style;opacity:1}
+#trackPager:not([hidden]) {display:flex;justify-content:space-between;align-items:center;color:#ddd3c8;font-size:13px}
+#trackPager button {min-height:44px;min-width:92px;background:#221e1f;border:1px solid #584735;border-radius:14px;color:#f0ca90}
+#trackPager button:disabled{opacity:.42;cursor:default}
+#trackCategories {scroll-margin-top:4px}
+#alertsBell {position:relative;min-width:42px;height:44px;display:grid;place-items:center;color:#f1d29e;margin-left:auto;margin-right:5px}
+#unreadDot {position:absolute;top:2px;right:1px;text-align:center;border-radius:99px;padding:1px 5px;min-width:17px;background:#f696b3;color:#190911;font-weight:700;font-size:10px}
+#alertsModal>div {max-height:86vh;max-height:86dvh;overflow:auto;overscroll-behavior:contain;background:#17161b}
+#notifyPanel {margin:14px 0 4px;padding:14px;border:1px solid #564439;background:linear-gradient(130deg,#2f251e,#241b24);border-radius:17px;font-size:14px}
+#enablePush {min-height:40px;padding:0 14px;background:#edca96;color:#231c16;font-size:13px;font-weight:700;border-radius:14px}
+#pushInfo {color:#d0cbc9;font-size:13px;line-height:1.6;margin-top:8px}
+#pushOptions:not([hidden]) {display:flex;align-items:center;justify-content:space-between;border-top:1px solid #ffffff19;margin-top:10px;padding-top:5px}
+#pushOptions input {accent-color:#edca96;vertical-align:middle;width:16px;height:16px}
+#pushOptions button,#readButton,.decline {min-height:42px;font-size:13px;color:#f1cda2}
+.decline{display:block;width:100%;color:#e6bac6;margin-top:2px!important}
+#alertFeed {font-size:14px;color:#c6c2c6;line-height:1.6}
+#alertFeed button {display:block;width:100%;border-top:1px solid #37333c;text-align:left;padding:14px 3px}
+#alertFeed strong {display:block;font-weight:600;color:#faf7f6}
+#alertFeed .fresh strong::before {content:'● ';font-size:11px;color:#f790ac}
+#alertFeed small {display:block;margin-top:4px;color:#b6acb1}
+@media(max-width:362px){#alertsBell{margin-right:0;min-width:38px}.brand-title span{display:none}#appShell header{padding-inline:12px}}

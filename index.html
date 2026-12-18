@@ -22,7 +22,7 @@
   <script defer src="./config.js"></script>
   <script defer src="./deps.js"></script>
   <script defer src="./cloud.js"></script>
-  <script defer src="./mobile.js"></script>
+  <script defer src="./mobile-v2.js"></script>
   <style>
     :root {
       --sat: env(safe-area-inset-top, 0px);
@@ -303,7 +303,7 @@
       opacity: 1;
     }
   </style>
-  <link rel="stylesheet" href="./mobile.css">
+  <link rel="stylesheet" href="./mobile-v2.css">
 </head>
 <body class="vinyl-bg min-h-screen font-sans selection:bg-loverpink/30">
 
@@ -486,6 +486,7 @@
         </div>
       </div>
 
+      <button id="alertsBell" aria-label="通知中心" onclick="openAlerts()"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 9a6 6 0 1 0-12 0c0 5-2 6-2 8h16c0-2-2-3-2-8M10 20a2.5 2.5 0 0 0 4 0"/></svg><span id="unreadDot" hidden></span></button>
       <button type="button" id="identityPill" onclick="openSettingsModal()" class="px-3 py-1.5 rounded-full border border-champagne/35 flex items-center gap-1.5 font-medium text-champagne">
         <span id="myEmoji">🐺</span>
         <span id="myNameLabel">大狗</span>
@@ -740,6 +741,11 @@
 
         <div id="tracksList" class="space-y-2.5"></div>
         <div id="polaroidWall" class="hidden grid grid-cols-2 gap-3"></div>
+        <div id="trackPager" hidden>
+          <button id="pagePrev" onclick="movePage(-1)">‹ 上一頁</button>
+          <span id="pageNo" aria-live="polite"></span>
+          <button id="pageNext" onclick="movePage(1)">下一頁 ›</button>
+        </div>
       </div>
 
       <!-- ==================== TAB 4: COUPONS & SETTINGS ==================== -->
@@ -1045,6 +1051,18 @@
   <!-- ========================================================= -->
   <!-- 12. ACCOUNT & CARD SETTINGS MODAL (Top-Right Profile Pill) -->
   <!-- ========================================================= -->
+  <div id="alertsModal" class="hidden fixed inset-0 z-[115] flex justify-center" onclick="if(event.target===this)closeAlerts()">
+    <div class="w-full max-w-sm rounded-3xl p-5 border border-champagne/30">
+      <div class="flex items-center justify-between"><h2 class="font-bold text-lg">通知中心</h2><button aria-label="關閉" onclick="closeAlerts()"><i data-lucide="x" class="w-5 h-5"></i></button></div>
+      <div id="notifyPanel">
+        <div class="flex items-center justify-between gap-2"><strong>手機推播</strong><button id="enablePush" onclick="changePush()">開啟通知</button></div>
+        <p id="pushInfo" role="status"></p>
+        <div id="pushOptions" hidden><label><input type="checkbox" id="hideDetail" onchange="setPrivacy()"> 隱藏通知內容</label><button onclick="testPush()">發送測試</button></div>
+      </div>
+      <div class="flex justify-between items-center"><h3 class="text-sm font-semibold text-champagne">最近的互動</h3><button onclick="markAlerts()" id="readButton">全部已讀</button></div>
+      <div id="alertFeed"></div>
+    </div>
+  </div>
   <div id="settingsModal" onclick="if(event.target===this) closeSettingsModal()" class="hidden fixed inset-0 z-[112] bg-black/75 flex items-end sm:items-center justify-center p-4">
     <div class="w-full max-w-sm glass-card rounded-3xl p-5 border border-champagne/30 space-y-4">
       <div class="flex items-center justify-between">
@@ -1059,6 +1077,7 @@
       </div>
 
       <div class="space-y-2.5">
+        <button onclick="closeSettingsModal();openAlerts()" class="w-full py-3 px-4 rounded-xl bg-zinc-900/90 border border-zinc-800 text-sm text-champagne flex items-center gap-2">通知中心與手機推播</button>
         <button data-install onclick="closeSettingsModal(); showInstall()" class="hidden w-full py-3 px-4 rounded-xl bg-zinc-900/90 border border-zinc-800 text-sm text-champagne flex items-center gap-2"><i data-lucide="download" class="w-4 h-4"></i>加入主畫面</button>
         <button onclick="closeSettingsModal(); openCeremony(true);" class="w-full py-3 px-4 rounded-xl bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-800 text-xs text-zinc-100 flex items-center justify-between transition active:scale-[0.99]">
           <span class="flex items-center gap-2.5"><i data-lucide="sparkles" class="w-4 h-4 text-champagne"></i> 重播黑膠信封開卡儀式</span>
@@ -1157,7 +1176,7 @@
           { id: 'demo-inv-1', from_role: 'fox', to_role: 'husky', title: '挑一間口袋名單質感咖啡廳探店，拍出讓彼此都滿意的男友視角大片', proposed_time: '這週六下午 2:30', note: '想跟你一起去喝拿鐵拍片 ❤️', status: 'pending' }
         ];
         document.getElementById('appShell').classList.remove('hidden');
-        renderAll();
+        renderAll(); initAlerts();
         if (!state.bank.activated) openCeremony(false);
         return;
       }
@@ -1399,10 +1418,19 @@
         document.getElementById('memoryPhotoPlaceholder').classList.remove('hidden');
       }
       document.getElementById('memoryModal').classList.remove('hidden');
+      if(editOnly && !IS_DEMO && hasPicture(item)){
+        const token=photoToken;
+        getPhoto(item).then(src=>{
+          if(!src||token!==photoToken)return;
+          el('memoryPhotoPreview').src=src;
+          el('memoryPhotoPreviewWrap').classList.remove('hidden');
+          el('memoryPhotoPlaceholder').classList.add('hidden');
+        }).catch(()=>showToast('原照尚未載入，只改文字會保留照片'));
+      }
     }
 
     function closeMemoryModal() {
-      ++photoToken;
+      ++photoToken;pendingPhotoData='';el('memoryPhotoInput').value='';el('memoryPhotoPreview').removeAttribute('src');
       document.getElementById('memoryModal').classList.add('hidden');
     }
 
@@ -1568,18 +1596,20 @@
     }
 
     async function respondInvitation(id, status) {
+      if(status==='declined' && !confirm('確定婉拒這次約會邀請嗎？'))return;
+      const feedback={declined:'已婉拒這次邀請',reschedule:'已提出改期 🗓️',accepted:'太棒了！約會正式成立 ✨'}[status];
       if (IS_DEMO) {
         const inv = state.invitations.find((x) => x.id === id);
         if (inv) inv.status = status;
         if (status === 'accepted') fireConfetti(0.6);
         renderAll();
-        return showToast(status === 'accepted' ? '太棒了！約會正式成立 ✨' : '已通知對方改個時間再約 🗓️');
+        return showToast(feedback);
       }
 
       const { error } = await writeData('respond_invitation', { p_invitation_id: id, p_status: status });
       if (error) return showToast(error.message);
       if (status === 'accepted') fireConfetti(0.6);
-      showToast(status === 'accepted' ? '太棒了！約會正式成立 ✨' : '已通知對方改個時間再約 🗓️');
+      showToast(feedback);
     }
 
     async function redeemCoupon(title, desc, cost) {
@@ -1637,13 +1667,16 @@
       renderDreamGoal();
       renderDateCounter();
       renderInvitations();
-      renderTransactions();
-      renderPresetTasks();
+      if(updateSection('txList',state.transactions))renderTransactions();
+      if(!el('presetTasksGrid').childElementCount)renderPresetTasks();
       renderTracks();
-      renderCoupons();
+      if(updateSection('ownedCouponsList',state.coupons))renderCoupons();
     }
 
     function renderInvitations() {
+      const next=myRole+JSON.stringify(state.invitations);
+      if(next===lastInvites)return;
+      lastInvites=next;
       const incoming = state.invitations.filter((i) => i.to_role === myRole && i.status === 'pending');
       const outgoing = state.invitations.filter((i) => i.from_role === myRole && i.status === 'pending').slice(0, 2);
       const accepted = state.invitations.filter((i) => i.status === 'accepted').slice(0, 2);
@@ -1668,6 +1701,7 @@
               <button onclick="respondInvitation('${inv.id}', 'accepted')" class="py-2 rounded-xl bg-gradient-to-r from-loverpink to-rosegold text-obsidian font-bold text-xs active:scale-95 transition">我赴約！接受 ✨</button>
               <button onclick="respondInvitation('${inv.id}', 'reschedule')" class="py-2 rounded-xl bg-zinc-900 border border-zinc-700 text-zinc-300 text-xs font-medium active:scale-95 transition">改個時間 🗓️</button>
             </div>
+            <button class="decline" onclick="respondInvitation('${inv.id}', 'declined')">這次先婉拒</button>
           </div>
         `;
       });
@@ -1770,41 +1804,62 @@
       `).join('');
     }
 
-    let trackVisibleLimit = 20;
+    const pageSize=12;
+    let trackPage=0, trackStamp='', lastInvites='', currentTab='home';
+    const hasPicture=t=>!!(t.has_photo||t.photo_data);
+    function movePage(by){
+      clearTimeout(_trackSearchTimer);
+      trackPage=Math.max(0,trackPage+by);
+      renderTracks();
+      document.getElementById('trackCategories').scrollIntoView({block:'start',behavior:'instant'});
+    }
+    function pager(total){
+      const count=Math.ceil(total/pageSize);
+      el('trackPager').hidden=count<=1;
+      el('pageNo').textContent=(trackPage+1)+' / '+count;
+      el('pagePrev').disabled=trackPage===0;
+      el('pageNext').disabled=trackPage>=count-1;
+    }
     let _trackSearchTimer = null;
 
     function debouncedRenderTracks() {
       clearTimeout(_trackSearchTimer);
       _trackSearchTimer = setTimeout(() => {
-        trackVisibleLimit = 20;
+        trackPage=0;
         renderTracks();
       }, 120);
     }
 
     function setTrackCategory(cat) {
       currentCategory = cat;
-      trackVisibleLimit = 20;
+      trackPage=0;
       renderTracks();
     }
 
     function setTrackStatusFilter(status) {
       currentStatusFilter = status;
-      trackVisibleLimit = 20;
+      trackPage=0;
       renderTracks();
     }
 
-    function loadMoreTracks() {
-      trackVisibleLimit += 25;
-      renderTracks();
-    }
-
-    function renderTracks() {
+    function renderTracks(){
+      if(currentTab!=='tracks')return;
+      const q=el('trackSearch').value.trim().toLowerCase();
+      const prefix=JSON.stringify([trackPage,currentCategory,currentStatusFilter,q,trackViewMode,trackRevision]);
+      if(!IS_DEMO && prefix===trackStamp)return;
+      trackStamp=prefix;
+      stopPhotos();
       const statusOpts = [
         { key: 'all', label: '全部' },
         { key: 'todo', label: '待解鎖' },
         { key: 'done', label: '已完成' }
       ];
-      document.getElementById('trackStatusFilters').innerHTML = statusOpts.map((s) => `
+      const filterKey=currentCategory+':'+currentStatusFilter+':'+trackViewMode;
+      el('trackStatusFilters').style.display=trackViewMode==='wall'?'none':'';
+      if(el('trackStatusFilters').dataset.key!==filterKey){
+      el('trackStatusFilters').dataset.key=filterKey;
+      const left=el('trackCategories').scrollLeft;
+      document.getElementById('trackStatusFilters').innerHTML = statusOpts.filter(o=>trackViewMode==='list'||o.key==='all').map((s) => `
         <button onclick="setTrackStatusFilter('${s.key}')" class="px-2.5 py-1 rounded-lg text-[11px] font-medium transition ${currentStatusFilter === s.key ? 'bg-zinc-200 text-obsidian font-bold' : 'bg-zinc-900 text-zinc-400 border border-zinc-800'}">${s.label}</button>
       `).join('');
 
@@ -1813,7 +1868,9 @@
         <button onclick="setTrackCategory('${c}')" class="px-3 py-1.5 rounded-full text-[11px] font-medium shrink-0 transition ${currentCategory === c ? 'bg-champagne text-obsidian font-bold' : 'bg-zinc-900/90 border border-zinc-800 text-zinc-400'}">${c}</button>
       `).join('');
 
-      const q = (document.getElementById('trackSearch').value || '').trim().toLowerCase();
+
+      el('trackCategories').scrollLeft=left;
+      }
       const doneCount = state.tracks.filter((t) => t.completed).length;
       const total = state.tracks.length;
       document.getElementById('trackProgressText').textContent = `${doneCount} / ${total}`;
@@ -1826,15 +1883,19 @@
         return matchStatus && matchCat && matchQ;
       });
 
-      const visibleItems = q ? filtered : filtered.slice(0, trackVisibleLimit);
-      const remaining = filtered.length - visibleItems.length;
-      document.getElementById('trackMatchCount').textContent = remaining > 0
-        ? `顯示 ${visibleItems.length} / ${filtered.length} 項`
-        : `共 ${filtered.length} 項`;
-
+      const pool=trackViewMode==='wall'?filtered.filter(t=>t.completed):filtered;
+      trackPage=Math.min(trackPage,Math.max(0,Math.ceil(pool.length/pageSize)-1));
+      const start=trackPage*pageSize;
+      const visibleItems=pool.slice(start,start+pageSize);
+      pager(pool.length);
+      el('trackMatchCount').textContent=pool.length ? (start+1)+'–'+(start+visibleItems.length)+' / '+pool.length+' 項':'共 0 項';
+      if(trackViewMode==='wall'){
+        el('tracksList').replaceChildren();
+        renderPolaroidWall(visibleItems); return;
+      }
+      el('polaroidWall').replaceChildren();
       if (!filtered.length) {
-        document.getElementById('tracksList').innerHTML = '<div class="track-card rounded-2xl p-6 text-center text-xs text-zinc-500">找不到符合條件的曲目，試著換個關鍵字或直接「新增自訂事件」！</div>';
-        renderPolaroidWall(filtered);
+        el('tracksList').innerHTML='<div class="track-card rounded-2xl p-6 text-center text-sm text-zinc-400">沒有符合的曲目，請更換關鍵字或篩選條件。</div>';
         return;
       }
 
@@ -1863,25 +1924,19 @@
               </div>
             ` : `
               <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-zinc-800/70">
-                <div class="text-[11px] text-zinc-400 truncate">${t.memory_note ? '💬 ' + escapeHtml(t.memory_note) : (t.photo_data ? '📸 已留下拍立得合照' : '尚未上傳回憶照片')}</div>
-                <button onclick="openMemoryModal(${t.id}, true)" class="px-2.5 py-1 rounded-lg bg-zinc-900 border border-zinc-700 text-champagne text-[10px] font-medium shrink-0 active:scale-95">📸 ${t.photo_data ? '編輯回憶' : '補傳合照'}</button>
+                <div class="text-[11px] text-zinc-400 truncate">${t.memory_note ? '💬 ' + escapeHtml(t.memory_note) : (hasPicture(t) ? '📸 已留下拍立得合照' : '尚未上傳回憶照片')}</div>
+                <button onclick="openMemoryModal(${t.id}, true)" class="px-2.5 py-1 rounded-lg bg-zinc-900 border border-zinc-700 text-champagne text-[10px] font-medium shrink-0 active:scale-95">📸 ${hasPicture(t) ? '編輯回憶' : '補傳合照'}</button>
               </div>
             `}
           </div>
         `;
       }).join('');
 
-      const loadMoreHtml = remaining > 0 ? `
-        <button onclick="loadMoreTracks()" class="w-full py-3 rounded-2xl bg-zinc-900/90 border border-champagne/30 text-champagne text-xs font-semibold active:scale-[0.98] transition">
-          載入更多曲目（還有 ${remaining} 項）
-        </button>
-      ` : '';
-
-      document.getElementById('tracksList').innerHTML = cardsHtml + loadMoreHtml;
-      if (trackViewMode === 'wall') renderPolaroidWall(filtered);
+      el('tracksList').innerHTML=cardsHtml;
     }
 
     function renderCoupons() {
+      if(!el("couponShopGrid").childElementCount)
       document.getElementById('couponShopGrid').innerHTML = COUPON_SHOP.map((c) => `
         <button onclick="redeemCoupon('${c.title}', '${c.desc}', ${c.cost})" class="glass-card rounded-2xl p-3.5 text-left flex flex-col justify-between gap-2 hover:border-champagne/40 active:scale-[0.98] transition">
           <div>
@@ -1919,6 +1974,10 @@
     // NAVIGATION & HELPERS
     // =========================================================
     function switchTab(tabName) {
+      if(currentTab==='tracks' && tabName!=='tracks' && trackViewMode==='wall'){stopPhotos();trackStamp='';el('polaroidWall').replaceChildren()}
+      currentTab=tabName;
+      document.body.classList.toggle('reading-tracks',tabName==='tracks');
+      if(tabName==='tracks')renderTracks();
       document.querySelectorAll('.tab-panel').forEach((el) => el.classList.add('hidden'));
       document.getElementById(`tab-${tabName}`).classList.remove('hidden');
       const pill = document.getElementById('navLiquidPill');
@@ -2011,7 +2070,9 @@
     // =========================================================
     let trackViewMode = 'list';
     function setTrackViewMode(mode) {
+      if(trackViewMode!==mode)trackPage=0;
       trackViewMode = mode;
+      if(mode==='wall') currentStatusFilter='all';
       const lBtn = document.getElementById('viewModeList');
       const wBtn = document.getElementById('viewModeWall');
       const listEl = document.getElementById('tracksList');
@@ -2020,7 +2081,7 @@
         lBtn.className = 'py-1.5 rounded-xl bg-zinc-200 text-obsidian text-[11px] font-bold transition';
         wBtn.className = 'py-1.5 rounded-xl bg-zinc-900 text-zinc-400 border border-zinc-800 text-[11px] font-medium transition';
         listEl.classList.remove('hidden');
-        wallEl.classList.add('hidden');
+        wallEl.classList.add('hidden');renderTracks();
       } else {
         wBtn.className = 'py-1.5 rounded-xl bg-champagne text-obsidian text-[11px] font-bold transition';
         lBtn.className = 'py-1.5 rounded-xl bg-zinc-900 text-zinc-400 border border-zinc-800 text-[11px] font-medium transition';
@@ -2033,7 +2094,7 @@
     function renderPolaroidWall(filtered=state.tracks) {
       const wall = document.getElementById('polaroidWall');
       if (!wall) return;
-      const done = filtered.filter((t) => t.completed);
+      const done = filtered;
       if(!done.length && state.tracks.some(t=>t.completed)){
         wall.innerHTML='<div class="col-span-2 text-center text-sm text-zinc-400">沒有符合條件的回憶，請調整篩選或搜尋內容。</div>';return;
       }
@@ -2046,8 +2107,8 @@
         return `
           <div onclick="openLightbox(${t.id})" class="bg-zinc-950 border border-champagne/25 rounded-2xl p-2 pb-3 shadow-xl cursor-pointer active:scale-[0.98] transition flex flex-col justify-between">
             <div class="aspect-square rounded-xl overflow-hidden bg-zinc-900 mb-2 flex items-center justify-center relative">
-              ${t.photo_data
-                ? `<img loading="lazy" decoding="async" src="${escapeHtml(t.photo_data)}" class="w-full h-full object-cover" />`
+              ${hasPicture(t)
+                ? `<img decoding="async" alt="回憶合照" data-memory="${t.id}" class="w-full h-full object-cover" />`
                 : `<div class="text-center px-2 space-y-1"><div class="text-2xl">💿</div><div class="text-[10px] text-zinc-500">點擊補傳合照</div></div>`
               }
               <span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-black/70 text-[9px] font-mono text-champagne">#${String(t.id).padStart(3,'0')}</span>
@@ -2060,13 +2121,19 @@
           </div>
         `;
       }).join('');
+      watchWall();
     }
 
-    function openLightbox(id) {
-      const t = state.tracks.find((x) => x.id === id);
-      if (!t) return;
-      if (!t.photo_data) return openMemoryModal(id, true);
-      document.getElementById('lightboxImg').src = t.photo_data;
+    async function openLightbox(id) {
+      const t=state.tracks.find(t=>t.id===id);
+      if(!t)return;
+      if(!hasPicture(t))return openMemoryModal(id,true);
+      const epoch=photoEpoch;
+      let src=el('polaroidWall').querySelector('[data-memory="'+id+'"]')?.getAttribute('src');
+      try{src=src||await getPhoto(t)}catch{return showToast('讀取合照失敗，請稍後再試')}
+      if(epoch!==photoEpoch)return;
+      if(!src)return openMemoryModal(id,true);
+      el('lightboxImg').src=src;
       document.getElementById('lightboxTitle').textContent = `#${String(t.id).padStart(3,'0')} ${t.title}`;
       document.getElementById('lightboxNote').textContent = t.memory_note || '屬於大狗與小狐狸的珍藏回憶 ❤️';
       document.getElementById('lightboxDate').textContent = t.completed_at ? new Date(t.completed_at).toLocaleDateString('zh-TW') : '';
