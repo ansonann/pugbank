@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pug-bank-vinyl-v3';
+const CACHE_NAME = 'pug-bank-vinyl-v5';
 const STATIC_ASSETS = [
   './',
   './index.html',

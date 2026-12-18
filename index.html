@@ -28,178 +28,6 @@
   <script src="./tracks_seed.js"></script>
 
 
-  <!-- ========================================================= -->
-  <!-- 7. DREAM GOAL MODAL                                       -->
-  <!-- ========================================================= -->
-  <div id="dreamModal" class="hidden fixed inset-0 z-[110] bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
-    <div class="w-full max-w-sm glass-card rounded-3xl p-5 border border-champagne/30 space-y-3.5">
-      <div class="flex items-center justify-between">
-        <h3 class="text-sm font-bold text-zinc-100">✈️ 設定共同基金夢想目標</h3>
-        <button onclick="closeDreamModal()" class="text-zinc-500 hover:text-zinc-200"><i data-lucide="x" class="w-5 h-5"></i></button>
-      </div>
-      <div>
-        <label class="block text-xs text-zinc-400 mb-1">夢想目標名稱</label>
-        <input id="dreamTitleInput" type="text" placeholder="例如：✈️ 東京看劇＋逛黑膠基金" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 text-xs text-zinc-100 focus:outline-none focus:border-champagne" />
-      </div>
-      <div>
-        <label class="block text-xs text-zinc-400 mb-1">目標總積分（pts）</label>
-        <input id="dreamTargetInput" type="number" min="100" max="100000" value="2000" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 text-xs text-zinc-100 focus:outline-none focus:border-champagne" />
-      </div>
-      <button onclick="submitDreamGoal()" class="w-full py-3 rounded-xl bg-gradient-to-r from-champagne via-rosegold to-loverpink text-obsidian font-bold text-sm active:scale-[0.98] transition">儲存共同目標 ✨</button>
-    </div>
-  </div>
-
-  <!-- ========================================================= -->
-  <!-- 8. DATE ROULETTE MODAL (黑膠約會抽籤轉盤)                   -->
-  <!-- ========================================================= -->
-  <div id="dateRouletteModal" class="hidden fixed inset-0 z-[110] bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
-    <div class="w-full max-w-sm glass-card rounded-3xl p-5 border border-champagne/35 space-y-4 text-center">
-      <div class="flex items-center justify-between text-left">
-        <h3 class="text-sm font-bold text-zinc-100">🎲 黑膠約會抽籤機</h3>
-        <button onclick="closeDateRouletteModal()" class="text-zinc-500 hover:text-zinc-200"><i data-lucide="x" class="w-5 h-5"></i></button>
-      </div>
-
-      <div class="flex gap-1.5 justify-center flex-wrap" id="rouletteDiffPills"></div>
-
-      <!-- Spinning Vinyl Display -->
-      <div class="py-5 px-4 rounded-2xl bg-zinc-950/90 border border-champagne/25 space-y-3">
-        <div id="rouletteVinylIcon" class="mx-auto w-16 h-16 rounded-full border-2 border-champagne/50 bg-obsidian flex items-center justify-center text-2xl shadow-lg">💿</div>
-        <div id="rouletteResultTitle" class="text-sm font-bold text-zinc-100 min-h-[40px] flex items-center justify-center leading-snug">按下開始，隨機抽一件未完成的事！</div>
-        <div id="rouletteResultMeta" class="text-[11px] text-champagne min-h-[16px]"></div>
-      </div>
-
-      <div class="grid grid-cols-2 gap-2">
-        <button id="spinDateBtn" onclick="spinDateRoulette()" class="py-3 rounded-xl bg-gradient-to-r from-champagne to-rosegold text-obsidian font-bold text-xs active:scale-95 transition">🎲 開始抽籤</button>
-        <button id="inviteRouletteBtn" onclick="inviteDrawnTrack()" disabled class="py-3 rounded-xl bg-loverpink/20 border border-loverpink/40 text-loverpink font-bold text-xs disabled:opacity-35 active:scale-95 transition">💌 馬上邀對方</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ========================================================= -->
-  <!-- 9. POLAROID MEMORY MODAL (完成打勾＋上傳合照＋寫心得)        -->
-  <!-- ========================================================= -->
-  <div id="memoryModal" class="hidden fixed inset-0 z-[115] bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
-    <div class="w-full max-w-sm glass-card rounded-3xl p-5 border border-champagne/35 space-y-3.5 max-h-[90vh] overflow-y-auto">
-      <div class="flex items-center justify-between">
-        <h3 id="memoryModalHeading" class="text-sm font-bold text-zinc-100">📸 解鎖曲目・留下拍立得回憶</h3>
-        <button onclick="closeMemoryModal()" class="text-zinc-500 hover:text-zinc-200"><i data-lucide="x" class="w-5 h-5"></i></button>
-      </div>
-      <div id="memoryTrackTitle" class="text-xs font-medium text-champagne bg-champagne/10 border border-champagne/25 rounded-xl px-3 py-2"></div>
-
-      <!-- Photo Upload Preview -->
-      <div>
-        <label class="block text-xs text-zinc-400 mb-1.5">上傳合照或紀念照（選填，會自動壓縮）</label>
-        <label class="block w-full rounded-2xl border border-dashed border-zinc-700 hover:border-champagne/60 bg-zinc-950/70 p-3 text-center cursor-pointer transition">
-          <input id="memoryPhotoInput" type="file" accept="image/*" class="hidden" onchange="handleMemoryPhotoSelect(event)" />
-          <div id="memoryPhotoPreviewWrap" class="hidden">
-            <img id="memoryPhotoPreview" class="w-full max-h-48 object-cover rounded-xl mb-1.5" />
-            <span class="text-[10px] text-champagne">點擊可更換照片</span>
-          </div>
-          <div id="memoryPhotoPlaceholder" class="py-4 text-xs text-zinc-400 space-y-1">
-            <div class="text-2xl">📷</div>
-            <div>點這裡從手機相簿選一張照片</div>
-          </div>
-        </label>
-      </div>
-
-      <div>
-        <label class="block text-xs text-zinc-400 mb-1">留下一句當天的心得（選填）</label>
-        <textarea id="memoryNoteInput" rows="2" placeholder="例如：今天布丁超好吃，他幫我拍的照片帥炸！" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-champagne"></textarea>
-      </div>
-
-      <button id="memorySubmitBtn" onclick="submitTrackMemory()" class="w-full py-3 rounded-xl bg-gradient-to-r from-champagne via-rosegold to-loverpink text-obsidian font-bold text-sm active:scale-[0.98] transition">
-        ✓ 確認完成並領取積分
-      </button>
-    </div>
-  </div>
-
-  <!-- Polaroid Fullscreen Lightbox -->
-  <div id="lightboxModal" onclick="this.classList.add('hidden')" class="hidden fixed inset-0 z-[125] bg-black/90 backdrop-blur-md flex items-center justify-center p-5">
-    <div onclick="event.stopPropagation()" class="w-full max-w-sm bg-zinc-950 border border-champagne/30 rounded-2xl p-3.5 shadow-2xl space-y-2.5">
-      <img id="lightboxImg" class="w-full max-h-[60vh] object-cover rounded-xl" />
-      <div id="lightboxTitle" class="text-xs font-bold text-champagne"></div>
-      <div id="lightboxNote" class="text-xs text-zinc-300 leading-relaxed"></div>
-      <div class="flex justify-between items-center pt-1">
-        <span id="lightboxDate" class="text-[10px] text-zinc-500"></span>
-        <button onclick="document.getElementById('lightboxModal').classList.add('hidden')" class="text-xs text-zinc-400 underline">關閉</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ========================================================= -->
-  <!-- 10. CUSTOM FOOD LIST MODAL                                -->
-  <!-- ========================================================= -->
-  <div id="foodEditModal" class="hidden fixed inset-0 z-[110] bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
-    <div class="w-full max-w-sm glass-card rounded-3xl p-5 border border-champagne/30 space-y-3.5 max-h-[85vh] overflow-y-auto">
-      <div class="flex items-center justify-between">
-        <h3 id="foodEditTitle" class="text-sm font-bold text-zinc-100">➕ 自訂口袋名單美食</h3>
-        <button onclick="closeFoodEditModal()" class="text-zinc-500 hover:text-zinc-200"><i data-lucide="x" class="w-5 h-5"></i></button>
-      </div>
-      <div class="flex gap-2">
-        <input id="newFoodInput" type="text" placeholder="輸入愛店或食物（例如：永和霸味薑母鴨）" class="flex-1 px-3 py-2 rounded-xl bg-zinc-900 border border-zinc-800 text-xs text-zinc-100 focus:outline-none focus:border-champagne" />
-        <button onclick="addCustomFoodItem()" class="px-3.5 py-2 rounded-xl bg-champagne text-obsidian font-bold text-xs shrink-0">加入</button>
-      </div>
-      <div id="foodEditList" class="space-y-1.5 max-h-56 overflow-y-auto pr-1"></div>
-      <button onclick="resetFoodDefaults()" class="w-full py-2 rounded-xl bg-zinc-900 border border-zinc-800 text-[11px] text-zinc-400">恢復預設清單</button>
-    </div>
-  </div>
-
-
-  <!-- ========================================================= -->
-  <!-- 11. CHANGE PASSWORD MODAL (做法 A：登入後自行改專屬密碼)     -->
-  <!-- ========================================================= -->
-  <div id="changePwdModal" class="hidden fixed inset-0 z-[115] bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
-    <div class="w-full max-w-sm glass-card rounded-3xl p-5 border border-champagne/30 space-y-3.5">
-      <div class="flex items-center justify-between">
-        <h3 class="text-sm font-bold text-zinc-100">🔑 修改我的專屬密碼</h3>
-        <button onclick="closeChangePwdModal()" class="text-zinc-500 hover:text-zinc-200"><i data-lucide="x" class="w-5 h-5"></i></button>
-      </div>
-      <p class="text-[11px] text-zinc-400">修改後只有你自己知道這組密碼，對方也無法登入你的帳號。</p>
-      <div>
-        <label class="block text-xs text-zinc-400 mb-1">新密碼（至少 6 碼）</label>
-        <input id="newPwd1" type="password" minlength="6" placeholder="輸入新的專屬密碼" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 text-xs text-zinc-100 focus:outline-none focus:border-champagne" />
-      </div>
-      <div>
-        <label class="block text-xs text-zinc-400 mb-1">再輸入一次確認</label>
-        <input id="newPwd2" type="password" minlength="6" placeholder="再次輸入新密碼" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 text-xs text-zinc-100 focus:outline-none focus:border-champagne" />
-      </div>
-      <button id="changePwdBtn" onclick="submitChangePassword()" class="w-full py-3 rounded-xl bg-gradient-to-r from-champagne via-rosegold to-loverpink text-obsidian font-bold text-sm active:scale-[0.98] transition">確認更新密碼</button>
-    </div>
-  </div>
-
-
-  <!-- ========================================================= -->
-  <!-- 12. ACCOUNT & CARD SETTINGS MODAL (Top-Right Profile Pill) -->
-  <!-- ========================================================= -->
-  <div id="settingsModal" onclick="if(event.target===this) closeSettingsModal()" class="hidden fixed inset-0 z-[112] bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
-    <div class="w-full max-w-sm glass-card rounded-3xl p-5 border border-champagne/30 space-y-4">
-      <div class="flex items-center justify-between">
-        <div class="flex items-center gap-2.5">
-          <div id="settingsEmoji" class="w-10 h-10 rounded-full bg-champagne/15 border border-champagne/35 flex items-center justify-center text-xl">🐺</div>
-          <div>
-            <div id="settingsName" class="text-sm font-bold text-zinc-100">大狗</div>
-            <div class="text-[11px] text-zinc-400">小巴銀行 · 銀行與卡片設定</div>
-          </div>
-        </div>
-        <button onclick="closeSettingsModal()" class="text-zinc-500 hover:text-zinc-200"><i data-lucide="x" class="w-5 h-5"></i></button>
-      </div>
-
-      <div class="space-y-2.5">
-        <button onclick="closeSettingsModal(); openCeremony(true);" class="w-full py-3 px-4 rounded-xl bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-800 text-xs text-zinc-100 flex items-center justify-between transition active:scale-[0.99]">
-          <span class="flex items-center gap-2.5"><i data-lucide="sparkles" class="w-4 h-4 text-champagne"></i> 重播黑膠信封開卡儀式</span>
-          <i data-lucide="chevron-right" class="w-4 h-4 text-zinc-500"></i>
-        </button>
-        <button onclick="closeSettingsModal(); openChangePwdModal();" class="w-full py-3 px-4 rounded-xl bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-800 text-xs text-zinc-100 flex items-center justify-between transition active:scale-[0.99]">
-          <span class="flex items-center gap-2.5"><span>🔑</span> 修改我的專屬密碼</span>
-          <i data-lucide="chevron-right" class="w-4 h-4 text-zinc-500"></i>
-        </button>
-        <button id="logoutBtn" onclick="closeSettingsModal(); handleLogout();" class="w-full py-3 px-4 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/25 text-xs text-rose-300 flex items-center justify-between transition active:scale-[0.99]">
-          <span class="flex items-center gap-2.5"><i data-lucide="log-out" class="w-4 h-4"></i> 登出此裝置帳號</span>
-          <i data-lucide="chevron-right" class="w-4 h-4 text-rose-400/60"></i>
-        </button>
-      </div>
-    </div>
-  </div>
 
   <script>
     tailwind.config = {
@@ -643,9 +471,11 @@
         </button>
       </div>
 
-      <button id="skipPreviewBtn" onclick="closeCeremonyOnly()" class="hidden mt-4 text-xs text-zinc-500 underline underline-offset-4">
-        關閉預覽回到主畫面
-      </button>
+      <div class="mt-4 flex items-center justify-center gap-4">
+        <button id="skipPreviewBtn" onclick="closeCeremonyOnly()" class="hidden text-xs text-zinc-400 underline underline-offset-4">
+          關閉預覽回到主畫面
+        </button>
+      </div>
     </div>
   </section>
 
@@ -1089,6 +919,180 @@
     </div>
   </div>
 
+  <!-- ========================================================= -->
+  <!-- 7. DREAM GOAL MODAL                                       -->
+  <!-- ========================================================= -->
+  <div id="dreamModal" class="hidden fixed inset-0 z-[110] bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+    <div class="w-full max-w-sm glass-card rounded-3xl p-5 border border-champagne/30 space-y-3.5">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-bold text-zinc-100">✈️ 設定共同基金夢想目標</h3>
+        <button onclick="closeDreamModal()" class="text-zinc-500 hover:text-zinc-200"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div>
+        <label class="block text-xs text-zinc-400 mb-1">夢想目標名稱</label>
+        <input id="dreamTitleInput" type="text" placeholder="例如：✈️ 東京看劇＋逛黑膠基金" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 text-xs text-zinc-100 focus:outline-none focus:border-champagne" />
+      </div>
+      <div>
+        <label class="block text-xs text-zinc-400 mb-1">目標總積分（pts）</label>
+        <input id="dreamTargetInput" type="number" min="100" max="100000" value="2000" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 text-xs text-zinc-100 focus:outline-none focus:border-champagne" />
+      </div>
+      <button onclick="submitDreamGoal()" class="w-full py-3 rounded-xl bg-gradient-to-r from-champagne via-rosegold to-loverpink text-obsidian font-bold text-sm active:scale-[0.98] transition">儲存共同目標 ✨</button>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 8. DATE ROULETTE MODAL (黑膠約會抽籤轉盤)                   -->
+  <!-- ========================================================= -->
+  <div id="dateRouletteModal" class="hidden fixed inset-0 z-[110] bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+    <div class="w-full max-w-sm glass-card rounded-3xl p-5 border border-champagne/35 space-y-4 text-center">
+      <div class="flex items-center justify-between text-left">
+        <h3 class="text-sm font-bold text-zinc-100">🎲 黑膠約會抽籤機</h3>
+        <button onclick="closeDateRouletteModal()" class="text-zinc-500 hover:text-zinc-200"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+
+      <div class="flex gap-1.5 justify-center flex-wrap" id="rouletteDiffPills"></div>
+
+      <!-- Spinning Vinyl Display -->
+      <div class="py-5 px-4 rounded-2xl bg-zinc-950/90 border border-champagne/25 space-y-3">
+        <div id="rouletteVinylIcon" class="mx-auto w-16 h-16 rounded-full border-2 border-champagne/50 bg-obsidian flex items-center justify-center text-2xl shadow-lg">💿</div>
+        <div id="rouletteResultTitle" class="text-sm font-bold text-zinc-100 min-h-[40px] flex items-center justify-center leading-snug">按下開始，隨機抽一件未完成的事！</div>
+        <div id="rouletteResultMeta" class="text-[11px] text-champagne min-h-[16px]"></div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2">
+        <button id="spinDateBtn" onclick="spinDateRoulette()" class="py-3 rounded-xl bg-gradient-to-r from-champagne to-rosegold text-obsidian font-bold text-xs active:scale-95 transition">🎲 開始抽籤</button>
+        <button id="inviteRouletteBtn" onclick="inviteDrawnTrack()" disabled class="py-3 rounded-xl bg-loverpink/20 border border-loverpink/40 text-loverpink font-bold text-xs disabled:opacity-35 active:scale-95 transition">💌 馬上邀對方</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 9. POLAROID MEMORY MODAL (完成打勾＋上傳合照＋寫心得)        -->
+  <!-- ========================================================= -->
+  <div id="memoryModal" class="hidden fixed inset-0 z-[115] bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+    <div class="w-full max-w-sm glass-card rounded-3xl p-5 border border-champagne/35 space-y-3.5 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 id="memoryModalHeading" class="text-sm font-bold text-zinc-100">📸 解鎖曲目・留下拍立得回憶</h3>
+        <button onclick="closeMemoryModal()" class="text-zinc-500 hover:text-zinc-200"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div id="memoryTrackTitle" class="text-xs font-medium text-champagne bg-champagne/10 border border-champagne/25 rounded-xl px-3 py-2"></div>
+
+      <!-- Photo Upload Preview -->
+      <div>
+        <label class="block text-xs text-zinc-400 mb-1.5">上傳合照或紀念照（選填，會自動壓縮）</label>
+        <label class="block w-full rounded-2xl border border-dashed border-zinc-700 hover:border-champagne/60 bg-zinc-950/70 p-3 text-center cursor-pointer transition">
+          <input id="memoryPhotoInput" type="file" accept="image/*" class="hidden" onchange="handleMemoryPhotoSelect(event)" />
+          <div id="memoryPhotoPreviewWrap" class="hidden">
+            <img id="memoryPhotoPreview" class="w-full max-h-48 object-cover rounded-xl mb-1.5" />
+            <span class="text-[10px] text-champagne">點擊可更換照片</span>
+          </div>
+          <div id="memoryPhotoPlaceholder" class="py-4 text-xs text-zinc-400 space-y-1">
+            <div class="text-2xl">📷</div>
+            <div>點這裡從手機相簿選一張照片</div>
+          </div>
+        </label>
+      </div>
+
+      <div>
+        <label class="block text-xs text-zinc-400 mb-1">留下一句當天的心得（選填）</label>
+        <textarea id="memoryNoteInput" rows="2" placeholder="例如：今天布丁超好吃，他幫我拍的照片帥炸！" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-champagne"></textarea>
+      </div>
+
+      <button id="memorySubmitBtn" onclick="submitTrackMemory()" class="w-full py-3 rounded-xl bg-gradient-to-r from-champagne via-rosegold to-loverpink text-obsidian font-bold text-sm active:scale-[0.98] transition">
+        ✓ 確認完成並領取積分
+      </button>
+    </div>
+  </div>
+
+  <!-- Polaroid Fullscreen Lightbox -->
+  <div id="lightboxModal" onclick="this.classList.add('hidden')" class="hidden fixed inset-0 z-[125] bg-black/90 backdrop-blur-md flex items-center justify-center p-5">
+    <div onclick="event.stopPropagation()" class="w-full max-w-sm bg-zinc-950 border border-champagne/30 rounded-2xl p-3.5 shadow-2xl space-y-2.5">
+      <img id="lightboxImg" class="w-full max-h-[60vh] object-cover rounded-xl" />
+      <div id="lightboxTitle" class="text-xs font-bold text-champagne"></div>
+      <div id="lightboxNote" class="text-xs text-zinc-300 leading-relaxed"></div>
+      <div class="flex justify-between items-center pt-1">
+        <span id="lightboxDate" class="text-[10px] text-zinc-500"></span>
+        <button onclick="document.getElementById('lightboxModal').classList.add('hidden')" class="text-xs text-zinc-400 underline">關閉</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 10. CUSTOM FOOD LIST MODAL                                -->
+  <!-- ========================================================= -->
+  <div id="foodEditModal" class="hidden fixed inset-0 z-[110] bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+    <div class="w-full max-w-sm glass-card rounded-3xl p-5 border border-champagne/30 space-y-3.5 max-h-[85vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 id="foodEditTitle" class="text-sm font-bold text-zinc-100">➕ 自訂口袋名單美食</h3>
+        <button onclick="closeFoodEditModal()" class="text-zinc-500 hover:text-zinc-200"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="flex gap-2">
+        <input id="newFoodInput" type="text" placeholder="輸入愛店或食物（例如：永和霸味薑母鴨）" class="flex-1 px-3 py-2 rounded-xl bg-zinc-900 border border-zinc-800 text-xs text-zinc-100 focus:outline-none focus:border-champagne" />
+        <button onclick="addCustomFoodItem()" class="px-3.5 py-2 rounded-xl bg-champagne text-obsidian font-bold text-xs shrink-0">加入</button>
+      </div>
+      <div id="foodEditList" class="space-y-1.5 max-h-56 overflow-y-auto pr-1"></div>
+      <button onclick="resetFoodDefaults()" class="w-full py-2 rounded-xl bg-zinc-900 border border-zinc-800 text-[11px] text-zinc-400">恢復預設清單</button>
+    </div>
+  </div>
+
+
+  <!-- ========================================================= -->
+  <!-- 11. CHANGE PASSWORD MODAL (做法 A：登入後自行改專屬密碼)     -->
+  <!-- ========================================================= -->
+  <div id="changePwdModal" class="hidden fixed inset-0 z-[115] bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+    <div class="w-full max-w-sm glass-card rounded-3xl p-5 border border-champagne/30 space-y-3.5">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-bold text-zinc-100">🔑 修改我的專屬密碼</h3>
+        <button onclick="closeChangePwdModal()" class="text-zinc-500 hover:text-zinc-200"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <p class="text-[11px] text-zinc-400">修改後只有你自己知道這組密碼，對方也無法登入你的帳號。</p>
+      <div>
+        <label class="block text-xs text-zinc-400 mb-1">新密碼（至少 6 碼）</label>
+        <input id="newPwd1" type="password" minlength="6" placeholder="輸入新的專屬密碼" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 text-xs text-zinc-100 focus:outline-none focus:border-champagne" />
+      </div>
+      <div>
+        <label class="block text-xs text-zinc-400 mb-1">再輸入一次確認</label>
+        <input id="newPwd2" type="password" minlength="6" placeholder="再次輸入新密碼" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 text-xs text-zinc-100 focus:outline-none focus:border-champagne" />
+      </div>
+      <button id="changePwdBtn" onclick="submitChangePassword()" class="w-full py-3 rounded-xl bg-gradient-to-r from-champagne via-rosegold to-loverpink text-obsidian font-bold text-sm active:scale-[0.98] transition">確認更新密碼</button>
+    </div>
+  </div>
+
+
+  <!-- ========================================================= -->
+  <!-- 12. ACCOUNT & CARD SETTINGS MODAL (Top-Right Profile Pill) -->
+  <!-- ========================================================= -->
+  <div id="settingsModal" onclick="if(event.target===this) closeSettingsModal()" class="hidden fixed inset-0 z-[112] bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+    <div class="w-full max-w-sm glass-card rounded-3xl p-5 border border-champagne/30 space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div id="settingsEmoji" class="w-10 h-10 rounded-full bg-champagne/15 border border-champagne/35 flex items-center justify-center text-xl">🐺</div>
+          <div>
+            <div id="settingsName" class="text-sm font-bold text-zinc-100">大狗</div>
+            <div class="text-[11px] text-zinc-400">小巴銀行 · 銀行與卡片設定</div>
+          </div>
+        </div>
+        <button onclick="closeSettingsModal()" class="text-zinc-500 hover:text-zinc-200"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+
+      <div class="space-y-2.5">
+        <button onclick="closeSettingsModal(); openCeremony(true);" class="w-full py-3 px-4 rounded-xl bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-800 text-xs text-zinc-100 flex items-center justify-between transition active:scale-[0.99]">
+          <span class="flex items-center gap-2.5"><i data-lucide="sparkles" class="w-4 h-4 text-champagne"></i> 重播黑膠信封開卡儀式</span>
+          <i data-lucide="chevron-right" class="w-4 h-4 text-zinc-500"></i>
+        </button>
+        <button onclick="closeSettingsModal(); openChangePwdModal();" class="w-full py-3 px-4 rounded-xl bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-800 text-xs text-zinc-100 flex items-center justify-between transition active:scale-[0.99]">
+          <span class="flex items-center gap-2.5"><span>🔑</span> 修改我的專屬密碼</span>
+          <i data-lucide="chevron-right" class="w-4 h-4 text-zinc-500"></i>
+        </button>
+        <button id="logoutBtn" onclick="closeSettingsModal(); handleLogout();" class="w-full py-3 px-4 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/25 text-xs text-rose-300 flex items-center justify-between transition active:scale-[0.99]">
+          <span class="flex items-center gap-2.5"><i data-lucide="log-out" class="w-4 h-4"></i> 登出此裝置帳號</span>
+          <i data-lucide="chevron-right" class="w-4 h-4 text-rose-400/60"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+
   <script>
     // =========================================================
     // STATE & PRESETS
@@ -1257,9 +1261,24 @@
     }
 
     async function handleLogout() {
-      if (IS_DEMO) return showToast('目前為本機預覽模式');
-      if (!confirm('確定要登出此裝置的小巴銀行帳號嗎？')) return;
-      await sb.auth.signOut();
+      closeSettingsModal();
+      if (IS_DEMO) {
+        document.getElementById('appShell').classList.add('hidden');
+        document.getElementById('ceremonyOverlay').classList.add('hidden');
+        showLoginScreen();
+        return showToast('已登出預覽畫面');
+      }
+      try {
+        await sb.auth.signOut();
+      } catch (e) {
+        console.warn(e);
+      }
+      document.getElementById('appShell').classList.add('hidden');
+      document.getElementById('ceremonyOverlay').classList.add('hidden');
+      document.getElementById('loginPassword').value = '';
+      document.getElementById('loginError').textContent = '';
+      showLoginScreen();
+      showToast('已安全登出此裝置帳號');
     }
 
     // =========================================================
