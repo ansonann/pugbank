@@ -11,13 +11,11 @@ window.PUG_BANK_CONFIG = {
     fox: {
       email: 'fox@pugbank.love',
       name: '小狐狸',
-      subtitle: '21歲 · 大傳所拍片擔當',
       emoji: '🦊'
     },
     husky: {
       email: 'husky@pugbank.love',
       name: '大狗',
-      subtitle: '28歲 · TZU CHUN KAO',
       emoji: '🐺'
     }
   }

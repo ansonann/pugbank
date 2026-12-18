@@ -2,7 +2,9 @@
 <html lang="zh-Hant" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex,nofollow,noarchive" />
+  <meta name="referrer" content="no-referrer" />
   <title>小巴銀行 PUG BANK · Lover Vinyl</title>
 
   <!-- PWA / App-like Full Screen (No URL Bar) -->
@@ -16,41 +18,11 @@
   <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
   <link rel="icon" type="image/png" href="./icon-192.png" />
 
-  <!-- Fonts & Libraries -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="./config.js"></script>
-  <script src="./tracks_seed.js"></script>
-
-
-
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['"Noto Sans TC"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
-            serif: ['"Cormorant Garamond"', 'Georgia', 'serif']
-          },
-          colors: {
-            obsidian: '#09090b',
-            vinyl: '#111115',
-            champagne: '#e5c185',
-            rosegold: '#d49a89',
-            loverpink: '#f472b6'
-          }
-        }
-      }
-    };
-
-  </script>
-
+  <link rel="stylesheet" href="./app.css">
+  <script defer src="./config.js"></script>
+  <script defer src="./deps.js"></script>
+  <script defer src="./cloud.js"></script>
+  <script defer src="./mobile.js"></script>
   <style>
     :root {
       --sat: env(safe-area-inset-top, 0px);
@@ -331,25 +303,42 @@
       opacity: 1;
     }
   </style>
+  <link rel="stylesheet" href="./mobile.css">
 </head>
-<body class="vinyl-bg min-h-screen font-sans antialiased selection:bg-loverpink/30">
+<body class="vinyl-bg min-h-screen font-sans selection:bg-loverpink/30">
 
-  <!-- Toast Notification -->
-  <div id="toast" class="fixed left-1/2 -translate-x-1/2 z-[130] px-4 py-2.5 rounded-full glass-card border border-champagne/40 text-xs font-medium text-zinc-100 shadow-2xl transition-all duration-300 opacity-0 pointer-events-none max-w-[90vw] text-center" style="top: calc(var(--sat) + 14px);"></div>
+  <div id="bootScreen">
+    <img src="./icon-192.png" alt="">
+    <h2 class="font-bold text-xl tracking-widest mb-2">小巴銀行</h2>
+    <p id="bootMessage" role="status">正在開啟小巴銀行…</p>
+    <button class="hidden" id="retry" onclick="location.reload()">重新載入</button>
+    <button class="hidden" id="bootLogout" onclick="handleLogout()">登出此裝置</button>
+    <noscript>請開啟 JavaScript 後重新載入。</noscript>
+  </div>
+  <div id="toast" role="status" aria-live="polite" class="fixed left-1/2 -translate-x-1/2 z-[130] px-4 py-2.5 rounded-2xl border border-champagne/40 font-medium shadow-2xl opacity-0 pointer-events-none text-center"></div>
+  <dialog id="installDialog" aria-labelledby="installHeading">
+    <img src="./icon-192.png" alt="" class="w-14 h-14 rounded-2xl">
+    <h2 id="installHeading">將小巴銀行加入主畫面</h2>
+    <p>下次點黑膠圖示就能開啟，無需再感應卡片。</p>
+    <ol id="installSteps"></ol>
+    <p>第一次從主畫面開啟時，可能需要重新登入。</p>
+    <button id="installNow" class="hidden" onclick="installNow()">安裝小巴銀行</button>
+    <button id="installDismiss" onclick="this.closest('dialog').close()">我知道了</button>
+  </dialog>
 
   <!-- ========================================================= -->
   <!-- 1. LOGIN SCREEN (Identity Binding per Phone)              -->
   <!-- ========================================================= -->
   <section id="loginScreen" class="hidden fixed inset-0 z-[90] vinyl-bg flex flex-col justify-center px-6 safe-top safe-bottom overflow-y-auto">
     <div class="max-w-sm w-full mx-auto">
-      <div class="flex flex-col items-center text-center mb-8">
+      <div class="flex flex-col items-center text-center mb-8 login-brand">
         <div class="relative w-24 h-24 mb-4">
           <div class="absolute inset-0 rounded-full bg-gradient-to-tr from-champagne/30 to-loverpink/30 blur-xl"></div>
           <img src="./icon-192.png" alt="小巴銀行" class="relative w-24 h-24 rounded-full border border-champagne/40 shadow-2xl spin-vinyl" />
         </div>
-        <p class="text-[11px] tracking-[0.28em] uppercase text-champagne/80 mb-1">PUG BANK · LOVER VINYL</p>
+        <p class="eyebrow text-[11px] tracking-[0.28em] uppercase text-champagne/80 mb-1">PUG BANK · LOVER VINYL</p>
         <h1 class="text-2xl font-bold tracking-wide text-zinc-100">小巴銀行身分驗證</h1>
-        <p class="text-xs text-zinc-400 mt-1.5">每支手機各自綁定專屬身分，登入一次後將永久記憶</p>
+        <p class="text-xs text-zinc-400 mt-1.5">選擇你的身分，輸入專屬密碼</p>
       </div>
 
       <div class="grid grid-cols-2 gap-3 mb-5">
@@ -357,7 +346,7 @@
           <span id="badgeHusky" class="absolute top-2.5 right-2.5 text-[10px] px-2 py-0.5 rounded-full bg-champagne text-obsidian font-bold">✓ 已選</span>
           <div class="text-2xl mb-1.5">🐺</div>
           <div class="font-bold text-sm text-zinc-100">大狗</div>
-          <div class="text-[11px] text-zinc-400 mt-0.5">TZU CHUN KAO</div>
+          <div class="text-[11px] text-zinc-400 mt-0.5">持卡人 · HUSKY</div>
         </button>
         <button type="button" id="pickFox" onclick="selectLoginRole('fox')" class="role-card-idle relative rounded-2xl p-4 text-left transition-all active:scale-95">
           <span id="badgeFox" class="hidden absolute top-2.5 right-2.5 text-[10px] px-2 py-0.5 rounded-full bg-loverpink text-obsidian font-bold">✓ 已選</span>
@@ -369,14 +358,15 @@
 
       <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4">
         <div>
-          <label id="loginPwdLabel" class="block text-xs text-champagne font-medium mb-1.5">🐺 大狗的專屬密碼</label>
+          <label id="loginPwdLabel" for="loginPassword" class="block text-xs text-champagne font-medium mb-1.5">🐺 大狗的專屬密碼</label>
           <input id="loginPassword" type="password" required autocomplete="current-password" placeholder="請輸入你的專屬密碼" class="w-full px-4 py-3.5 rounded-xl bg-zinc-900/90 border border-zinc-700/80 text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-champagne transition" />
         </div>
         <button id="loginSubmitBtn" type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-champagne via-rosegold to-loverpink text-obsidian font-bold text-sm tracking-wide shadow-lg shadow-rosegold/20 active:scale-[0.98] transition">
           驗證身分並進入銀行
         </button>
-        <p id="loginError" class="text-xs text-rose-400 text-center min-h-[16px]"></p>
+        <p id="loginError" role="alert" class="text-xs text-rose-400 text-center min-h-[16px]"></p>
       </form>
+      <div class="text-center"><button id="loginInstall" data-install type="button" class="hidden items-center gap-2" onclick="showInstall()"><i data-lucide="download" class="inline w-4 h-4 mr-2"></i>加入主畫面</button></div>
     </div>
   </section>
 
@@ -387,14 +377,14 @@
     <div class="max-w-sm w-full mx-auto text-center py-6">
       <p class="text-[11px] tracking-[0.3em] uppercase text-champagne/80 mb-1.5">SPECIAL DELIVERY · 2026.12.18</p>
       <h2 class="text-2xl font-bold gold-gradient-text mb-1">小巴銀行・專屬開卡信函</h2>
-      <p class="text-xs text-zinc-400">致 TZU CHUN KAO · Lover Vinyl Edition</p>
+      <p class="text-xs text-zinc-400" data-personal="dear"></p>
 
       <!-- Clean SVG Animated Envelope -->
       <div class="env-stage">
-        <div id="envelopeWrap" class="env-wrap" onclick="openEnvelopeCeremony()">
+        <div id="envelopeWrap" role="button" tabindex="0" aria-label="拆開信封" class="env-wrap" onclick="openEnvelopeCeremony()">
           <!-- Real Card (Separate layer so it never collides with envelope lines) -->
           <div class="env-card-layer">
-            <img src="./正面.jpeg" alt="小巴銀行黑膠卡正面" class="w-full h-full object-cover" />
+            <img decoding="async" fetchpriority="low" data-face="0" alt="小巴銀行黑膠卡正面" class="w-full h-full object-cover" />
           </div>
 
           <!-- Envelope Body Group (Glides down softly while card emerges) -->
@@ -425,7 +415,7 @@
             <path d="M0 196 L154 92 L308 196" stroke="#d49a89" stroke-opacity="0.32" stroke-width="1"/>
             <rect x="0.5" y="0.5" width="307" height="195" rx="13.5" stroke="#e5c185" stroke-opacity="0.32"/>
             <text x="16" y="180" fill="#e5c185" fill-opacity="0.6" font-size="9" letter-spacing="2.2" font-family="Georgia, serif">PUG BANK</text>
-            <text x="292" y="180" text-anchor="end" fill="#a1a1aa" fill-opacity="0.7" font-size="9" letter-spacing="1.5">TO: TZU CHUN</text>
+            <text x="292" y="180" text-anchor="end" fill="#a1a1aa" fill-opacity="0.7" font-size="9" letter-spacing="1.5" data-personal="to"></text>
           </svg>
 
           <!-- 4. Crisp SVG Top Flap -->
@@ -459,13 +449,9 @@
 
       <!-- Confession Message (Revealed after envelope opens) -->
       <div id="confessionBlock" class="hidden mt-4 glass-card rounded-2xl p-5 text-left border border-champagne/25 space-y-3 animate-fade-up">
-        <p class="text-xs text-champagne font-medium tracking-wider">致 2026/09/07 遇見的大狗：</p>
-        <p class="text-[13px] leading-relaxed text-zinc-300">
-          從高雄到台北、從 Tinder 配對到一起聊《三個不結婚的女人》，每次跟你相處都像放上一張最喜歡的《Lover》黑膠——這張小巴銀行專屬卡，是我想正式邀請你一起把接下來的 100 件事慢慢完成的證明。
-        </p>
-        <p class="text-[11px] text-zinc-400 border-t border-zinc-800 pt-2.5">
-          「經持卡人簽名開卡即代表正式開始交往，享終身免年費、無限額度偏愛與專屬積分兌換權益。」
-        </p>
+        <p class="text-xs text-champagne font-medium tracking-wider" data-personal="greet"></p>
+        <p class="text-[13px] leading-relaxed text-zinc-300" data-personal="msg"></p>
+        <p class="text-[11px] text-zinc-400 border-t border-zinc-800 pt-2.5" data-personal="terms"></p>
         <button id="activateBtn" onclick="confirmActivation()" class="w-full mt-2 py-3.5 rounded-xl bg-gradient-to-r from-champagne via-rosegold to-loverpink text-obsidian font-bold text-sm shadow-lg active:scale-[0.98] transition">
           我願意・正式簽署開卡 ✨
         </button>
@@ -488,19 +474,19 @@
   <div id="appShell" class="hidden max-w-md mx-auto min-h-screen flex flex-col">
 
     <!-- Top Header -->
-    <header class="sticky top-0 z-40 safe-top pb-3.5 px-5 bg-[#09090b] border-b border-zinc-900 flex items-center justify-between">
+    <header class="fixed border-b border-zinc-900 flex items-center justify-between">
       <div class="flex items-center gap-2.5">
         <img src="./icon-192.png" alt="小巴銀行" class="w-8 h-8 rounded-full border border-champagne/40" />
         <div>
-          <div class="text-sm font-bold tracking-wider text-zinc-100 leading-tight">小巴銀行 <span class="text-[10px] font-serif text-champagne font-normal">PUG BANK</span></div>
-          <div id="connectionBadge" class="text-[10px] text-zinc-400 flex items-center gap-1">
+          <div class="brand-title">小巴銀行 <span >PUG BANK</span></div>
+          <div id="connectionBadge" role="button" tabindex="0" onclick="if(!IS_DEMO){requestRefresh(true);showToast(navigator.onLine?'正在更新資料…':'網路尚未連線')}" aria-label="重新整理資料" class="text-[10px] text-zinc-400 flex items-center gap-1">
             <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block"></span>
             <span>即時雲端同步</span>
           </div>
         </div>
       </div>
 
-      <button type="button" id="identityPill" onclick="openSettingsModal()" class="px-3 py-1.5 rounded-full glass-card border border-champagne/35 hover:border-champagne/70 flex items-center gap-1.5 text-xs font-medium text-champagne active:scale-95 transition">
+      <button type="button" id="identityPill" onclick="openSettingsModal()" class="px-3 py-1.5 rounded-full border border-champagne/35 flex items-center gap-1.5 font-medium text-champagne">
         <span id="myEmoji">🐺</span>
         <span id="myNameLabel">大狗</span>
         <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-champagne/70"></i>
@@ -509,18 +495,12 @@
 
     <!-- Demo Mode Banner -->
     <div id="demoBanner" class="hidden mx-5 mt-3 px-3.5 py-2.5 rounded-xl bg-amber-500/10 border border-amber-400/30 text-[11px] text-amber-200 leading-relaxed">
-      <strong>本機預覽模式</strong>：尚未填入 <code class="text-champagne">config.js</code> 金鑰，目前先載入完整 100 件事與所有互動功能供試玩。
+      <strong>本機試玩</strong> · 不連線至正式帳號，重開後積分與回憶會重設。
     </div>
-
-    <!-- PWA Add-to-Home-Screen Guide -->
-    <div id="pwaInstallBanner" class="hidden mx-5 mt-3 px-3.5 py-2.5 rounded-xl glass-card border border-champagne/25 flex items-start justify-between gap-3">
-      <div class="text-[11px] text-zinc-300 leading-relaxed">
-        <span class="text-champagne font-semibold">像原生 App 一樣全螢幕打開：</span>
-        點瀏覽器下方「分享 ⎋」→「<strong>加入主畫面</strong>」，以後從桌面開啟就不會有網址列！
-      </div>
-      <button onclick="dismissInstallBanner()" class="text-zinc-500 hover:text-zinc-300 p-0.5"><i data-lucide="x" class="w-4 h-4"></i></button>
+    <div id="pwaInstallBanner" class="hidden mx-5 mt-3 rounded-xl border border-champagne/25 flex justify-between gap-1">
+      <button onclick="showInstall()" class="flex items-center gap-2 flex-1 text-sm"><i data-lucide="download" class="w-4 h-4"></i>將小巴銀行加入主畫面</button>
+      <button onclick="dismissInstallBanner()" aria-label="稍後再說"><i data-lucide="x" class="w-4 h-4"></i></button>
     </div>
-
     <!-- Main Scrollable Content -->
     <main class="flex-1 px-5 pt-4 main-pad-bottom space-y-5">
 
@@ -545,12 +525,12 @@
         <!-- 3D Flippable Physical Card -->
         <div>
           <div class="card-scene">
-            <div id="vinylCard3D" class="card-3d" onclick="this.classList.toggle('is-flipped')">
+            <div id="vinylCard3D" role="button" tabindex="0" aria-label="翻轉卡片" class="card-3d" onclick="flipCard(this)">
               <div class="card-face">
-                <img src="./正面.jpeg" alt="小巴銀行正面" class="w-full h-full object-cover" />
+                <img decoding="async" fetchpriority="low" data-face="0" alt="小巴銀行正面" class="w-full h-full object-cover" />
               </div>
               <div class="card-face card-face-back">
-                <img src="./背面.jpeg" alt="小巴銀行背面" class="w-full h-full object-cover" />
+                <img decoding="async" loading="lazy" data-face="1" alt="小巴銀行背面" class="w-full h-full object-cover" />
               </div>
             </div>
           </div>
@@ -652,7 +632,7 @@
           <!-- Golden Pointer -->
           <div class="w-0 h-0 border-l-[10px] border-l-transparent border-r-[10px] border-r-transparent border-t-[18px] border-t-champagne drop-shadow-[0_4px_10px_rgba(229,193,133,0.7)] z-20 -mb-2"></div>
 
-          <div class="relative w-[290px] h-[290px] flex items-center justify-center">
+          <div class="wheel-frame relative w-[290px] h-[290px] flex items-center justify-center">
             <canvas id="foodWheelCanvas" width="580" height="580" class="w-[290px] h-[290px] rounded-full shadow-[0_18px_45px_rgba(0,0,0,0.85)]"></canvas>
             <!-- Center Spin Hub -->
             <button id="spinFoodBtn" onclick="spinFoodWheel()" class="absolute w-16 h-16 rounded-full bg-gradient-to-br from-champagne via-rosegold to-amber-700 p-[2px] shadow-2xl active:scale-95 transition z-10">
@@ -747,7 +727,7 @@
         <div class="space-y-2.5">
           <div class="relative">
             <i data-lucide="search" class="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-            <input id="trackSearch" oninput="debouncedRenderTracks()" type="text" placeholder="搜尋編號、關鍵字或難度（如：高雄、音樂劇、色色、史詩）" class="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-zinc-900/90 border border-zinc-800 text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-champagne" />
+            <input id="trackSearch" oninput="debouncedRenderTracks()" type="text" placeholder="搜尋編號、關鍵字或難度" class="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-zinc-900/90 border border-zinc-800 text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-champagne" />
           </div>
 
           <div class="flex items-center justify-between gap-2">
@@ -813,11 +793,11 @@
   <!-- ========================================================= -->
   <!-- 4. TRANSFER MODAL                                         -->
   <!-- ========================================================= -->
-  <div id="transferModal" class="hidden fixed inset-0 z-[110] bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+  <div id="transferModal" class="hidden fixed inset-0 z-[110] bg-black/75 flex items-end sm:items-center justify-center p-4">
     <div class="w-full max-w-sm glass-card rounded-3xl p-5 border border-champagne/30 space-y-4">
       <div class="flex items-center justify-between">
         <h3 class="text-sm font-bold text-zinc-100">發起積分轉帳</h3>
-        <button onclick="closeTransferModal()" class="text-zinc-500 hover:text-zinc-200"><i data-lucide="x" class="w-5 h-5"></i></button>
+        <button onclick="closeTransferModal()" aria-label="關閉" class="text-zinc-500 hover:text-zinc-200"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <div class="grid grid-cols-2 gap-2.5">
         <button type="button" id="tfTargetPartner" onclick="setTransferTarget('partner')" class="py-2.5 rounded-xl border border-champagne bg-champagne/15 text-xs font-semibold text-champagne">轉給對方</button>
@@ -838,11 +818,11 @@
   <!-- ========================================================= -->
   <!-- 5. CUSTOM TRACK MODAL (Add Custom Item + Custom Points)   -->
   <!-- ========================================================= -->
-  <div id="customTrackModal" class="hidden fixed inset-0 z-[110] bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+  <div id="customTrackModal" class="hidden fixed inset-0 z-[110] bg-black/75 flex items-end sm:items-center justify-center p-4">
     <div class="w-full max-w-sm glass-card rounded-3xl p-5 border border-champagne/30 space-y-3.5">
       <div class="flex items-center justify-between">
         <h3 class="text-sm font-bold text-zinc-100">＋ 新增我們的自訂曲目</h3>
-        <button onclick="closeCustomTrackModal()" class="text-zinc-500 hover:text-zinc-200"><i data-lucide="x" class="w-5 h-5"></i></button>
+        <button onclick="closeCustomTrackModal()" aria-label="關閉" class="text-zinc-500 hover:text-zinc-200"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
 
       <div>
@@ -893,11 +873,11 @@
   <!-- ========================================================= -->
   <!-- 6. DATE INVITATION MODAL                                  -->
   <!-- ========================================================= -->
-  <div id="inviteModal" class="hidden fixed inset-0 z-[110] bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+  <div id="inviteModal" class="hidden fixed inset-0 z-[110] bg-black/75 flex items-end sm:items-center justify-center p-4">
     <div class="w-full max-w-sm glass-card rounded-3xl p-5 border border-loverpink/35 space-y-3.5">
       <div class="flex items-center justify-between">
         <h3 class="text-sm font-bold text-zinc-100">💌 提出約會邀請</h3>
-        <button onclick="closeInviteModal()" class="text-zinc-500 hover:text-zinc-200"><i data-lucide="x" class="w-5 h-5"></i></button>
+        <button onclick="closeInviteModal()" aria-label="關閉" class="text-zinc-500 hover:text-zinc-200"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <p class="text-[11px] text-zinc-400">送出後，對方手機打開就會看到：「<span id="invitePreviewSender" class="text-loverpink font-medium">你</span> 提出了『……』的邀請」</p>
 
@@ -925,11 +905,11 @@
   <!-- ========================================================= -->
   <!-- 7. DREAM GOAL MODAL                                       -->
   <!-- ========================================================= -->
-  <div id="dreamModal" class="hidden fixed inset-0 z-[110] bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+  <div id="dreamModal" class="hidden fixed inset-0 z-[110] bg-black/75 flex items-end sm:items-center justify-center p-4">
     <div class="w-full max-w-sm glass-card rounded-3xl p-5 border border-champagne/30 space-y-3.5">
       <div class="flex items-center justify-between">
         <h3 class="text-sm font-bold text-zinc-100">✈️ 設定共同基金夢想目標</h3>
-        <button onclick="closeDreamModal()" class="text-zinc-500 hover:text-zinc-200"><i data-lucide="x" class="w-5 h-5"></i></button>
+        <button onclick="closeDreamModal()" aria-label="關閉" class="text-zinc-500 hover:text-zinc-200"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <div>
         <label class="block text-xs text-zinc-400 mb-1">夢想目標名稱</label>
@@ -946,11 +926,11 @@
   <!-- ========================================================= -->
   <!-- 8. DATE ROULETTE MODAL (黑膠約會抽籤轉盤)                   -->
   <!-- ========================================================= -->
-  <div id="dateRouletteModal" class="hidden fixed inset-0 z-[110] bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+  <div id="dateRouletteModal" class="hidden fixed inset-0 z-[110] bg-black/80 flex items-end sm:items-center justify-center p-4">
     <div class="w-full max-w-sm glass-card rounded-3xl p-5 border border-champagne/35 space-y-4 text-center">
       <div class="flex items-center justify-between text-left">
         <h3 class="text-sm font-bold text-zinc-100">🎲 黑膠約會抽籤機</h3>
-        <button onclick="closeDateRouletteModal()" class="text-zinc-500 hover:text-zinc-200"><i data-lucide="x" class="w-5 h-5"></i></button>
+        <button onclick="closeDateRouletteModal()" aria-label="關閉" class="text-zinc-500 hover:text-zinc-200"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
 
       <div class="flex gap-1.5 justify-center flex-wrap" id="rouletteDiffPills"></div>
@@ -972,11 +952,11 @@
   <!-- ========================================================= -->
   <!-- 9. POLAROID MEMORY MODAL (完成打勾＋上傳合照＋寫心得)        -->
   <!-- ========================================================= -->
-  <div id="memoryModal" class="hidden fixed inset-0 z-[115] bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+  <div id="memoryModal" class="hidden fixed inset-0 z-[115] bg-black/80 flex items-end sm:items-center justify-center p-4">
     <div class="w-full max-w-sm glass-card rounded-3xl p-5 border border-champagne/35 space-y-3.5 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <h3 id="memoryModalHeading" class="text-sm font-bold text-zinc-100">📸 解鎖曲目・留下拍立得回憶</h3>
-        <button onclick="closeMemoryModal()" class="text-zinc-500 hover:text-zinc-200"><i data-lucide="x" class="w-5 h-5"></i></button>
+        <button onclick="closeMemoryModal()" aria-label="關閉" class="text-zinc-500 hover:text-zinc-200"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <div id="memoryTrackTitle" class="text-xs font-medium text-champagne bg-champagne/10 border border-champagne/25 rounded-xl px-3 py-2"></div>
 
@@ -1008,7 +988,7 @@
   </div>
 
   <!-- Polaroid Fullscreen Lightbox -->
-  <div id="lightboxModal" onclick="this.classList.add('hidden')" class="hidden fixed inset-0 z-[125] bg-black/90 backdrop-blur-md flex items-center justify-center p-5">
+  <div id="lightboxModal" onclick="this.classList.add('hidden')" class="hidden fixed inset-0 z-[125] bg-black/90 flex items-center justify-center p-5">
     <div onclick="event.stopPropagation()" class="w-full max-w-sm bg-zinc-950 border border-champagne/30 rounded-2xl p-3.5 shadow-2xl space-y-2.5">
       <img id="lightboxImg" class="w-full max-h-[60vh] object-cover rounded-xl" />
       <div id="lightboxTitle" class="text-xs font-bold text-champagne"></div>
@@ -1023,11 +1003,11 @@
   <!-- ========================================================= -->
   <!-- 10. CUSTOM FOOD LIST MODAL                                -->
   <!-- ========================================================= -->
-  <div id="foodEditModal" class="hidden fixed inset-0 z-[110] bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+  <div id="foodEditModal" class="hidden fixed inset-0 z-[110] bg-black/75 flex items-end sm:items-center justify-center p-4">
     <div class="w-full max-w-sm glass-card rounded-3xl p-5 border border-champagne/30 space-y-3.5 max-h-[85vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <h3 id="foodEditTitle" class="text-sm font-bold text-zinc-100">➕ 自訂口袋名單美食</h3>
-        <button onclick="closeFoodEditModal()" class="text-zinc-500 hover:text-zinc-200"><i data-lucide="x" class="w-5 h-5"></i></button>
+        <button onclick="closeFoodEditModal()" aria-label="關閉" class="text-zinc-500 hover:text-zinc-200"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <div class="flex gap-2">
         <input id="newFoodInput" type="text" placeholder="輸入愛店或食物（例如：永和霸味薑母鴨）" class="flex-1 px-3 py-2 rounded-xl bg-zinc-900 border border-zinc-800 text-xs text-zinc-100 focus:outline-none focus:border-champagne" />
@@ -1042,20 +1022,20 @@
   <!-- ========================================================= -->
   <!-- 11. CHANGE PASSWORD MODAL (做法 A：登入後自行改專屬密碼)     -->
   <!-- ========================================================= -->
-  <div id="changePwdModal" class="hidden fixed inset-0 z-[115] bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+  <div id="changePwdModal" class="hidden fixed inset-0 z-[115] bg-black/80 flex items-end sm:items-center justify-center p-4">
     <div class="w-full max-w-sm glass-card rounded-3xl p-5 border border-champagne/30 space-y-3.5">
       <div class="flex items-center justify-between">
         <h3 class="text-sm font-bold text-zinc-100">🔑 修改我的專屬密碼</h3>
-        <button onclick="closeChangePwdModal()" class="text-zinc-500 hover:text-zinc-200"><i data-lucide="x" class="w-5 h-5"></i></button>
+        <button onclick="closeChangePwdModal()" aria-label="關閉" class="text-zinc-500 hover:text-zinc-200"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <p class="text-[11px] text-zinc-400">修改後只有你自己知道這組密碼，對方也無法登入你的帳號。</p>
       <div>
         <label class="block text-xs text-zinc-400 mb-1">新密碼（至少 6 碼）</label>
-        <input id="newPwd1" type="password" minlength="6" placeholder="輸入新的專屬密碼" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 text-xs text-zinc-100 focus:outline-none focus:border-champagne" />
+        <input id="newPwd1" type="password" autocomplete="new-password" minlength="6" placeholder="輸入新的專屬密碼" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 text-xs text-zinc-100 focus:outline-none focus:border-champagne" />
       </div>
       <div>
         <label class="block text-xs text-zinc-400 mb-1">再輸入一次確認</label>
-        <input id="newPwd2" type="password" minlength="6" placeholder="再次輸入新密碼" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 text-xs text-zinc-100 focus:outline-none focus:border-champagne" />
+        <input id="newPwd2" type="password" autocomplete="new-password" minlength="6" placeholder="再次輸入新密碼" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 text-xs text-zinc-100 focus:outline-none focus:border-champagne" />
       </div>
       <button id="changePwdBtn" onclick="submitChangePassword()" class="w-full py-3 rounded-xl bg-gradient-to-r from-champagne via-rosegold to-loverpink text-obsidian font-bold text-sm active:scale-[0.98] transition">確認更新密碼</button>
     </div>
@@ -1065,7 +1045,7 @@
   <!-- ========================================================= -->
   <!-- 12. ACCOUNT & CARD SETTINGS MODAL (Top-Right Profile Pill) -->
   <!-- ========================================================= -->
-  <div id="settingsModal" onclick="if(event.target===this) closeSettingsModal()" class="hidden fixed inset-0 z-[112] bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+  <div id="settingsModal" onclick="if(event.target===this) closeSettingsModal()" class="hidden fixed inset-0 z-[112] bg-black/75 flex items-end sm:items-center justify-center p-4">
     <div class="w-full max-w-sm glass-card rounded-3xl p-5 border border-champagne/30 space-y-4">
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2.5">
@@ -1075,10 +1055,11 @@
             <div class="text-[11px] text-zinc-400">小巴銀行 · 銀行與卡片設定</div>
           </div>
         </div>
-        <button onclick="closeSettingsModal()" class="text-zinc-500 hover:text-zinc-200"><i data-lucide="x" class="w-5 h-5"></i></button>
+        <button onclick="closeSettingsModal()" aria-label="關閉" class="text-zinc-500 hover:text-zinc-200"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
 
       <div class="space-y-2.5">
+        <button data-install onclick="closeSettingsModal(); showInstall()" class="hidden w-full py-3 px-4 rounded-xl bg-zinc-900/90 border border-zinc-800 text-sm text-champagne flex items-center gap-2"><i data-lucide="download" class="w-4 h-4"></i>加入主畫面</button>
         <button onclick="closeSettingsModal(); openCeremony(true);" class="w-full py-3 px-4 rounded-xl bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-800 text-xs text-zinc-100 flex items-center justify-between transition active:scale-[0.99]">
           <span class="flex items-center gap-2.5"><i data-lucide="sparkles" class="w-4 h-4 text-champagne"></i> 重播黑膠信封開卡儀式</span>
           <i data-lucide="chevron-right" class="w-4 h-4 text-zinc-500"></i>
@@ -1100,13 +1081,8 @@
     // =========================================================
     // STATE & PRESETS
     // =========================================================
-    const CFG = window.PUG_BANK_CONFIG || {};
-    const IS_DEMO = !CFG.SUPABASE_URL || CFG.SUPABASE_URL === 'YOUR_SUPABASE_URL';
-    let sb = null;
-    if (!IS_DEMO && window.supabase) {
-      sb = window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY);
-    }
-
+    let CFG, sb=null;
+    const IS_DEMO = false;
     let selectedLoginRole = 'husky';
     let myRole = 'husky';
     let currentCategory = '全部';
@@ -1163,13 +1139,17 @@
     // BOOTSTRAP & PWA REGISTRATION
     // =========================================================
     window.addEventListener('DOMContentLoaded', async () => {
-      if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      if (!IS_DEMO && 'serviceWorker' in navigator && window.isSecureContext) {
+        navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(()=>console.warn('離線快取未啟用'));
       }
-      lucide.createIcons();
-      checkPwaInstallBanner();
-
+      if(!window.lucide || typeof installOptions!=='function'){
+        document.getElementById('bootMessage').textContent='無法載入元件，請確認網路或網站檔案。';
+        document.getElementById('retry').classList.remove('hidden');return;
+      }
+      lucide.createIcons(); installOptions(); loadFoodLists();
+      CFG=window.PUG_BANK_CONFIG;
       if (IS_DEMO) {
+        el('bootScreen').classList.add('hidden');
         document.getElementById('demoBanner').classList.remove('hidden');
         document.getElementById('connectionBadge').innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-400 inline-block"></span><span>本機預覽模式</span>';
         state.tracks = JSON.parse(JSON.stringify(window.PUG_BANK_SEED_TRACKS || []));
@@ -1182,43 +1162,34 @@
         return;
       }
 
-      const { data: { session } } = await sb.auth.getSession();
-      if (!session) {
-        showLoginScreen();
-      } else {
-        await initAuthenticatedApp(session.user);
-      }
-
-      sb.auth.onAuthStateChange(async (event) => {
-        if (event === 'SIGNED_OUT') {
-          document.getElementById('appShell').classList.add('hidden');
-          showLoginScreen();
-        }
-      });
+      if(!CFG?.SUPABASE_URL?.startsWith('https://') || !CFG?.SUPABASE_ANON_KEY || !window.supabase || !CFG.ACCOUNTS?.fox?.email || !CFG.ACCOUNTS?.husky?.email)
+        return bootError('連線設定未載入，請檢查 config.js 和 cloud.js。');
+      const timeout=setTimeout(()=>bootError('連線時間較長，請檢查網路。'),12000);
+      try {
+        sb=window.supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY,{auth:{detectSessionInUrl:false}});
+        sb.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT')resetUI()});
+        const {data,error}=await sb.auth.getSession();
+        if(error)throw error;
+        if(data.session){
+          if(!navigator.onLine)return bootError('目前離線，請連上網路後再讀取雙人資料。');
+          await initAuthenticatedApp(data.session.user);
+        } else showLoginScreen();
+      } catch(err){bootError(navigator.onLine?err.message:'目前離線，請重新連線後再試。')}
+      finally{clearTimeout(timeout)}
     });
 
-    function checkPwaInstallBanner() {
-      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-      const dismissed = localStorage.getItem('pug_pwa_banner_dismissed') === '1';
-      if (!isStandalone && !dismissed) {
-        document.getElementById('pwaInstallBanner').classList.remove('hidden');
-      }
-    }
-    function dismissInstallBanner() {
-      localStorage.setItem('pug_pwa_banner_dismissed', '1');
-      document.getElementById('pwaInstallBanner').classList.add('hidden');
-    }
-
-    // =========================================================
-    // LOGIN & IDENTITY BINDING
-    // =========================================================
     function showLoginScreen() {
+      el('bootScreen').classList.add('hidden');
       document.getElementById('loginScreen').classList.remove('hidden');
       selectLoginRole('husky');
     }
 
     function selectLoginRole(role) {
+      if(el('loginSubmitBtn').disabled)return;
+      if(selectedLoginRole!==role)el('loginPassword').value='';
       selectedLoginRole = role;
+      el('pickHusky').setAttribute('aria-pressed',role==='husky');
+      el('pickFox').setAttribute('aria-pressed',role==='fox');
       const huskyBtn = document.getElementById('pickHusky');
       const foxBtn = document.getElementById('pickFox');
       const bHusky = document.getElementById('badgeHusky');
@@ -1243,7 +1214,9 @@
       e.preventDefault();
       const errEl = document.getElementById('loginError');
       const btn = document.getElementById('loginSubmitBtn');
-      const password = document.getElementById('loginPassword').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      if(btn.disabled)return;
+      if(!navigator.onLine){errEl.textContent='目前離線，請先連上網路。';return}
       const email = CFG.ACCOUNTS[selectedLoginRole].email;
 
       errEl.textContent = '';
@@ -1253,85 +1226,24 @@
       try {
         const { data, error } = await sb.auth.signInWithPassword({ email, password });
         if (error) throw error;
-        document.getElementById('loginScreen').classList.add('hidden');
         await initAuthenticatedApp(data.user);
       } catch (err) {
-        errEl.textContent = '登入失敗（' + (err.message || '密碼不正確或帳號未驗證') + '）';
+        if(currentUser){el('loginScreen').classList.add('hidden');bootError(err.message)}
+        else errEl.textContent=err.message==='Invalid login credentials'?'身分或密碼不符，請再試一次。':'登入失敗，請檢查網路、帳號或密碼。';
       } finally {
         btn.disabled = false;
         btn.textContent = '驗證身分並進入銀行';
       }
     }
 
-    async function handleLogout() {
-      closeSettingsModal();
-      if (IS_DEMO) {
-        document.getElementById('appShell').classList.add('hidden');
-        document.getElementById('ceremonyOverlay').classList.add('hidden');
-        showLoginScreen();
-        return showToast('已登出預覽畫面');
-      }
-      try {
-        await sb.auth.signOut();
-      } catch (e) {
-        console.warn(e);
-      }
-      document.getElementById('appShell').classList.add('hidden');
-      document.getElementById('ceremonyOverlay').classList.add('hidden');
-      document.getElementById('loginPassword').value = '';
-      document.getElementById('loginError').textContent = '';
-      showLoginScreen();
-      showToast('已安全登出此裝置帳號');
-    }
-
-    // =========================================================
-    // LOAD DATA & REALTIME SYNC
-    // =========================================================
-    async function initAuthenticatedApp(user) {
-      await fetchAllData(user.id);
-      document.getElementById('appShell').classList.remove('hidden');
-      renderAll();
-
-      if (!state.bank.activated && myRole === 'husky') {
-        openCeremony(false);
-      }
-
-      sb.channel('pug-bank-realtime')
-        .on('postgres_changes', { event: '*', schema: 'public' }, async () => {
-          await fetchAllData(user.id);
-          renderAll();
-        })
-        .subscribe();
-    }
-
-    async function fetchAllData(userId) {
-      const [profRes, bankRes, trackRes, invRes, txRes, cpnRes] = await Promise.all([
-        sb.from('profiles').select('*'),
-        sb.from('bank_state').select('*').eq('id', 1).single(),
-        sb.from('bucket_items').select('*').order('id', { ascending: true }),
-        sb.from('date_invitations').select('*').order('created_at', { ascending: false }).limit(20),
-        sb.from('transactions').select('*').order('created_at', { ascending: false }).limit(15),
-        sb.from('coupons').select('*').order('created_at', { ascending: false })
-      ]);
-
-      if (profRes.data) {
-        profRes.data.forEach((p) => {
-          state.profiles[p.role] = p;
-          if (p.id === userId) myRole = p.role;
-        });
-      }
-      if (bankRes.data) state.bank = bankRes.data;
-      if (trackRes.data) state.tracks = trackRes.data;
-      if (invRes.data) state.invitations = invRes.data;
-      if (txRes.data) state.transactions = txRes.data;
-      if (cpnRes.data) state.coupons = cpnRes.data;
-    }
-
-    // =========================================================
-    // CEREMONY LOGIC
-    // =========================================================
+    let ceremonyTimers=[];
+    function cancelCeremony(){ceremonyTimers.forEach(clearTimeout);ceremonyTimers=[]}
+    function nextStep(fn,ms){ceremonyTimers.push(setTimeout(fn,matchMedia('(prefers-reduced-motion: reduce)').matches?0:ms))}
     let envelopeOpened = false;
     function openCeremony(previewOnly = false) {
+      cancelCeremony();
+      el('ceremonyOverlay').scrollTop=0;
+      el('activateBtn').textContent=previewOnly?'結束重播，回到小巴銀行':IS_DEMO?'試玩開卡 ✨':'我願意・正式簽署開卡 ✨';
       isCeremonyPreview = previewOnly;
       envelopeOpened = false;
       document.getElementById('ceremonyOverlay').classList.remove('hidden');
@@ -1355,39 +1267,39 @@
       wrap.classList.add('step-flap');
 
       // Step 2: After flap finishes opening, card glides up from inside the pocket
-      setTimeout(() => {
+      nextStep(() => {
         wrap.classList.add('step-pull');
       }, 480);
 
       // Step 3: Card clears pocket, moves to front layer & settles with confetti + confession letter
-      setTimeout(() => {
+      nextStep(() => {
         wrap.classList.add('step-show');
         fireConfetti(0.5);
       }, 980);
 
-      setTimeout(() => {
+      nextStep(() => {
         document.getElementById('confessionBlock').classList.remove('hidden');
       }, 1280);
     }
 
     function closeCeremonyOnly() {
+      cancelCeremony();
       document.getElementById('ceremonyOverlay').classList.add('hidden');
     }
 
     async function confirmActivation() {
-      fireConfetti();
       if (IS_DEMO || isCeremonyPreview || state.bank.activated || myRole !== 'husky') {
         if (IS_DEMO) state.bank.activated = true;
         document.getElementById('ceremonyOverlay').classList.add('hidden');
         renderAll();
-        showToast(myRole === 'fox' ? '開卡儀式預覽完成 ✨' : '小巴銀行正式啟用 ❤️');
+        fireConfetti();showToast(isCeremonyPreview?'重播結束 ✨':'小巴銀行試玩開卡完成 ❤️');
         return;
       }
 
-      const { error } = await sb.rpc('activate_card');
+      const { error } = await writeData('activate_card');
       if (error) return showToast(error.message);
       document.getElementById('ceremonyOverlay').classList.add('hidden');
-      showToast('歡迎加入小巴銀行，交往正式開始 ❤️');
+      state.bank.activated=true; renderAll();fireConfetti();showToast('歡迎加入小巴銀行，交往正式開始 ❤️');
     }
 
     // =========================================================
@@ -1409,9 +1321,9 @@
     }
 
     async function submitTransfer() {
-      const amount = parseInt(document.getElementById('tfAmount').value, 10);
+      const amount = Number(document.getElementById('tfAmount').value);
       const note = document.getElementById('tfNote').value.trim();
-      if (!amount || amount <= 0) return showToast('請輸入正確點數');
+      if (!Number.isInteger(amount) || amount <= 0 || amount>10000) return showToast('請輸入 1 到 10000 的整數點數');
 
       if (IS_DEMO) {
         const me = state.profiles[myRole];
@@ -1420,16 +1332,16 @@
         me.points -= amount;
         if (transferTarget === 'partner') state.profiles[partnerRole].points += amount;
         else state.bank.joint_fund += amount;
-        state.transactions.unshift({ actor_role: myRole, title: transferTarget === 'partner' ? '愛心轉帳給對方' : '存入雙人共同基金', amount, note, created_at: new Date().toISOString() });
+        state.transactions.unshift({ actor_role: myRole, action_type:transferTarget==='partner'?'transfer':'deposit_joint', title: transferTarget === 'partner' ? '愛心轉帳給對方' : '存入雙人共同基金', amount, note, created_at: new Date().toISOString() });
         closeTransferModal();
         renderAll();
         return showToast('轉帳成功 ✨');
       }
 
-      const { error } = await sb.rpc('transfer_points', { p_target: transferTarget, p_amount: amount, p_note: note });
+      const { error } = await writeData('transfer_points', { p_target: transferTarget, p_amount: amount, p_note: note });
       if (error) return showToast(error.message);
       closeTransferModal();
-      showToast('轉帳已即時同步 ✨');
+      showToast('轉帳完成 ✨');
     }
 
     async function awardPartner(title, amount) {
@@ -1441,7 +1353,7 @@
         return showToast(`已頒發 +${amount} 分給對方 💝`);
       }
 
-      const { error } = await sb.rpc('award_partner_task', { p_title: title, p_amount: amount, p_note: '' });
+      const { error } = await writeData('award_partner_task', { p_title: title, p_amount: amount, p_note: '' });
       if (error) return showToast(error.message);
       fireConfetti(0.45);
       showToast(`已頒發 +${amount} 分給對方 💝`);
@@ -1457,6 +1369,7 @@
 
     let activeMemoryTrackId = null;
     let activeMemoryEditOnly = false;
+    let photoToken=0;
     let pendingPhotoData = '';
 
     function completeTrack(id) {
@@ -1466,6 +1379,7 @@
     function openMemoryModal(id, editOnly = false) {
       const item = state.tracks.find((t) => t.id === id);
       if (!item) return;
+      ++photoToken;el('memorySubmitBtn').disabled=false;
       activeMemoryTrackId = id;
       activeMemoryEditOnly = editOnly;
       pendingPhotoData = item.photo_data || '';
@@ -1488,31 +1402,32 @@
     }
 
     function closeMemoryModal() {
+      ++photoToken;
       document.getElementById('memoryModal').classList.add('hidden');
     }
 
-    function handleMemoryPhotoSelect(e) {
+    async function handleMemoryPhotoSelect(e) {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        const img = new Image();
-        img.onload = () => {
-          const maxW = 900;
-          const scale = Math.min(1, maxW / img.width);
-          const canvas = document.createElement('canvas');
-          canvas.width = Math.round(img.width * scale);
-          canvas.height = Math.round(img.height * scale);
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          pendingPhotoData = canvas.toDataURL('image/jpeg', 0.78);
-          document.getElementById('memoryPhotoPreview').src = pendingPhotoData;
-          document.getElementById('memoryPhotoPreviewWrap').classList.remove('hidden');
-          document.getElementById('memoryPhotoPlaceholder').classList.add('hidden');
-        };
-        img.src = ev.target.result;
-      };
-      reader.readAsDataURL(file);
+      const token=++photoToken;
+      const url=URL.createObjectURL(file);
+      el('memorySubmitBtn').disabled=true;
+      try {
+        const img=new Image(); img.src=url; await img.decode();
+        if(token!==photoToken)return;
+        const scale=Math.min(1,1200/Math.max(img.naturalWidth,img.naturalHeight));
+        const canvas=document.createElement('canvas');
+        canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));
+        canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
+        canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+        const data=canvas.toDataURL('image/jpeg',.8);
+        if(!data.startsWith('data:image/jpeg;')) throw new Error();
+        pendingPhotoData=data;
+        el('memoryPhotoPreview').src=data;
+        el('memoryPhotoPreviewWrap').classList.remove('hidden');
+        el('memoryPhotoPlaceholder').classList.add('hidden');
+      } catch {if(token===photoToken)showToast('無法讀取照片，請改選 JPG 或 PNG。')}
+      finally{URL.revokeObjectURL(url); if(token===photoToken)el('memorySubmitBtn').disabled=false}
     }
 
     async function submitTrackMemory() {
@@ -1538,7 +1453,7 @@
       }
 
       if (activeMemoryEditOnly) {
-        const { error } = await sb.rpc('update_bucket_memory', {
+        const { error } = await writeData('update_bucket_memory', {
           p_item_id: item.id,
           p_memory_note: note,
           p_photo_data: pendingPhotoData || null
@@ -1548,7 +1463,7 @@
         return showToast('拍立得回憶已同步更新 📸');
       }
 
-      const { error } = await sb.rpc('complete_bucket_item', {
+      const { error } = await writeData('complete_bucket_item', {
         p_item_id: item.id,
         p_memory_note: note,
         p_photo_data: pendingPhotoData
@@ -1594,7 +1509,7 @@
         return showToast(`已新增自訂曲目 #${nextId} ✨`);
       }
 
-      const { error } = await sb.rpc('add_custom_bucket_item', {
+      const { error } = await writeData('add_custom_bucket_item', {
         p_title: title,
         p_category: category,
         p_difficulty: difficulty,
@@ -1641,7 +1556,7 @@
         return showToast('已寄出專屬約會邀請 💌');
       }
 
-      const { error } = await sb.rpc('create_invitation', {
+      const { error } = await writeData('create_invitation', {
         p_title: title,
         p_bucket_item_id: inviteBucketItemId,
         p_proposed_time: proposedTime,
@@ -1661,7 +1576,7 @@
         return showToast(status === 'accepted' ? '太棒了！約會正式成立 ✨' : '已通知對方改個時間再約 🗓️');
       }
 
-      const { error } = await sb.rpc('respond_invitation', { p_invitation_id: id, p_status: status });
+      const { error } = await writeData('respond_invitation', { p_invitation_id: id, p_status: status });
       if (error) return showToast(error.message);
       if (status === 'accepted') fireConfetti(0.6);
       showToast(status === 'accepted' ? '太棒了！約會正式成立 ✨' : '已通知對方改個時間再約 🗓️');
@@ -1679,7 +1594,7 @@
         return showToast(`已兌換「${title}」🎟️`);
       }
 
-      const { error } = await sb.rpc('redeem_coupon', { p_title: title, p_description: desc, p_cost: cost });
+      const { error } = await writeData('redeem_coupon', { p_title: title, p_description: desc, p_cost: cost });
       if (error) return showToast(error.message);
       showToast(`已兌換「${title}」🎟️`);
     }
@@ -1692,7 +1607,7 @@
         renderAll();
         return showToast('票券已核銷 ✨');
       }
-      const { error } = await sb.rpc('use_coupon', { p_coupon_id: id });
+      const { error } = await writeData('use_coupon', { p_coupon_id: id });
       if (error) return showToast(error.message);
       showToast('票券已核銷 ✨');
     }
@@ -1726,7 +1641,6 @@
       renderPresetTasks();
       renderTracks();
       renderCoupons();
-      lucide.createIcons();
     }
 
     function renderInvitations() {
@@ -1747,7 +1661,7 @@
               <span>💌 收到約會邀請</span>
             </div>
             <div class="text-[13px] font-semibold text-zinc-100 leading-snug">
-              ${sender.emoji} ${sender.display_name} 提出了「<span class="text-champagne">${escapeHtml(inv.title)}</span>」的邀請
+              ${escapeHtml(sender.emoji)} ${escapeHtml(sender.display_name)} 提出了「<span class="text-champagne">${escapeHtml(inv.title)}</span>」的邀請
             </div>
             ${(inv.proposed_time || inv.note) ? `<div class="text-[11px] text-zinc-300 space-y-0.5">${inv.proposed_time ? `<div>🗓️ 時間：${escapeHtml(inv.proposed_time)}</div>` : ''}${inv.note ? `<div>💬 留言：${escapeHtml(inv.note)}</div>` : ''}</div>` : ''}
             <div class="grid grid-cols-2 gap-2 pt-1">
@@ -1795,17 +1709,18 @@
     }
 
     function renderDateCounter() {
-      const target = new Date('2026-12-18T00:00:00+08:00');
+      const day=state.bank.start_date||'2026-12-18';
+      const target=new Date(day+'T00:00:00+08:00');
       const now = new Date();
       const diffDays = Math.ceil((target - now) / (1000 * 60 * 60 * 24));
       const labelEl = document.getElementById('dayCounterLabel');
       const valEl = document.getElementById('dayCounterValue');
       if (diffDays > 0) {
-        labelEl.textContent = '距離 2026/12/18 正式交往';
+        labelEl.textContent = '距離 '+day.replaceAll('-','/')+' 正式交往';
         valEl.textContent = `倒數 ${diffDays} 天`;
       } else {
         const together = Math.floor((now - target) / (1000 * 60 * 60 * 24)) + 1;
-        labelEl.textContent = 'SINCE 2026.12.18 · 在一起';
+        labelEl.textContent = 'SINCE '+day.replaceAll('-','.')+' · 在一起';
         valEl.textContent = `第 ${together} 天 ❤️`;
       }
     }
@@ -1818,16 +1733,18 @@
       }
       container.innerHTML = state.transactions.map((tx) => {
         const actor = state.profiles[tx.actor_role] || { emoji: '✨', display_name: '系統' };
-        const amtClass = tx.amount < 0 ? 'text-rose-400' : 'text-champagne';
-        const amtSign = tx.amount > 0 ? `+${tx.amount}` : `${tx.amount}`;
+        const outgoing = tx.actor_role===myRole && ['transfer','deposit_joint'].includes(tx.action_type);
+        const signed=outgoing ? -Math.abs(tx.amount) : tx.amount;
+        const amtClass = signed < 0 ? 'text-rose-400' : 'text-champagne';
+        const amtSign = signed > 0 ? `+${signed}` : `${signed}`;
         const timeStr = tx.created_at ? new Date(tx.created_at).toLocaleDateString('zh-TW', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
         return `
           <div class="tx-card rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-3">
             <div class="flex items-center gap-2.5 min-w-0">
-              <div class="w-8 h-8 rounded-full bg-zinc-900 border border-zinc-800 flex items-center justify-center text-sm shrink-0">${actor.emoji}</div>
+              <div class="w-8 h-8 rounded-full bg-zinc-900 border border-zinc-800 flex items-center justify-center text-sm shrink-0">${escapeHtml(actor.emoji)}</div>
               <div class="min-w-0">
                 <div class="text-xs font-medium text-zinc-200 truncate">${escapeHtml(tx.title)}</div>
-                <div class="text-[10px] text-zinc-500 truncate">${actor.display_name}${tx.note ? ' · ' + escapeHtml(tx.note) : ''} · ${timeStr}</div>
+                <div class="text-[10px] text-zinc-500 truncate">${escapeHtml(actor.display_name)}${tx.note ? ' · ' + escapeHtml(tx.note) : ''} · ${timeStr}</div>
               </div>
             </div>
             <div class="text-xs font-bold ${amtClass} shrink-0">${tx.amount === 0 ? '記錄' : amtSign + ' pts'}</div>
@@ -1898,9 +1815,9 @@
 
       const q = (document.getElementById('trackSearch').value || '').trim().toLowerCase();
       const doneCount = state.tracks.filter((t) => t.completed).length;
-      const total = state.tracks.length || 100;
+      const total = state.tracks.length;
       document.getElementById('trackProgressText').textContent = `${doneCount} / ${total}`;
-      document.getElementById('trackProgressBar').style.width = `${Math.round((doneCount / total) * 100)}%`;
+      document.getElementById('trackProgressBar').style.width = `${Math.round((doneCount / Math.max(total,1)) * 100)}%`;
 
       const filtered = state.tracks.filter((t) => {
         const matchStatus = currentStatusFilter === 'all' || (currentStatusFilter === 'done' ? t.completed : !t.completed);
@@ -1917,13 +1834,12 @@
 
       if (!filtered.length) {
         document.getElementById('tracksList').innerHTML = '<div class="track-card rounded-2xl p-6 text-center text-xs text-zinc-500">找不到符合條件的曲目，試著換個關鍵字或直接「新增自訂事件」！</div>';
-        renderPolaroidWall();
+        renderPolaroidWall(filtered);
         return;
       }
 
       const cardsHtml = visibleItems.map((t) => {
         const diffCls = DIFF_STYLE[t.difficulty] || DIFF_STYLE['中級'];
-        const safeJsTitle = t.title.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
         return `
           <div class="track-card rounded-2xl p-3.5 space-y-2.5 ${t.completed ? 'opacity-65 border-emerald-500/30' : ''}">
             <div class="flex items-start gap-3">
@@ -1942,7 +1858,7 @@
             </div>
             ${!t.completed ? `
               <div class="flex items-center justify-end gap-2 pt-1 border-t border-zinc-800/70">
-                <button onclick="openInviteModal('${safeJsTitle}', ${t.id})" class="px-3 py-1.5 rounded-lg bg-loverpink/10 border border-loverpink/30 text-loverpink text-[11px] font-medium active:scale-95">💌 邀對方</button>
+                <button onclick="openInviteModal(state.tracks.find(row=>row.id===${t.id}).title, ${t.id})" class="px-3 py-1.5 rounded-lg bg-loverpink/10 border border-loverpink/30 text-loverpink text-[11px] font-medium active:scale-95">💌 邀對方</button>
                 <button onclick="completeTrack(${t.id})" class="px-3 py-1.5 rounded-lg bg-champagne/15 border border-champagne/35 text-champagne text-[11px] font-semibold active:scale-95">✓ 完成領分</button>
               </div>
             ` : `
@@ -1962,7 +1878,7 @@
       ` : '';
 
       document.getElementById('tracksList').innerHTML = cardsHtml + loadMoreHtml;
-      if (trackViewMode === 'wall') renderPolaroidWall();
+      if (trackViewMode === 'wall') renderPolaroidWall(filtered);
     }
 
     function renderCoupons() {
@@ -1987,8 +1903,8 @@
         return `
           <div class="glass-card rounded-xl p-3 flex items-center justify-between gap-3 ${c.used ? 'opacity-50' : 'border-champagne/25'}">
             <div>
-              <div class="text-xs font-semibold text-zinc-100">${owner.emoji} ${escapeHtml(c.title)}</div>
-              <div class="text-[10px] text-zinc-400 mt-0.5">${owner.display_name}持有 · ${c.used ? '已使用完畢' : '隨時可出示使用'}</div>
+              <div class="text-xs font-semibold text-zinc-100">${escapeHtml(owner.emoji)} ${escapeHtml(c.title)}</div>
+              <div class="text-[10px] text-zinc-400 mt-0.5">${escapeHtml(owner.display_name)}持有 · ${c.used ? '已使用完畢' : '隨時可出示使用'}</div>
             </div>
             ${c.used
               ? '<span class="text-[10px] px-2.5 py-1 rounded-full bg-zinc-800 text-zinc-400">已核銷</span>'
@@ -2019,13 +1935,13 @@
         }
       });
       if (tabName === 'food') { drawFoodWheel(); renderFoodPoolChips(); }
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo(0,0);
     }
 
     function showToast(msg) {
       const t = document.getElementById('toast');
       t.textContent = msg;
-      t.classList.remove('opacity-0', 'pointer-events-none');
+      t.classList.remove('opacity-0');
       clearTimeout(window._toastTimer);
       window._toastTimer = setTimeout(() => {
         t.classList.add('opacity-0', 'pointer-events-none');
@@ -2033,8 +1949,9 @@
     }
 
     function fireConfetti(scale = 1) {
-      if (!window.confetti) return;
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches || !window.confetti) return;
       confetti({
+        zIndex:el('ceremonyOverlay').classList.contains('hidden')?42:105,
         particleCount: Math.round(70 * scale),
         spread: 68,
         origin: { y: 0.65 },
@@ -2071,9 +1988,9 @@
 
     async function submitDreamGoal() {
       const title = document.getElementById('dreamTitleInput').value.trim();
-      const target = parseInt(document.getElementById('dreamTargetInput').value, 10);
+      const target = Number(document.getElementById('dreamTargetInput').value);
       if (!title) return showToast('請輸入夢想目標名稱');
-      if (!target || target < 100) return showToast('目標積分最少要 100 pts');
+      if (!Number.isInteger(target) || target<100 || target>100000)return showToast('目標積分請設為 100～100000 的整數');
 
       if (IS_DEMO) {
         state.bank.dream_title = title;
@@ -2083,7 +2000,7 @@
         return showToast('共同基金夢想目標已更新 ✨');
       }
 
-      const { error } = await sb.rpc('update_dream_goal', { p_title: title, p_target: target });
+      const { error } = await writeData('update_dream_goal', { p_title: title, p_target: target });
       if (error) return showToast(error.message);
       closeDreamModal();
       showToast('共同基金夢想目標已同步更新 ✨');
@@ -2109,14 +2026,17 @@
         lBtn.className = 'py-1.5 rounded-xl bg-zinc-900 text-zinc-400 border border-zinc-800 text-[11px] font-medium transition';
         listEl.classList.add('hidden');
         wallEl.classList.remove('hidden');
-        renderPolaroidWall();
+        renderTracks();
       }
     }
 
-    function renderPolaroidWall() {
+    function renderPolaroidWall(filtered=state.tracks) {
       const wall = document.getElementById('polaroidWall');
       if (!wall) return;
-      const done = state.tracks.filter((t) => t.completed);
+      const done = filtered.filter((t) => t.completed);
+      if(!done.length && state.tracks.some(t=>t.completed)){
+        wall.innerHTML='<div class="col-span-2 text-center text-sm text-zinc-400">沒有符合條件的回憶，請調整篩選或搜尋內容。</div>';return;
+      }
       if (!done.length) {
         wall.innerHTML = '<div class="col-span-2 glass-card rounded-2xl p-6 text-center text-xs text-zinc-400 space-y-1"><div class="text-2xl">📸</div><div>還沒有解鎖任何拍立得回憶喔！</div><div class="text-[11px] text-zinc-500">完成 100 件事裡的任一項並上傳合照，就會出現在這裡</div></div>';
         return;
@@ -2127,7 +2047,7 @@
           <div onclick="openLightbox(${t.id})" class="bg-zinc-950 border border-champagne/25 rounded-2xl p-2 pb-3 shadow-xl cursor-pointer active:scale-[0.98] transition flex flex-col justify-between">
             <div class="aspect-square rounded-xl overflow-hidden bg-zinc-900 mb-2 flex items-center justify-center relative">
               ${t.photo_data
-                ? `<img src="${t.photo_data}" class="w-full h-full object-cover" />`
+                ? `<img loading="lazy" decoding="async" src="${escapeHtml(t.photo_data)}" class="w-full h-full object-cover" />`
                 : `<div class="text-center px-2 space-y-1"><div class="text-2xl">💿</div><div class="text-[10px] text-zinc-500">點擊補傳合照</div></div>`
               }
               <span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-black/70 text-[9px] font-mono text-champagne">#${String(t.id).padStart(3,'0')}</span>
@@ -2250,16 +2170,23 @@
     };
 
     let foodMode = 'simple';
-    let foodLists = JSON.parse(localStorage.getItem('pug_bank_food_lists') || 'null') || JSON.parse(JSON.stringify(DEFAULT_FOODS));
+    let foodLists = JSON.parse(JSON.stringify(DEFAULT_FOODS));
+    function loadFoodLists(){
+      try{
+        const saved=JSON.parse(storage.get('pug_bank_food_lists'));
+        if(Object.keys(DEFAULT_FOODS).every(key=>Array.isArray(saved?.[key]) && saved[key].length>=2 && saved[key].every(x=>typeof x==='string')))foodLists=saved;
+      } catch {}
+    }
     let foodAngle = 0;
     let isFoodSpinning = false;
     let lastFoodResult = '';
 
     function saveFoodLists() {
-      localStorage.setItem('pug_bank_food_lists', JSON.stringify(foodLists));
+      if(!storage.set('pug_bank_food_lists',JSON.stringify(foodLists)))showToast('此瀏覽器無法儲存，下次開啟會重設');
     }
 
     function setFoodMode(mode) {
+      if(isFoodSpinning)return;
       if (isFoodSpinning) return;
       foodMode = mode;
       const sBtn = document.getElementById('foodModeSimple');
@@ -2337,7 +2264,7 @@
       const startAngle = foodAngle;
       const extraSpins = Math.PI * 2 * (5 + Math.random() * 3);
       const targetAngle = startAngle + extraSpins;
-      const duration = 3400;
+      const duration=matchMedia('(prefers-reduced-motion: reduce)').matches?1:3400;
       const startTime = performance.now();
 
       function animate(now) {
@@ -2384,6 +2311,7 @@
     }
 
     function openFoodEditModal() {
+      if(isFoodSpinning)return;
       document.getElementById('foodEditTitle').textContent = foodMode === 'simple' ? '✏️ 編輯「簡單吃」清單' : '✏️ 編輯「精緻吃」清單';
       document.getElementById('newFoodInput').value = '';
       renderFoodEditList();
@@ -2442,8 +2370,8 @@
     function closeChangePwdModal() { document.getElementById('changePwdModal').classList.add('hidden'); }
 
     async function submitChangePassword() {
-      const p1 = document.getElementById('newPwd1').value.trim();
-      const p2 = document.getElementById('newPwd2').value.trim();
+      const p1 = document.getElementById('newPwd1').value;
+      const p2 = document.getElementById('newPwd2').value;
       if (p1.length < 6) return showToast('密碼長度至少要 6 碼喔！');
       if (p1 !== p2) return showToast('兩次輸入的密碼不一致');
 
@@ -2474,7 +2402,6 @@
       document.getElementById('settingsEmoji').textContent = me.emoji;
       document.getElementById('settingsName').textContent = me.display_name;
       document.getElementById('settingsModal').classList.remove('hidden');
-      lucide.createIcons();
     }
     function closeSettingsModal() {
       document.getElementById('settingsModal').classList.add('hidden');
