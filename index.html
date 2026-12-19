@@ -245,7 +245,7 @@
       top: 6px;
       bottom: 6px;
       left: 6px;
-      width: calc((100% - 12px) / 5);
+      width: calc((100% - 12px) / 6);
       border-radius: 9999px;
       background: linear-gradient(
         155deg,
@@ -561,6 +561,32 @@
           </div>
         </div>
 
+        <!-- Call Partner Card (想你呼叫鈴) -->
+        <div id="callPartnerCard" class="glass-card rounded-2xl p-4 space-y-3 border border-loverpink/30 bg-gradient-to-br from-loverpink/10 via-zinc-900/95 to-rosegold/10">
+          <div class="flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-loverpink flex items-center gap-1.5">
+                <span>🔔</span> 想你呼叫鈴
+              </div>
+              <p class="text-[11px] text-zinc-400 mt-0.5 leading-snug">一鍵呼叫對方，手機立刻跳出震動通知</p>
+            </div>
+            <button id="callPartnerBtn" type="button" onclick="callPartner()" class="call-btn-glow shrink-0 px-4 py-2.5 rounded-2xl bg-gradient-to-r from-loverpink via-rosegold to-champagne text-obsidian font-bold text-xs flex items-center gap-1.5 active:scale-95 transition shadow-lg">
+              <span id="callPartnerEmoji">🦊</span>
+              <span id="callPartnerBtnLabel">呼叫小狐狸</span>
+            </button>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" onclick="callPartner('對方想你了！快找找他聊天 🥺')" class="px-2.5 py-1.5 rounded-full bg-zinc-900/90 hover:bg-zinc-800 border border-loverpink/25 text-[11px] text-zinc-200 active:scale-95 transition">🥺 想你了快找我</button>
+            <button type="button" onclick="callPartner('在幹嘛呀～快理我一下嘛 🫶')" class="px-2.5 py-1.5 rounded-full bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-800 text-[11px] text-zinc-300 active:scale-95 transition">🫶 在幹嘛呀</button>
+            <button type="button" onclick="callPartner('肚子餓了，等等去吃宵夜嗎 🌙')" class="px-2.5 py-1.5 rounded-full bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-800 text-[11px] text-zinc-300 active:scale-95 transition">🌙 去吃宵夜嗎</button>
+            <button type="button" onclick="callPartner('突然好想抱抱你 🫂')" class="px-2.5 py-1.5 rounded-full bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-800 text-[11px] text-zinc-300 active:scale-95 transition">🫂 好想抱抱</button>
+          </div>
+          <div class="flex gap-2">
+            <input id="customCallInput" type="text" maxlength="60" onkeydown="if(event.key==='Enter'){event.preventDefault();sendCustomCall()}" placeholder="或輸入一句悄悄話呼叫對方…" class="flex-1 px-3 py-2 rounded-xl bg-zinc-900/90 border border-zinc-800 text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-loverpink" />
+            <button id="customCallSendBtn" type="button" onclick="sendCustomCall()" class="px-3.5 py-2 rounded-xl bg-loverpink/20 border border-loverpink/40 text-loverpink font-bold text-xs shrink-0 active:scale-95 transition">送出</button>
+          </div>
+        </div>
+
         <!-- Joint Fund Card + Dream Goal Progress Bar -->
         <div class="glass-card rounded-2xl p-4 space-y-3 bg-gradient-to-r from-zinc-900/90 to-rosegold/10 border-rosegold/25">
           <div class="flex items-center justify-between gap-2">
@@ -612,18 +638,24 @@
           <div class="flex items-center justify-between">
             <div>
               <h2 class="text-sm font-bold text-zinc-100">🍜 今天吃什麼・黑膠轉盤</h2>
-              <p class="text-[11px] text-zinc-400 mt-0.5">選擇預算價位，轉出今天要一起吃的美食</p>
+              <p class="text-[11px] text-zinc-400 mt-0.5">選擇預算價位或宵夜模式，轉出要一起吃的美食</p>
             </div>
             <button onclick="openFoodEditModal()" class="px-2.5 py-1.5 rounded-lg bg-zinc-900 border border-zinc-700 text-[11px] text-champagne font-medium active:scale-95">➕ 自訂清單</button>
           </div>
 
-          <!-- Budget Mode Toggle -->
-          <div class="grid grid-cols-2 gap-2">
-            <button id="foodModeSimple" onclick="setFoodMode('simple')" class="py-2.5 px-3 rounded-xl border border-champagne bg-champagne/15 text-champagne text-xs font-bold transition">
-              🥢 簡單吃（$1～200）
+          <!-- Budget & Supper Mode Toggle -->
+          <div class="grid grid-cols-3 gap-2">
+            <button id="foodModeSimple" onclick="setFoodMode('simple')" class="py-2 px-2 rounded-xl border border-champagne bg-champagne/15 text-champagne text-xs font-bold transition flex flex-col items-center leading-tight">
+              <span>🥢 簡單吃</span>
+              <span class="text-[10px] opacity-80 font-normal mt-0.5">$1～200</span>
             </button>
-            <button id="foodModeFancy" onclick="setFoodMode('fancy')" class="py-2.5 px-3 rounded-xl border border-zinc-800 bg-zinc-900 text-zinc-400 text-xs font-medium transition">
-              🥂 精緻吃（$200+）
+            <button id="foodModeFancy" onclick="setFoodMode('fancy')" class="py-2 px-2 rounded-xl border border-zinc-800 bg-zinc-900 text-zinc-400 text-xs font-medium transition flex flex-col items-center leading-tight">
+              <span>🥂 精緻吃</span>
+              <span class="text-[10px] opacity-75 font-normal mt-0.5">$200+</span>
+            </button>
+            <button id="foodModeSupper" onclick="setFoodMode('supper')" class="py-2 px-2 rounded-xl border border-zinc-800 bg-zinc-900 text-zinc-400 text-xs font-medium transition flex flex-col items-center leading-tight">
+              <span>🌙 選宵夜</span>
+              <span class="text-[10px] opacity-75 font-normal mt-0.5">中和・板橋</span>
             </button>
           </div>
         </div>
@@ -763,13 +795,96 @@
 
       </div>
 
+      <!-- ==================== TAB 5: COUPLE DAILY DIARY (我們的小巴日記) ==================== -->
+      <div id="tab-diary" class="tab-panel hidden space-y-4">
+        <!-- Editorial Header + Cute Twin Hearts (Inspired by Couple Q&A Diary) -->
+        <div class="glass-card rounded-3xl p-5 border border-loverpink/25 diary-paper-card space-y-5">
+          <div class="text-center space-y-2">
+            <h2 class="text-base font-bold tracking-wider text-zinc-100">我們的小巴日記</h2>
+            <!-- Cute Twin Hearts Illustration -->
+            <div class="flex justify-center py-1" aria-hidden="true">
+              <svg width="132" height="74" viewBox="0 0 132 74" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <g opacity="0.85">
+                  <path d="M22 14L24 18L28 20L24 22L22 26L20 22L16 20L20 18L22 14Z" fill="#f3d8a5"/>
+                  <path d="M108 12L110 15L113 17L110 19L108 22L106 19L103 17L106 15L108 12Z" fill="#f3d8a5"/>
+                  <path d="M68 58L70.5 63L75.5 65.5L70.5 68L68 73L65.5 68L60.5 65.5L65.5 63L68 58Z" fill="#f3d8a5"/>
+                  <circle cx="102" cy="54" r="2.2" fill="#f472b6" opacity="0.7"/>
+                  <circle cx="30" cy="56" r="2" fill="#e5c185" opacity="0.7"/>
+                </g>
+                <!-- Left Heart (Pink) -->
+                <path d="M46 56C46 56 24 42.5 24 27.5C24 20.5 29.5 15.5 36 15.5C40.5 15.5 44 18 46 21.5C48 18 51.5 15.5 56 15.5C62.5 15.5 68 20.5 68 27.5C68 42.5 46 56 46 56Z" fill="#f48abc"/>
+                <circle cx="39.5" cy="31" r="2" fill="#2c1722"/>
+                <circle cx="52.5" cy="31" r="2" fill="#2c1722"/>
+                <ellipse cx="35.5" cy="34.5" rx="3" ry="1.8" fill="#fb7185" opacity="0.45"/>
+                <ellipse cx="56.5" cy="34.5" rx="3" ry="1.8" fill="#fb7185" opacity="0.45"/>
+                <path d="M43.5 34.5C44.5 36.2 47.5 36.2 48.5 34.5" stroke="#2c1722" stroke-width="1.8" stroke-linecap="round"/>
+                <!-- Right Heart (Coral Rose) -->
+                <path d="M86 56C86 56 64 42.5 64 27.5C64 20.5 69.5 15.5 76 15.5C80.5 15.5 84 18 86 21.5C88 18 91.5 15.5 96 15.5C102.5 15.5 108 20.5 108 27.5C108 42.5 86 56 86 56Z" fill="#fb7185"/>
+                <!-- Heart Eyes on Right Heart -->
+                <path d="M78.5 32.5C78.5 32.5 74.5 30 74.5 27.6C74.5 26.4 75.4 25.6 76.5 25.6C77.3 25.6 78 26.1 78.5 26.8C79 26.1 79.7 25.6 80.5 25.6C81.6 25.6 82.5 26.4 82.5 27.6C82.5 30 78.5 32.5 78.5 32.5Z" fill="#9f1239"/>
+                <path d="M93.5 32.5C93.5 32.5 89.5 30 89.5 27.6C89.5 26.4 90.4 25.6 91.5 25.6C92.3 25.6 93 26.1 93.5 26.8C94 26.1 94.7 25.6 95.5 25.6C96.6 25.6 97.5 26.4 97.5 27.6C97.5 30 93.5 32.5 93.5 32.5Z" fill="#9f1239"/>
+                <path d="M84.5 35.2C85.5 34.4 86.8 35 86.4 36.1C87.2 36.7 86.6 38 85.2 37.6" stroke="#2c1722" stroke-width="1.6" stroke-linecap="round"/>
+                <!-- Little Floating Kiss Heart -->
+                <path d="M66 30C66 30 58 25 58 20.2C58 17.8 59.8 16 62 16C63.6 16 65 16.9 66 18.2C67 16.9 68.4 16 70 16C72.2 16 74 17.8 74 20.2C74 25 66 30 66 30Z" fill="#e879a8"/>
+              </svg>
+            </div>
+            <!-- Day Navigation Strip -->
+            <div class="flex items-center justify-center gap-2 pt-1">
+              <button id="diaryPrevBtn" type="button" onclick="shiftDiaryDay(-1)" class="px-3 py-1.5 rounded-full bg-zinc-900/90 border border-zinc-800 text-[11px] text-zinc-300 active:scale-95 transition">‹ 上一題</button>
+              <button id="diaryTodayBtn" type="button" onclick="selectDiaryDay(getTodayDiaryDay())" class="px-3 py-1.5 rounded-full bg-champagne/15 border border-champagne/35 text-[11px] text-champagne font-semibold active:scale-95 transition">今天</button>
+              <button id="diaryNextBtn" type="button" onclick="shiftDiaryDay(1)" class="px-3 py-1.5 rounded-full bg-zinc-900/90 border border-zinc-800 text-[11px] text-zinc-300 active:scale-95 transition">下一題 ›</button>
+            </div>
+          </div>
+
+          <!-- Daily Question Block -->
+          <div class="space-y-1.5 pt-1 border-t border-zinc-800/80">
+            <h3 id="diaryQuestionText" class="text-[19px] font-bold text-zinc-100 leading-snug">你覺得對方像什麼動物呢？</h3>
+            <div class="flex items-center justify-between gap-2">
+              <div id="diaryQuestionMeta" class="text-xs text-zinc-400 tracking-wide">#第2個問題 · Dec 19. 2026</div>
+              <button type="button" onclick="remindPartnerDiary()" class="text-[11px] text-loverpink hover:underline shrink-0">🔔 提醒對方寫</button>
+            </div>
+          </div>
+
+          <!-- Both Partners' Replies (Clean Stacked Diary Layout) -->
+          <div id="diaryRepliesBox" class="space-y-4 pt-1"></div>
+        </div>
+
+        <!-- My Reply Editor Card -->
+        <div class="glass-card rounded-2xl p-4 space-y-3 border border-champagne/25">
+          <div class="flex items-center justify-between">
+            <div id="diaryEditorLabel" class="text-xs font-semibold text-champagne">✍️ 寫下我的回覆</div>
+            <span id="diaryEditorHint" class="text-[10px] text-zinc-500">回覆後會自動通知對方</span>
+          </div>
+          <textarea id="diaryAnswerInput" rows="3" maxlength="500" placeholder="寫下今天想對對方說的話…" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900/90 border border-zinc-800 text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-loverpink leading-relaxed"></textarea>
+          <button id="diarySaveBtn" type="button" onclick="submitDiaryAnswer()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-loverpink via-rosegold to-champagne text-obsidian font-bold text-xs active:scale-[0.98] transition">
+            💌 儲存回覆並通知對方
+          </button>
+        </div>
+
+        <!-- Past Diary Questions Archive + Custom Question Bank -->
+        <div class="glass-card rounded-2xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-xs font-semibold tracking-wider text-zinc-300">📖 每日問答紀錄</h3>
+            <div class="flex items-center gap-2">
+              <span id="diaryArchiveCount" class="text-[10px] text-zinc-500">365 題不重複</span>
+              <button type="button" onclick="toggleAddDiaryQuestion()" class="px-2 py-1 rounded-lg bg-zinc-900 border border-zinc-700 text-[10px] text-champagne font-medium active:scale-95">➕ 補充題目</button>
+            </div>
+          </div>
+          <div id="diaryAddQuestionBox" class="hidden flex gap-2 pt-1">
+            <input id="newDiaryQuestionInput" type="text" maxlength="100" onkeydown="if(event.key==='Enter'){event.preventDefault();submitNewDiaryQuestion()}" placeholder="新增未來會問到的專屬題目…" class="flex-1 px-3 py-2 rounded-xl bg-zinc-900 border border-zinc-800 text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-champagne" />
+            <button id="addDiaryQuestionBtn" type="button" onclick="submitNewDiaryQuestion()" class="px-3 py-2 rounded-xl bg-champagne text-obsidian font-bold text-xs shrink-0 active:scale-95">加入</button>
+          </div>
+          <div id="diaryHistoryList" class="space-y-1.5 max-h-60 overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+
     </main>
 
-    <!-- iOS Liquid Glass Floating Tab Bar (5 Tabs) -->
+    <!-- iOS Liquid Glass Floating Tab Bar (6 Tabs) -->
     <nav class="liquid-dock-wrap" aria-label="主導覽列">
       <div class="liquid-dock">
         <div id="navLiquidPill" class="liquid-active-pill" style="transform: translateX(0%);"></div>
-        <div class="grid grid-cols-5 relative">
+        <div class="grid grid-cols-6 relative">
           <button onclick="switchTab('home')" data-tab="home" data-idx="0" class="nav-btn liquid-nav-btn flex flex-col items-center justify-center gap-0.5 py-2 text-champagne">
             <i data-lucide="credit-card" class="w-[19px] h-[19px]"></i>
             <span class="text-[10px] font-semibold tracking-wide">卡片</span>
@@ -790,6 +905,11 @@
           <button onclick="switchTab('coupons')" data-tab="coupons" data-idx="4" class="nav-btn liquid-nav-btn flex flex-col items-center justify-center gap-0.5 py-2 text-zinc-300/70">
             <i data-lucide="ticket" class="w-[19px] h-[19px]"></i>
             <span class="text-[10px] font-medium">特權券</span>
+          </button>
+          <button onclick="switchTab('diary')" data-tab="diary" data-idx="5" class="nav-btn liquid-nav-btn flex flex-col items-center justify-center gap-0.5 py-2 text-zinc-300/70">
+            <svg class="w-[19px] h-[19px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="M12 11.8c-1.4-1.2-3.2-.2-3.2 1.3 0 1.4 1.6 2.5 3.2 3.7 1.6-1.2 3.2-2.3 3.2-3.7 0-1.5-1.8-2.5-3.2-1.3Z"/></svg>
+            <span class="text-[10px] font-medium">日記</span>
+            <span id="diaryUnreadDot" class="hidden absolute top-1.5 right-3 w-2 h-2 rounded-full bg-loverpink shadow-[0_0_8px_#f472b6]"></span>
           </button>
         </div>
       </div>
@@ -1016,7 +1136,7 @@
         <button onclick="closeFoodEditModal()" aria-label="關閉" class="text-zinc-500 hover:text-zinc-200"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <div class="flex gap-2">
-        <input id="newFoodInput" type="text" placeholder="輸入愛店或食物（例如：永和霸味薑母鴨）" class="flex-1 px-3 py-2 rounded-xl bg-zinc-900 border border-zinc-800 text-xs text-zinc-100 focus:outline-none focus:border-champagne" />
+        <input id="newFoodInput" type="text" onkeydown="if(event.key==='Enter'){event.preventDefault();addCustomFoodItem()}" placeholder="輸入愛店或食物（例如：永和霸味薑母鴨）" class="flex-1 px-3 py-2 rounded-xl bg-zinc-900 border border-zinc-800 text-xs text-zinc-100 focus:outline-none focus:border-champagne" />
         <button onclick="addCustomFoodItem()" class="px-3.5 py-2 rounded-xl bg-champagne text-obsidian font-bold text-xs shrink-0">加入</button>
       </div>
       <div id="foodEditList" class="space-y-1.5 max-h-56 overflow-y-auto pr-1"></div>
@@ -1061,6 +1181,21 @@
       </div>
       <div class="flex justify-between items-center"><h3 class="text-sm font-semibold text-champagne">最近的互動</h3><button onclick="markAlerts()" id="readButton">全部已讀</button></div>
       <div id="alertFeed"></div>
+    </div>
+  </div>
+  <div id="incomingCallModal" onclick="if(event.target===this) closeIncomingCallModal()" class="hidden fixed inset-0 z-[120] bg-black/80 flex items-center justify-center p-5">
+    <div class="w-full max-w-sm rounded-3xl p-6 border border-loverpink/45 text-center space-y-4 call-modal-card">
+      <div class="mx-auto w-16 h-16 rounded-full bg-loverpink/20 border border-loverpink/50 flex items-center justify-center text-3xl call-pulse-ring" id="incomingCallEmoji">🦊</div>
+      <div class="space-y-1.5">
+        <div class="text-[10px] tracking-[0.22em] uppercase text-loverpink font-semibold">LOVE CALL · 呼叫通知</div>
+        <h3 id="incomingCallTitle" class="text-lg font-bold text-zinc-100">小狐狸 正在呼叫你！</h3>
+        <p id="incomingCallBody" class="text-sm text-zinc-200 leading-relaxed pt-1">對方想你了！快找找他聊天 🥺</p>
+        <div id="incomingCallTime" class="text-[11px] text-zinc-400"></div>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5 pt-2">
+        <button type="button" onclick="closeIncomingCallModal()" class="py-2.5 rounded-xl bg-zinc-900 border border-zinc-700 text-zinc-300 text-xs font-medium active:scale-95 transition">收到了</button>
+        <button type="button" onclick="replyIncomingCall()" class="py-2.5 rounded-xl bg-gradient-to-r from-loverpink via-rosegold to-champagne text-obsidian text-xs font-bold active:scale-95 transition">💓 回呼對方</button>
+      </div>
     </div>
   </div>
   <div id="settingsModal" onclick="if(event.target===this) closeSettingsModal()" class="hidden fixed inset-0 z-[112] bg-black/75 flex items-end sm:items-center justify-center p-4">
@@ -1119,7 +1254,9 @@
       tracks: [],
       invitations: [],
       transactions: [],
-      coupons: []
+      coupons: [],
+      diaryEntries: [],
+      diaryQuestions: []
     };
 
     const DIFF_STYLE = {
@@ -1662,6 +1799,10 @@
 
       document.getElementById('balJointFund').innerHTML = `${state.bank.joint_fund} <span class="text-xs font-normal text-rosegold">pts</span>`;
       document.getElementById('awardPartnerNameLabel').textContent = `${partner.emoji} ${partner.display_name}`;
+      const callEmojiEl = document.getElementById('callPartnerEmoji');
+      const callLabelEl = document.getElementById('callPartnerBtnLabel');
+      if (callEmojiEl) callEmojiEl.textContent = partner.emoji;
+      if (callLabelEl && !window._callCooldownActive) callLabelEl.textContent = `呼叫${partner.display_name}`;
       document.getElementById('cardStatusBadge').textContent = state.bank.activated ? '● Lover Vinyl 正式啟用' : '○ 等待開卡儀式';
 
       renderDreamGoal();
@@ -1671,6 +1812,7 @@
       if(!el('presetTasksGrid').childElementCount)renderPresetTasks();
       renderTracks();
       if(updateSection('ownedCouponsList',state.coupons))renderCoupons();
+      renderDiary();
     }
 
     function renderInvitations() {
@@ -1994,6 +2136,7 @@
         }
       });
       if (tabName === 'food') { drawFoodWheel(); renderFoodPoolChips(); }
+      if (tabName === 'diary') { renderDiary(true); }
       window.scrollTo(0,0);
     }
 
@@ -2203,7 +2346,7 @@
     }
 
     // =========================================================
-    // TODAY'S FOOD ROULETTE WHEEL (今天吃什麼轉盤)
+    // TODAY'S FOOD ROULETTE WHEEL (今天吃什麼轉盤 · 含宵夜模式)
     // =========================================================
     const DEFAULT_FOODS = {
       simple: [
@@ -2233,15 +2376,75 @@
         '牛排館／鐵板燒',
         '精緻日料／海鮮丼',
         '飯店 Buffet 吃到飽'
+      ],
+      supper: [
+        '永和豆漿',
+        '深夜未歸',
+        '傳統豆漿店',
+        '暗惜哩賀宵夜店',
+        '阿貓碳烤土司',
+        '貓頭鷹深夜早餐',
+        'IKKI深夜食堂',
+        '中和廟口碳烤',
+        '板橋阿國麻辣麵線',
+        '品都串燒攤',
+        '雅香石頭火鍋',
+        '大庭牛肉麵'
       ]
     };
+
+    const FOOD_MODE_META = {
+      simple: {
+        btnId: 'foodModeSimple',
+        activeClass: 'py-2 px-2 rounded-xl border border-champagne bg-champagne/15 text-champagne text-xs font-bold transition flex flex-col items-center leading-tight',
+        icon: '🥢',
+        invitePrefix: '今天簡單吃',
+        poolLabel: '目前轉盤選項（🥢 簡單吃 $1～200）',
+        editTitle: '✏️ 編輯「簡單吃」清單',
+        placeholder: '輸入愛店或食物（例如：中和廟口滷肉飯）',
+        palette: ['#18181f', '#25201a', '#14141a', '#2b221a'],
+        ring: 'rgba(229, 193, 133, 0.7)',
+        accentText: '#e5c185'
+      },
+      fancy: {
+        btnId: 'foodModeFancy',
+        activeClass: 'py-2 px-2 rounded-xl border border-loverpink bg-loverpink/15 text-loverpink text-xs font-bold transition flex flex-col items-center leading-tight',
+        icon: '🥂',
+        invitePrefix: '今天精緻吃',
+        poolLabel: '目前轉盤選項（🥂 精緻吃 $200+）',
+        editTitle: '✏️ 編輯「精緻吃」清單',
+        placeholder: '輸入質感餐廳（例如：板橋老串角居酒屋）',
+        palette: ['#1b1520', '#2b1824', '#16141d', '#291d1c'],
+        ring: 'rgba(244, 114, 182, 0.7)',
+        accentText: '#f4a8c8'
+      },
+      supper: {
+        btnId: 'foodModeSupper',
+        activeClass: 'py-2 px-2 rounded-xl border border-indigo-400 bg-indigo-500/15 text-indigo-300 text-xs font-bold transition flex flex-col items-center leading-tight',
+        icon: '🌙',
+        invitePrefix: '今晚吃宵夜',
+        poolLabel: '目前轉盤選項（🌙 選宵夜 中和・板橋）',
+        editTitle: '✏️ 編輯「選宵夜」清單',
+        placeholder: '輸入宵夜愛店（例如：樂華夜市鹽酥雞）',
+        palette: ['#131626', '#1e1b33', '#101320', '#241d38'],
+        ring: 'rgba(129, 140, 248, 0.75)',
+        accentText: '#c7d2fe'
+      }
+    };
+    const FOOD_BTN_IDLE = 'py-2 px-2 rounded-xl border border-zinc-800 bg-zinc-900 text-zinc-400 text-xs font-medium transition flex flex-col items-center leading-tight';
 
     let foodMode = 'simple';
     let foodLists = JSON.parse(JSON.stringify(DEFAULT_FOODS));
     function loadFoodLists(){
       try{
         const saved=JSON.parse(storage.get('pug_bank_food_lists'));
-        if(Object.keys(DEFAULT_FOODS).every(key=>Array.isArray(saved?.[key]) && saved[key].length>=2 && saved[key].every(x=>typeof x==='string')))foodLists=saved;
+        if(saved && typeof saved==='object'){
+          for(const key of Object.keys(DEFAULT_FOODS)){
+            if(Array.isArray(saved[key]) && saved[key].length>=2 && saved[key].every(x=>typeof x==='string')){
+              foodLists[key]=saved[key];
+            }
+          }
+        }
       } catch {}
     }
     let foodAngle = 0;
@@ -2253,17 +2456,11 @@
     }
 
     function setFoodMode(mode) {
-      if(isFoodSpinning)return;
-      if (isFoodSpinning) return;
+      if (isFoodSpinning || !FOOD_MODE_META[mode]) return;
       foodMode = mode;
-      const sBtn = document.getElementById('foodModeSimple');
-      const fBtn = document.getElementById('foodModeFancy');
-      if (mode === 'simple') {
-        sBtn.className = 'py-2.5 px-3 rounded-xl border border-champagne bg-champagne/15 text-champagne text-xs font-bold transition';
-        fBtn.className = 'py-2.5 px-3 rounded-xl border border-zinc-800 bg-zinc-900 text-zinc-400 text-xs font-medium transition';
-      } else {
-        fBtn.className = 'py-2.5 px-3 rounded-xl border border-loverpink bg-loverpink/15 text-loverpink text-xs font-bold transition';
-        sBtn.className = 'py-2.5 px-3 rounded-xl border border-zinc-800 bg-zinc-900 text-zinc-400 text-xs font-medium transition';
+      for (const [key, meta] of Object.entries(FOOD_MODE_META)) {
+        const btn = document.getElementById(meta.btnId);
+        if (btn) btn.className = key === mode ? meta.activeClass : FOOD_BTN_IDLE;
       }
       document.getElementById('foodResultCard').classList.add('hidden');
       drawFoodWheel();
@@ -2275,6 +2472,7 @@
       if (!canvas) return;
       const ctx = canvas.getContext('2d');
       const items = foodLists[foodMode] || [];
+      const meta = FOOD_MODE_META[foodMode] || FOOD_MODE_META.simple;
       const n = items.length || 1;
       const cx = canvas.width / 2;
       const cy = canvas.height / 2;
@@ -2283,9 +2481,7 @@
 
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-      const palette = foodMode === 'simple'
-        ? ['#18181f', '#25201a', '#14141a', '#2b221a']
-        : ['#1b1520', '#2b1824', '#16141d', '#291d1c'];
+      const palette = meta.palette;
 
       for (let i = 0; i < n; i++) {
         const start = foodAngle + i * slice - Math.PI / 2;
@@ -2306,17 +2502,17 @@
         ctx.translate(cx, cy);
         ctx.rotate(start + slice / 2);
         ctx.textAlign = 'right';
-        ctx.fillStyle = i % 2 === 0 ? '#f4f4f5' : '#e5c185';
-        ctx.font = '600 21px "Noto Sans TC", sans-serif';
+        ctx.fillStyle = i % 2 === 0 ? '#f4f4f5' : meta.accentText;
+        ctx.font = n > 14 ? '600 18px "Noto Sans TC", sans-serif' : '600 21px "Noto Sans TC", sans-serif';
         const label = items[i].length > 9 ? items[i].slice(0, 9) + '…' : items[i];
         ctx.fillText(label, r - 24, 7);
         ctx.restore();
       }
 
-      // Outer Champagne Vinyl Ring
+      // Outer Vinyl Ring
       ctx.beginPath();
       ctx.arc(cx, cy, r, 0, Math.PI * 2);
-      ctx.strokeStyle = foodMode === 'simple' ? 'rgba(229, 193, 133, 0.7)' : 'rgba(244, 114, 182, 0.7)';
+      ctx.strokeStyle = meta.ring;
       ctx.lineWidth = 5;
       ctx.stroke();
     }
@@ -2353,7 +2549,8 @@
           const idx = Math.floor(norm / slice) % n;
           lastFoodResult = items[idx];
 
-          document.getElementById('foodResultText').textContent = (foodMode === 'simple' ? '🥢 ' : '🥂 ') + lastFoodResult;
+          const meta = FOOD_MODE_META[foodMode] || FOOD_MODE_META.simple;
+          document.getElementById('foodResultText').textContent = `${meta.icon} ${lastFoodResult}`;
           document.getElementById('foodResultCard').classList.remove('hidden');
           isFoodSpinning = false;
           fireConfetti(0.5);
@@ -2364,13 +2561,14 @@
 
     function inviteFoodResult() {
       if (!lastFoodResult) return;
-      const tag = foodMode === 'simple' ? '簡單吃' : '精緻吃';
-      openInviteModal(`今天${tag}：${lastFoodResult}`, null);
+      const meta = FOOD_MODE_META[foodMode] || FOOD_MODE_META.simple;
+      openInviteModal(`${meta.invitePrefix}：${lastFoodResult}`, null);
     }
 
     function renderFoodPoolChips() {
       const items = foodLists[foodMode] || [];
-      document.getElementById('foodPoolLabel').textContent = foodMode === 'simple' ? '目前轉盤選項（🥢 簡單吃 $1～200）' : '目前轉盤選項（🥂 精緻吃 $200+）';
+      const meta = FOOD_MODE_META[foodMode] || FOOD_MODE_META.simple;
+      document.getElementById('foodPoolLabel').textContent = meta.poolLabel;
       document.getElementById('foodPoolCount').textContent = `${items.length} 項`;
       document.getElementById('foodPoolChips').innerHTML = items.map((f) => `
         <span class="px-2.5 py-1 rounded-full bg-zinc-900 border border-zinc-800 text-[11px] text-zinc-300">${escapeHtml(f)}</span>
@@ -2379,8 +2577,11 @@
 
     function openFoodEditModal() {
       if(isFoodSpinning)return;
-      document.getElementById('foodEditTitle').textContent = foodMode === 'simple' ? '✏️ 編輯「簡單吃」清單' : '✏️ 編輯「精緻吃」清單';
-      document.getElementById('newFoodInput').value = '';
+      const meta = FOOD_MODE_META[foodMode] || FOOD_MODE_META.simple;
+      document.getElementById('foodEditTitle').textContent = meta.editTitle;
+      const input = document.getElementById('newFoodInput');
+      input.value = '';
+      input.placeholder = meta.placeholder;
       renderFoodEditList();
       document.getElementById('foodEditModal').classList.remove('hidden');
     }
@@ -2399,12 +2600,14 @@
     function addCustomFoodItem() {
       const val = document.getElementById('newFoodInput').value.trim();
       if (!val) return;
+      if (foodLists[foodMode].includes(val)) return showToast('清單裡已經有這間店囉！');
       foodLists[foodMode].push(val);
       saveFoodLists();
       document.getElementById('newFoodInput').value = '';
       renderFoodEditList();
       drawFoodWheel();
       renderFoodPoolChips();
+      showToast(`已加入「${val}」`);
     }
 
     function removeFoodItem(idx) {
@@ -2422,7 +2625,637 @@
       renderFoodEditList();
       drawFoodWheel();
       renderFoodPoolChips();
-      showToast('已恢復預設美食清單');
+      showToast('已恢復預設清單');
+    }
+
+
+    // =========================================================
+    // COUPLE DAILY DIARY (我們的小巴日記 · 每日一問雙人回覆)
+    // =========================================================
+    const DIARY_QUESTIONS = [
+      '我們第一次見面時，你對我的第一印象是什麼？',
+      '你覺得對方像什麼動物呢？',
+      '最近一次讓你覺得「有你在真好」的瞬間是什麼？',
+      '如果明天突然多出一天兩人的共同假期，你最想一起做什麼？',
+      '你最喜歡對方哪一個不經意的小動作或習慣？',
+      '有沒有哪一首歌，一聽到就會立刻想到我們？',
+      '如果幫我們兩個取一個團體或雙人組合的名字，你會叫它什麼？',
+      '半夜肚子餓的時候，你最想和對方一起去吃哪一家宵夜？',
+      '對方做過哪一件小事，其實讓你偷偷記在心裡很久？',
+      '你覺得我們兩個最像的地方、和最不一樣的地方各是什麼？',
+      '如果可以一起瞬間移動到世界上任何一個地方待 24 小時，你想去哪裡？',
+      '你最喜歡被對方用什麼方式撒嬌或安慰？',
+      '最近有什麼想跟對方說、但還沒找到機會開口的小事嗎？',
+      '回想我們一起去過的地方，哪一次約會讓你至今還是會嘴角上揚？',
+      '你覺得對方笑起來的時候最像什麼？',
+      '如果要幫對方點一杯專屬手搖飲，甜度冰塊和配料會是什麼？',
+      '你覺得自己在對方身邊，最放鬆、最不用偽裝的時刻是什麼時候？',
+      '如果我們一起養一隻寵物，你希望養什麼、幫牠取什麼名字？',
+      '對方身上有哪個優點，是你每次看到都覺得很佩服的？',
+      '下雨天的週末窩在房間裡，你心目中最完美的兩個人行程是什麼？',
+      '你還記得我們第一次牽手或抱抱時的心情嗎？',
+      '如果要拍一支只有我們兩個看的微電影，你覺得片名應該叫什麼？',
+      '你覺得對方生氣或累的時候，最有效的「瞬間充電方式」是什麼？',
+      '今年結束前，你最想和對方一起完成哪一件小願望？',
+      '如果用一種天氣或季節來形容對方，你會選哪一種？為什麼？',
+      '對方說過哪一句話，讓你覺得超級心動或特別有安全感？',
+      '如果我們一起開一間深夜小店，你覺得我們會賣什麼、各自負責什麼？',
+      '你最喜歡我們兩個人合照裡的哪一張？為什麼？',
+      '有沒有一個地方，你每次經過都會想「下次一定要帶他來」？',
+      '如果可以偷看對方手機相簿裡關於你的一張照片，你猜會是哪一張？',
+      '你覺得我們之間最有默契的一件事是什麼？',
+      '忙碌一整天後見到對方，你第一秒最想做的事情是什麼？',
+      '如果要送對方一個「買不到」的禮物，你會想送什麼？',
+      '你覺得對方穿什麼風格的衣服最讓你移不開眼睛？',
+      '我們一起吃過的食物裡，你現在最想再吃一次的是哪一樣？',
+      '如果有一天我們去國外長住一個月，你會想選哪個城市？',
+      '對方有哪個小反差（例如外表跟私底下很不一樣）是你特別喜歡的？',
+      '如果今天可以免費許願一個特權券，你會想許什麼內容？',
+      '你覺得我們在一起之後，你自己有什麼悄悄變好的地方？',
+      '睡前滑手機或聊天時，你最喜歡聊什麼話題？',
+      '如果要為我們的關係選一種代表色，你會選什麼顏色？',
+      '你心目中最理想的一次深夜散步路線是哪裡？',
+      '對方做過什麼事，讓你覺得他真的很懂你？',
+      '如果未來我們有自己的小窩，你最想在家裡放哪一樣家具或擺設？',
+      '你覺得我們吵架或意見不同時，怎麼做最能快快和好？',
+      '有沒有哪一部電影、音樂劇或影集，你超想拉著對方重看一遍？',
+      '如果要用三個詞形容「現在的我們」，你會選哪三個詞？',
+      '你最喜歡對方的聲音在什麼時候聽起來的樣子？',
+      '如果今天突然停電一整晚沒有網路，你想和對方怎麼度過？',
+      '你覺得對方什麼時候看起來最可愛、最想讓人抱緊？',
+      '從認識到現在，你對對方的感覺有什麼意想不到的驚喜變化？',
+      '如果要安排一場不看時間的慢步調約會，你的行程表會怎麼排？',
+      '對方有沒有哪個口頭禪，是你不知不覺也被傳染的？',
+      '你最期待我們一起慶祝的哪一個節日或紀念日？',
+      '如果寫一封信給一年後的我們，你第一句會寫什麼？',
+      '你覺得什麼樣的小驚喜，最能讓對方開心一整天？',
+      '在對方身上，你學到最棒的一件事是什麼？',
+      '如果今天可以重播我們過去的某一天，你想重播哪一天？',
+      '想到未來還有很多個日子要一起過，你最期待的是哪個畫面？',
+      '今天想跟對方說一句什麼話作為晚安結尾呢？',
+      '今天發生的所有事情裡，你最想第一個跟對方分享哪一件？',
+      '如果幫對方選一種專屬香氣（例如木質、柑橘、海洋或奶香），你覺得哪種最像他？',
+      '你覺得對方早上剛睡醒的樣子，有什麼特別可愛的地方？',
+      '如果我們兩個互換身分生活一天，你覺得你最會露餡的地方是什麼？',
+      '對方做哪件事的時候，會讓你覺得「他認真起來也太帥了吧」？',
+      '我們一起搭捷運、騎車或散步的時候，你腦中通常都在想什麼？',
+      '如果今天由你掌廚煮一頓愛心晚餐給對方吃，菜單會有哪三道菜？',
+      '你覺得對方在哪些小細節上其實比自己還細心？',
+      '如果要幫對方的笑聲配一個音效或形容詞，你會怎麼形容？',
+      '你最喜歡兩個人窩在一起看什麼類型的影片或節目？',
+      '如果現在立刻給你 500 元宵夜基金，你會怎麼點才能讓兩個人都超滿足？',
+      '你覺得對方最像哪一種甜點或飲料？為什麼？',
+      '每次分開各自回家後，你通常會在哪個瞬間開始想對方？',
+      '如果我們一起去逛超市，推車裡一定會出現哪三樣東西？',
+      '對方有沒有哪個表情，每次一出現你就完全拿他沒辦法？',
+      '如果幫你們的聊天室取一個群組或電台名稱，你會叫什麼？',
+      '你覺得對方挑禮物或挑餐廳的品味怎麼樣？最印象深刻的是哪次？',
+      '如果有一天我們兩個都賴床到下午兩點，起床後的第一餐想吃什麼？',
+      '你最喜歡被對方牽手的時候，是十指緊扣還是輕輕勾著？',
+      '對方哪一個小缺點或小迷糊，其實在你眼裡反而很可愛？',
+      '如果可以幫對方消除最近的一個煩惱，你最想幫他消掉哪一個？',
+      '我們聊天時最常出現的貼圖或表情符號是哪一個？',
+      '你覺得對方喝微醺的時候，跟平常有什麼不一樣？',
+      '如果今晚去夜市約會，你的必吃三樣清單是什麼？',
+      '你覺得對方最擅長做的家事、和最不擅長的家事各是什麼？',
+      '有沒有哪張對方隨手拍的照片，讓你覺得他超有拍照天分？',
+      '如果我們一起去海邊看夕陽，你希望背景音樂播哪一首歌？',
+      '對方在忙碌中突然傳一則訊息給你，什麼內容會讓你瞬間心情變超好？',
+      '你覺得我們兩個誰比較愛吃醋、誰比較會藏心事？',
+      '如果要頒發一個「本週最佳男友獎」給對方，得獎理由會寫什麼？',
+      '你最喜歡對方身上哪一個部位（例如眼睛、手、肩膀、笑容）？',
+      '如果我們一起去露營，你覺得誰會負責搭帳篷、誰會負責煮宵夜？',
+      '對方曾經推薦過你的東西（歌、食物、劇或店）裡，哪個你最愛？',
+      '如果明天醒來變成冬天寒流來襲，你最想和對方一起吃什麼熱呼呼的東西？',
+      '你覺得我們兩個在一起的時候，最像哪一部電影或動畫裡的搭檔？',
+      '如果對方現在就在你旁邊，你最想對他做的一個動作是什麼？',
+      '你最喜歡在什麼季節跟對方一起出門約會？',
+      '有沒有哪一次對方說的冷笑話或吐槽，讓你笑到停不下來？',
+      '如果我們兩個一起去逛 IKEA，你會在哪一區待最久？',
+      '你覺得對方在朋友面前、和單獨跟你在一起時，最大的差別是什麼？',
+      '如果可以訂一條「我們兩個人的專屬家規」，你第一條想訂什麼？',
+      '對方曾經幫你做過哪件你原本以為很麻煩的事？',
+      '如果我們週末去住一間漂亮飯店，你最在意浴缸、床還是早餐？',
+      '你覺得對方生病或不舒服的時候，最需要你做什麼？',
+      '如果要幫對方設計一個專屬的手機聯絡人暱稱，你會寫什麼？',
+      '你最喜歡我們哪一種相處節奏：一直聊天、還是安靜各做各的事也自在？',
+      '如果今天可以一起去學一樣新技能（例如陶藝、烘焙、調酒、衝浪），你想學什麼？',
+      '你覺得對方在什麼時候最像小朋友？',
+      '如果我們一起去挑情侶小物，你會想挑飾品、衣服、香氛還是生活用品？',
+      '對方曾經給過你最中肯或最受用的一句建議是什麼？',
+      '如果今晚突然很想看夜景，你腦中第一個浮現的地方是哪裡？',
+      '你覺得對方最容易因為什麼小事就開心起來？',
+      '如果要用一種水果形容對方給你的感覺，你會選哪一種？',
+      '你最喜歡我們一起吃早餐的畫面，還是深夜吃宵夜的畫面？',
+      '如果兩個人同時很累不想出門，在家叫外送你會點什麼？',
+      '對方有哪一個瞬間，讓你突然覺得「他其實很依賴我」？',
+      '如果我們一起去拍拍貼機，你最想擺什麼姿勢？',
+      '你覺得對方最耐聽的一句話是什麼？',
+      '如果要幫今天的自己和對方各打一個心情分數（1～10 分），你會給幾分？',
+      '現在閉上眼睛想一下對方，腦中第一個跳出來的畫面是什麼？',
+      '你還記得我們開始越聊越晚、捨不得說晚安的那段時期嗎？',
+      '在我們正式在一起之前，哪一個瞬間讓你確定「就是這個人了」？',
+      '你最早注意到對方的哪一個特質，讓你對他產生好奇？',
+      '如果可以搭時光機回到我們剛認識的那天，你想對當時的自己說什麼？',
+      '認識對方之後，你有沒有愛上某種以前不太吃的食物或不太聽的音樂？',
+      '我們一起去過的咖啡廳或餐廳裡，哪一間你最想再訪？',
+      '你有沒有偷偷截圖過我們之間哪一段很甜或很好笑的對話？',
+      '回想我們第一次一起出遠門或長途散步，最難忘的小插曲是什麼？',
+      '你覺得對方小時候會是什麼個性？乖巧型還是調皮型？',
+      '對方跟你分享過他的哪一段過去，讓你更心疼或更喜歡他？',
+      '我們之間有沒有哪個「只有兩個人懂」的內部笑話或暗號？',
+      '你還記得對方送你的第一個東西或請你的第一頓飯是什麼嗎？',
+      '如果把我們認識至今的故事拍成三集迷你劇，第一集標題會叫什麼？',
+      '有沒有哪一天原本行程被打亂，結果反而變成超棒的回憶？',
+      '你第一次覺得「可以完全信任這個人」是在什麼時候？',
+      '對方曾經讓你意外驚訝的一件事（原來他會這個！）是什麼？',
+      '我們一起看過的作品（電影、演出或劇）裡，哪一部讓你們聊最久？',
+      '你覺得對方最重視人生中的哪三樣東西？',
+      '如果有人問你「你為什麼喜歡他」，你第一個脫口而出的理由會是什麼？',
+      '對方有沒有哪次無心說的話，其實默默給了你很大的勇氣？',
+      '回顧這幾個月，你覺得我們之間最大的成長是什麼？',
+      '有沒有哪個節日或平凡的日子，因為對方的一個舉動變得閃閃發亮？',
+      '你還記得自己第一次對對方心動加速的那個場景嗎？',
+      '對方曾經幫你拍過最讓你滿意的照片是哪一張？',
+      '我們一起走過的街道裡，哪一段路最有「我們的味道」？',
+      '你覺得對方在工作或追夢的時候，最迷人的地方是什麼？',
+      '有沒有哪件事是你以前一個人不敢做、但有對方陪就想試試看的？',
+      '如果把我們目前為止的回憶做成一張黑膠專輯，封面會長什麼樣子？',
+      '你覺得對方最怕什麼（例如昆蟲、看鬼片、肚子餓還是冷）？',
+      '對方有沒有哪一個優點，是連他自己都沒發現、但你看得一清二楚的？',
+      '我們第一次一起過夜或待到很晚的時候，你印象最深的是什麼？',
+      '如果要在台北或新北選一個「對我們最有意義的地標」，你會選哪裡？',
+      '對方哪一次的體貼，讓你當下直接被融化？',
+      '你覺得我們兩個人的溝通方式，最棒的地方是什麼？',
+      '有沒有哪一首歌，是你希望未來在我們的紀念日播的？',
+      '對方曾經帶你吃過最驚豔的一家店是哪裡？',
+      '如果可以收藏一個對方的聲音檔案，你最想錄下他講哪一句話？',
+      '你覺得我們兩個誰比較浪漫、誰比較務實？',
+      '對方哪一次認真的樣子，讓你覺得自己眼光真的很好？',
+      '你有沒有因為對方，開始對某個原本陌生的領域產生興趣？',
+      '回想我們最近一次笑到流眼淚，是因為什麼事情？',
+      '你覺得對方在遇到低潮時，通常會怎麼消化情緒？',
+      '有沒有哪個瞬間，你突然覺得我們已經像認識很久的人一樣自然？',
+      '如果幫我們目前的相處狀態選一個貼切的比喻，你會怎麼形容？',
+      '對方做過哪件事，讓你覺得「他真的有把我的話放在心上」？',
+      '你覺得自己最讓對方頭疼的小習慣可能是什麼？',
+      '我們一起搭車時，你喜歡靠著對方睡覺還是看著窗外聊天？',
+      '對方有沒有哪個造型或穿搭，讓你一眼就記到現在？',
+      '如果要把我們的故事寫成一本書，你覺得現在進行到第幾章了？',
+      '你最喜歡我們兩個在半夜聊過的哪一個話題？',
+      '對方哪一次突然的撒嬌，讓你完全招架不住？',
+      '你覺得我們兩個最常因為什麼小事鬥嘴，結果兩分鐘又笑出來？',
+      '有沒有哪張我們還沒拍、但你一直很想一起拍的合照構圖？',
+      '對方曾經在你很累的時候做過什麼，讓你瞬間滿血復活？',
+      '你覺得對方身上最難得的一種溫柔是什麼？',
+      '如果重溫我們剛開始曖昧的聊天紀錄，你覺得最好笑的會是哪一段？',
+      '你最珍惜我們之間哪一個日常小儀式？',
+      '對方有沒有哪個朋友或家人的故事，讓你聽完覺得很有畫面？',
+      '你覺得我們在一起後，你對「幸福」的定義有什麼改變？',
+      '如果今晚要舉杯慶祝一件我們最近做得很棒的小事，你想慶祝什麼？',
+      '如果明天中了機票大獎，限我們兩個人立刻出發一週，你想飛哪裡？',
+      '如果我們一起去日本旅行，你最想排進去的三個必去行程是什麼？',
+      '如果去韓國玩五天，你最想吃的美食和最想逛的街區是哪裡？',
+      '如果去歐洲自助旅行兩週，你最想先造訪哪兩個城市？',
+      '如果安排一趟台灣兩天一夜小旅行，你會選山、海還是溫泉？',
+      '去台南吃爆美食的話，你第一站會先衝牛肉湯、鹹粥還是甜點？',
+      '去高雄玩的時候，你最想帶對方去哪個在地人才知道的角落？',
+      '如果我們在海邊有一棟渡假小屋，你會怎麼佈置陽台？',
+      '如果有一天我們兩個變成貓咪和狗狗，你覺得誰是貓、誰是狗？',
+      '如果世界末日只剩最後一頓晚餐，你想和對方一起吃什麼？',
+      '如果可以擁有一個「只有我們兩人能用」的超能力，你會選讀心、瞬移還是時間暫停？',
+      '如果我們一起參加雙人料理比賽，你覺得我們端出來的會是神作還是災難？',
+      '如果可以跟對方一起穿越到任何一個年代住三天，你想去哪個年代？',
+      '如果我們一起開一檔 Podcast，節目名稱和第一集主題會是什麼？',
+      '如果我們去遊樂園玩一整天，你是雲霄飛車派、拍照派還是吃東西派？',
+      '如果要設計一張「小巴銀行」聯名信用卡的隱藏福利，你會加什麼？',
+      '如果有一天我們在國外迷路了，你覺得我們兩個會先慌張還是先找吃的？',
+      '如果可以包場一間電影院只放一部片給我們兩個看，你想放哪一部？',
+      '如果我們一起去逛夜市玩射氣球或夾娃娃，你覺得誰戰績會比較好？',
+      '如果明天突然獲得一筆「只能花在約會上」的一萬元，你會怎麼花？',
+      '如果我們一起開一間咖啡廳，店裡的招牌飲品和甜點會叫什麼名字？',
+      '如果對方突然變成 10 公分大的口袋小人一天，你會帶他去哪裡？',
+      '如果我們一起參加密室逃脫，你覺得誰是解謎擔當、誰是尖叫擔當？',
+      '如果可以瞬間學會一種樂器並合奏一首歌，你想選哪兩種樂器？',
+      '如果我們去泡溫泉看星星，泡完出來你最想喝牛奶、啤酒還是吃冰？',
+      '如果要在房間裡打造一個專屬的「深夜電影院」，必備三樣東西是什麼？',
+      '如果我們一起去挑黑膠唱片，你會想從哪一種曲風開始挖寶？',
+      '如果可以為我們兩個人設計一款專屬香水，前中後調你會放什麼味道？',
+      '如果我們一起去海島放空五天，你會整天躺沙灘還是排滿水上活動？',
+      '如果今天可以不顧熱量吃三樣最罪惡的美食，你會拉對方吃哪三樣？',
+      '如果我們兩個一起去逛跳蚤市場，你覺得誰會買最多酷東西回家？',
+      '如果可以跟對方一起演一部音樂劇，你希望我們演喜劇、愛情片還是懸疑片？',
+      '如果明天醒來窗外下起大雪，你第一件事想拉對方做什麼？',
+      '如果我們一起去爬山看日出，下山後第一頓慶功早餐你想吃什麼？',
+      '如果要幫我們兩個人設計一套情侶睡衣，你會選什麼圖案和材質？',
+      '如果我們在無人島只能帶三樣東西（除了彼此），你會帶什麼？',
+      '如果可以瞬間學會做一道米其林等級的料理給對方吃，你想學哪一道？',
+      '如果我們一起去搭豪華郵輪，你最期待船上的哪一項設施？',
+      '如果對方突然變成一首 Taylor Swift 或你愛的歌手的歌，你覺得會是哪一首？',
+      '如果我們週末挑戰「只花 300 元的平價約會」，你會怎麼規劃？',
+      '如果可以跟對方一起去聽一場時空不限的傳奇演唱會，你想看誰？',
+      '如果我們一起去買彩券中了頭獎，除了買房旅行，第一個想實現的瘋狂念頭是什麼？',
+      '如果我們要設計一個兩人的專屬打招呼手勢，大概會長怎樣？',
+      '如果去逛美術館或展覽，你喜歡慢慢看每一張說明，還是憑感覺看？',
+      '如果我們一起開一家深夜豆漿宵夜店，招牌必點品項會是什麼？',
+      '如果可以跟對方交換一項天賦或技能，你最想換他的哪一項？',
+      '如果我們一起去雪國滑雪，你覺得誰會先摔成雪人？',
+      '如果今晚要在家舉辦兩人的「微醺調酒大賽」，你會調什麼口味？',
+      '如果我們一起去拍一組復古底片寫真，你想選海邊、老街還是深夜街頭？',
+      '如果明天有空一起去書店互挑一本書送對方，你會挑哪一類的書？',
+      '如果我們去露營車環島一週，你最想把車停在哪個縣市睡一晚？',
+      '如果可以跟對方一起在某個城市看跨年煙火，你最想去哪裡看？',
+      '如果我們兩個人各有一隻代表自己的寶可夢，你覺得會是哪兩隻？',
+      '如果今晚規定不能滑手機兩小時，你最想和對方一起玩什麼或聊什麼？',
+      '如果我們一起去吃無菜單料理，你比較期待日料、法餐還是鐵板燒？',
+      '如果可以設計一款「專屬我們兩個人的桌遊」，遊戲規則會是什麼？',
+      '如果我們一起去逛花市買一束花放房間，你會挑哪種花？',
+      '如果明天可以睡飽飽再去吃一頓超豐盛早午餐，你必點哪一道？',
+      '如果我們一起去挑戰高空彈跳或跳傘，你敢跳嗎？對方敢嗎？',
+      '如果我們有一本永遠寫不完的許願筆記本，你今天想寫進去的願望是什麼？',
+      '在五種愛的語言（肯定言語、精心時刻、禮物、服務行動、身體接觸）裡，你覺得自己最吃哪兩種？',
+      '你覺得對方最能感受到被愛的方式是哪一種？',
+      '當你壓力很大或心情低落時，你希望對方先聽你抱怨、還是直接給你一個擁抱？',
+      '對方說過或做過哪件事，讓你覺得自己被深深接住了？',
+      '你覺得一段長久又舒服的感情，最重要的三個關鍵是什麼？',
+      '有沒有什麼時候，你其實很需要對方，但怕打擾他所以沒說出口？',
+      '你覺得我們之間有什麼界線或默契，是讓你覺得特別安心的？',
+      '當我們對同一件事看法不同時，你最欣賞對方哪一點？',
+      '最近你有沒有什麼小焦慮或煩惱，想讓對方陪你一起分擔？',
+      '你覺得對方最讓你佩服的內在力量是什麼？',
+      '如果有一天我們各自都很忙、見面時間變少，你覺得我們可以怎麼維持溫度？',
+      '你最喜歡對方稱讚你什麼？哪一種誇獎最能戳中你？',
+      '在我們相處的過程中，有沒有哪一刻讓你覺得「我也想為了他變成更好的人」？',
+      '你覺得自己在感情裡最在乎的安全感來源是什麼？',
+      '當你覺得孤單或疲憊時，想起對方的什麼事會讓你覺得好很多？',
+      '你有沒有什麼藏在心裡的小脆弱，是只願意給對方看到的？',
+      '你覺得我們兩個在「給彼此空間」和「黏在一起」之間，現在的平衡如何？',
+      '如果對方哪天不小心踩到你的地雷，你希望他怎麼哄你最有效？',
+      '你覺得自己做過最勇敢的一件事是什麼？',
+      '對方有沒有曾經無意間療癒了你過去的某個小傷口？',
+      '你覺得我們兩個一起面對困難的時候，各自會扮演什麼角色？',
+      '如果要對現在努力生活、努力工作的對方說一句鼓勵的話，你想說什麼？',
+      '你最希望我們在彼此身邊，永遠都能保有一種什麼樣的感覺？',
+      '當你看到對方為了喜歡的事情發光時，你心裡是什麼感受？',
+      '你覺得在我們這段關係裡，你最感謝對方的一件事是什麼？',
+      '如果未來某天我們遇到低潮期，你希望我們彼此提醒哪一句話？',
+      '你覺得對方最懂你的哪一個面向，是別人都看不出來的？',
+      '有沒有哪一次，你發現自己比想像中更在乎對方？',
+      '你覺得什麼樣的日常小習慣，最能讓感情一直保持新鮮感？',
+      '如果你可以跟對方許一個「關於溝通的約定」，你會想約定什麼？',
+      '你覺得對方的出現，讓你的生活多出了哪一種以前沒有的色彩？',
+      '當對方為你付出或妥協時，你通常心裡會怎麼想？',
+      '你心目中「最理想的伴侶關係」長什麼樣子？我們現在離它近嗎？',
+      '有沒有哪一件你一直想謝謝對方、卻還沒正式說出口的事？',
+      '你覺得自己最容易在什麼時候想太多？對方怎麼做能讓你立刻安心？',
+      '當兩個人一起安靜待著不說話時，你心裡是什麼感覺？',
+      '你覺得我們之間最珍貴的共同價值觀是什麼？',
+      '如果對方今天過得很不順，你會怎麼幫他把壞心情趕走？',
+      '你覺得自己在對方眼中，是一個什麼樣的人？',
+      '有沒有哪個瞬間，讓你覺得「我們真的是一個很棒的團隊」？',
+      '你覺得愛一個人最迷人的地方是什麼？',
+      '如果可以幫對方減輕這週 50% 的壓力，你會幫他分擔哪件事？',
+      '你覺得我們之間有沒有哪個小習慣，是你希望十年後還一直留著的？',
+      '你最喜歡被對方怎麼稱呼？',
+      '當你達成一個小成就時，是不是第一個就想跟對方炫耀？',
+      '你覺得對方做過最浪漫、但可能他自己沒意識到很浪漫的事是什麼？',
+      '如果今天要互相給對方一個「30 秒不中斷的深擁」，你覺得在哪裡抱最棒？',
+      '你覺得我們兩個在一起的時候，誰比較常先低頭撒嬌？',
+      '有沒有哪個時刻，你看著對方的背影或側臉，心裡突然覺得很平靜？',
+      '你覺得自己從對方身上學到最有感的一種生活態度是什麼？',
+      '如果可以讓對方每天醒來都看到一句你寫的便利貼，你今天會寫什麼？',
+      '你覺得什麼樣的約會雖然很簡單，但每次都讓你覺得超充實？',
+      '當你在外面受了委屈，回家見到對方時你最希望他怎麼對你？',
+      '你覺得我們之間最不需要擔心的一件事是什麼？',
+      '對方哪一個溫柔的細節，每次發生都還是會讓你心動？',
+      '如果要幫我們這段關係頒一個獎盃，你會在上面刻什麼字？',
+      '你覺得自己在愛情裡，最棒的優點是什麼？',
+      '你覺得對方在愛情裡，最讓人著迷的優點是什麼？',
+      '最近有沒有哪一天，你其實默默在心裡覺得「我真的好愛他」？',
+      '如果把「信任」變成一個具體的畫面，你覺得它像什麼？',
+      '你希望對方在累的時候，記得可以隨時靠在你身上嗎？想對他說什麼？',
+      '我們之間有哪個小小的約定，是你一直很認真在遵守的？',
+      '如果用一句話總結「有對方在身邊的感覺」，你會怎麼說？',
+      '今晚睡前，你最想被對方誇獎的一件小事是什麼？',
+      '謝謝彼此一路走到今天，現在最想給對方一個什麼樣的擁抱？',
+      '想像我們一起住進理想小窩的第一個晚上，你最想在客廳做什麼？',
+      '如果我們要一起佈置房間，你偏愛溫馨木質風、極簡暗黑風還是日系復古風？',
+      '未來如果我們一起過同居生活，你最期待每天早上的哪個瞬間？',
+      '如果我們一起存一筆「說走就走夢想基金」，第一個想達成的目標是什麼？',
+      '想像五年後的我們，你覺得那時候的我們會在哪裡、過著什麼樣的生活？',
+      '如果我們未來一起慶祝每年的 12/18 週年，你想建立什麼專屬傳統？',
+      '明年對方的生日，你腦中已經偷偷浮現什麼想幫他準備的驚喜嗎？',
+      '如果我們一起挑沙發和床墊，你最在乎軟硬度還是外觀顏色？',
+      '你期待未來的某個週末，我們一起去逛早市買菜回家煮飯嗎？想煮什麼？',
+      '如果我們未來一起去國外看一場夢寐以求的演出，你最想先去哪個國家？',
+      '想像我們老了以後還是牽著手散步，你覺得我們那時候還會拌嘴什麼？',
+      '明年你最想和對方一起解鎖《100 首戀愛曲目》裡的哪三首？',
+      '如果我們未來在家裡設一個「回憶展示角」，你第一樣想放上去的是什麼？',
+      '你最期待和對方一起過哪一個季節的節日（跨年、過年、中秋或聖誕）？',
+      '如果我們未來有機會一起合作一個創作計畫或副業，你覺得會是什麼？',
+      '想像一個完全屬於我們兩個人的完美星期天，從早上十點到晚上十點會怎麼過？',
+      '如果我們去逛家具店，哪一樣東西是兩個人一定會搶著要買的？',
+      '未來我們一起旅行時，你希望多拍合照、多錄 Vlog 還是多留白感受？',
+      '如果明年可以達成一個「兩個人一起變健康」的小目標，你會訂什麼？',
+      '你覺得我們兩個一起變老的樣子，誰會比較愛碎念、誰會比較愛耍寶？',
+      '如果未來家裡可以多一個夢想空間（例如黑膠視聽室、書房、陽台酒吧），你選哪個？',
+      '今年到目前為止，你最開心跟對方一起完成的里程碑是什麼？',
+      '如果明年要挑一個全新的縣市來趟深度小旅行，你想先去哪裡？',
+      '你最期待在未來哪一個人生重要時刻，轉頭就能看見對方在台下或身旁？',
+      '如果我們每年拍一張相同姿勢的週年紀念照，你想選哪個背景？',
+      '未來如果有個長假可以放空兩週，你想去海島、去雪國還是去歐洲小鎮？',
+      '你覺得我們一起存「小巴銀行」點數，最快會把點數花在哪一張特權券上？',
+      '如果未來我們一起學做一道拿手宵夜，你最想學做什麼？',
+      '想像十年後我們打開這本《小巴日記》重看今天的回答，你想對未來的我們說什麼？',
+      '你覺得我們兩個之間，還有哪個從沒試過的新約會點子超值得一試？',
+      '如果明年春天一起去賞花或野餐，野餐籃裡必備哪三樣食物？',
+      '如果明年夏天一起去海邊玩水看煙火，你最期待哪個畫面？',
+      '如果明年秋天一起去泡湯吃鍋，你最想選麻辣鍋、石頭鍋還是壽喜燒？',
+      '如果明年冬天一起窩在暖被裡看劇，你最想配什麼熱飲和零食？',
+      '你希望未來的自己，能帶給對方什麼樣的生活與陪伴？',
+      '如果未來某天我們買了人生第一張雙人機票，落地後第一件事想做什麼？',
+      '你覺得我們兩個一起挑窗簾、地毯和燈光的時候，會很快達成共識嗎？',
+      '如果未來家裡有一面照片牆，你最想把哪一張合照放在正中間？',
+      '你最希望我們在未來的忙碌生活裡，永遠都不要忘記哪一件小事？',
+      '如果明年可以一起養成一個每天五分鐘的雙人小習慣，你想選什麼？',
+      '想像我們一起在異國街頭喝咖啡看路人，你覺得那時候我們會聊什麼？',
+      '如果未來我們一起辦一場溫馨的小派對邀請好友，你最想炫耀對方的哪一點？',
+      '你覺得明年這個時候的我們，會比現在更懂彼此哪些事？',
+      '如果可以預約明年的一場「驚喜小旅行」，你希望由誰策劃、去幾天？',
+      '你最想跟對方一起看過世界上哪一種自然奇景（極光、雲海、銀河或藍眼淚）？',
+      '如果未來我們一起寫一張「年度 Bucket List」，第一行你想寫什麼？',
+      '想到要和對方一起走過春夏秋冬，你心裡最踏實的是哪一部分？',
+      '如果明天開始新的一個月，你最想和對方一起做的一件小事是什麼？',
+      '你覺得我們在一起滿一週年那天，應該怎麼慶祝最有儀式感？',
+      '如果未來我們有一個專屬的秘密基地，你希望它在山裡、海邊還是城市頂樓？',
+      '你覺得我們之間這一年來，最讓你驕傲的一個瞬間是什麼？',
+      '如果要把過去這段時間寫成一張感謝清單，你最想感謝對方的三件事是什麼？',
+      '想像我們一起在陽台吹晚風、聽黑膠、喝小酒，背景會放哪一張專輯？',
+      '如果未來的某一天你特別想念現在的我們，你會最懷念哪一個細節？',
+      '你覺得我們兩個人最厲害的地方，是不是總能把平凡的日子過得很有趣？',
+      '如果可以給一年後的對方一個預告提示，你覺得他明年會達成什麼超棒的事？',
+      '回頭看看這一年一起寫下的日記，哪一題的回覆讓你印象最深？',
+      '如果今天再問你一次「你覺得自己有多幸運遇見對方」，你會怎麼形容？',
+      '走過一整年的 364 個日子，此刻看著對方你最想說的一句話是什麼？',
+      '恭喜我們一起寫滿一整年 365 題小巴日記！下一年的第一個願望，你想和對方許什麼？'
+    ];
+
+    let diarySelectedDay = null;
+
+    function getTaipeiTodayStr() {
+      const parts = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Asia/Taipei', year: 'numeric', month: '2-digit', day: '2-digit'
+      }).formatToParts(new Date());
+      const map = Object.fromEntries(parts.map(p => [p.type, p.value]));
+      return `${map.year}-${map.month}-${map.day}`;
+    }
+
+    function parseIsoDateUTC(iso) {
+      const [y, m, d] = String(iso || '2026-12-18').split('-').map(Number);
+      return Date.UTC(y || 2026, (m || 12) - 1, d || 18);
+    }
+
+    function getTodayDiaryDay() {
+      const startIso = state.bank?.start_date || '2026-12-18';
+      const todayIso = getTaipeiTodayStr();
+      const diff = Math.floor((parseIsoDateUTC(todayIso) - parseIsoDateUTC(startIso)) / 86400000);
+      return Math.max(1, diff + 1);
+    }
+
+    function getDiaryDateForDay(dayNum) {
+      const startIso = state.bank?.start_date || '2026-12-18';
+      const ms = parseIsoDateUTC(startIso) + (Math.max(1, dayNum) - 1) * 86400000;
+      const dt = new Date(ms);
+      const y = dt.getUTCFullYear();
+      const m = String(dt.getUTCMonth() + 1).padStart(2, '0');
+      const d = String(dt.getUTCDate()).padStart(2, '0');
+      const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+      return {
+        iso: `${y}-${m}-${d}`,
+        pretty: `${months[dt.getUTCMonth()]} ${d}. ${y}`
+      };
+    }
+
+    function getDiaryQuestionPool() {
+      if (Array.isArray(state.diaryQuestions) && state.diaryQuestions.length > 0) {
+        return state.diaryQuestions.map(q => q.question_text).filter(Boolean);
+      }
+      return DIARY_QUESTIONS;
+    }
+
+    function getDiaryQuestionText(dayNum) {
+      const existing = (state.diaryEntries || []).find(e => Number(e.question_day) === Number(dayNum) && e.question_text);
+      if (existing) return existing.question_text;
+      const pool = getDiaryQuestionPool();
+      return pool[(Math.max(1, dayNum) - 1) % pool.length];
+    }
+
+    function toggleAddDiaryQuestion() {
+      const box = document.getElementById('diaryAddQuestionBox');
+      if (!box) return;
+      box.classList.toggle('hidden');
+      if (!box.classList.contains('hidden')) document.getElementById('newDiaryQuestionInput')?.focus();
+    }
+
+    async function submitNewDiaryQuestion() {
+      const input = document.getElementById('newDiaryQuestionInput');
+      const text = (input?.value || '').trim();
+      if (!text) return showToast('請輸入想新增的題目喔 ✍️');
+      const pool = getDiaryQuestionPool();
+      if (pool.includes(text)) return showToast('題庫裡已經有這一題囉！');
+
+      if (IS_DEMO) {
+        DIARY_QUESTIONS.push(text);
+        if (input) input.value = '';
+        toggleAddDiaryQuestion();
+        renderDiary(false);
+        return showToast(`已加入題庫（共 ${DIARY_QUESTIONS.length} 題不重複）`);
+      }
+
+      const btn = document.getElementById('addDiaryQuestionBtn');
+      if (btn) btn.disabled = true;
+      try {
+        const { data, error } = await sb.rpc('add_diary_question', { p_question_text: text });
+        if (error) {
+          showToast(error.message || '新增失敗，請確認已執行最新 supabase_diary_setup.sql');
+          return;
+        }
+        if (input) input.value = '';
+        toggleAddDiaryQuestion();
+        requestRefresh(false);
+        showToast(`✨ 已加入第 ${data?.id || ''} 題至不重複題庫！`);
+      } catch {
+        showToast('網路不穩定，請稍後再試');
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    function selectDiaryDay(dayNum) {
+      const maxDay = getTodayDiaryDay();
+      diarySelectedDay = Math.min(maxDay, Math.max(1, Number(dayNum) || maxDay));
+      renderDiary(true);
+    }
+
+    function shiftDiaryDay(delta) {
+      const cur = diarySelectedDay || getTodayDiaryDay();
+      selectDiaryDay(cur + delta);
+    }
+
+    function renderDiary(syncEditor = false) {
+      const maxDay = getTodayDiaryDay();
+      if (!diarySelectedDay || diarySelectedDay > maxDay) diarySelectedDay = maxDay;
+      const dayNum = diarySelectedDay;
+      const dateInfo = getDiaryDateForDay(dayNum);
+      const question = getDiaryQuestionText(dayNum);
+      const entries = state.diaryEntries || [];
+      const dayEntries = entries.filter(e => Number(e.question_day) === dayNum);
+      const foxEntry = dayEntries.find(e => e.role === 'fox');
+      const huskyEntry = dayEntries.find(e => e.role === 'husky');
+      const myEntry = dayEntries.find(e => e.role === myRole);
+
+      // Unread dot on nav bar if I haven't answered today's question
+      const answeredToday = entries.some(e => Number(e.question_day) === maxDay && e.role === myRole);
+      const dot = document.getElementById('diaryUnreadDot');
+      if (dot) dot.classList.toggle('hidden', answeredToday);
+
+      const qEl = document.getElementById('diaryQuestionText');
+      if (!qEl) return;
+      qEl.textContent = question;
+      document.getElementById('diaryQuestionMeta').textContent = `#第${dayNum}個問題 · ${dateInfo.pretty}`;
+
+      const prevBtn = document.getElementById('diaryPrevBtn');
+      const nextBtn = document.getElementById('diaryNextBtn');
+      const todayBtn = document.getElementById('diaryTodayBtn');
+      if (prevBtn) prevBtn.disabled = dayNum <= 1;
+      if (nextBtn) nextBtn.disabled = dayNum >= maxDay;
+      if (todayBtn) todayBtn.classList.toggle('opacity-50', dayNum === maxDay);
+
+      const fox = state.profiles.fox || { emoji: '🦊', display_name: '小狐狸' };
+      const husky = state.profiles.husky || { emoji: '🐺', display_name: '大狗' };
+      const pair = [
+        { profile: fox, entry: foxEntry, isMe: myRole === 'fox' },
+        { profile: husky, entry: huskyEntry, isMe: myRole === 'husky' }
+      ];
+
+      document.getElementById('diaryRepliesBox').innerHTML = pair.map(({ profile, entry, isMe }) => {
+        const timeStr = entry?.updated_at
+          ? new Date(entry.updated_at).toLocaleString('zh-TW', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })
+          : '';
+        const bodyHtml = entry?.answer
+          ? `<p class="text-[14px] text-zinc-100 leading-7 whitespace-pre-line break-words">${escapeHtml(entry.answer)}</p>`
+          : `<p class="text-xs text-zinc-500 italic">${isMe ? '你還沒寫下這一題的回覆喔，在下方寫給對方看吧 ✍️' : `${escapeHtml(profile.display_name)} 還沒回覆這一題，可以點右上角提醒他 🔔`}</p>`;
+        return `
+          <div class="rounded-2xl p-4 bg-zinc-950/55 border ${entry?.answer ? 'border-zinc-800/90' : 'border-dashed border-zinc-800'} space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="text-sm font-bold text-champagne flex items-center gap-1.5">
+                <span>${escapeHtml(profile.emoji)}</span>
+                <span>${escapeHtml(profile.display_name)}</span>
+              </div>
+              ${timeStr ? `<span class="text-[10px] text-zinc-500">${timeStr}</span>` : ''}
+            </div>
+            ${bodyHtml}
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('diaryEditorLabel').textContent = myEntry
+        ? `✏️ 修改我在「#第${dayNum}個問題」的回覆`
+        : `✍️ 寫下我在「#第${dayNum}個問題」的回覆`;
+
+      const textarea = document.getElementById('diaryAnswerInput');
+      if (textarea && (syncEditor || document.activeElement !== textarea)) {
+        textarea.value = myEntry?.answer || '';
+      }
+
+      // Render past diary history (newest first, up to 30 days)
+      const startDay = Math.max(1, maxDay - 29);
+      const historyRows = [];
+      for (let d = maxDay; d >= startDay; d--) {
+        const dEntries = entries.filter(e => Number(e.question_day) === d);
+        const bothDone = dEntries.some(e => e.role === 'fox') && dEntries.some(e => e.role === 'husky');
+        const oneDone = dEntries.length === 1;
+        const badge = bothDone
+          ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-loverpink/15 text-loverpink border border-loverpink/30 shrink-0">💕 雙方已寫</span>'
+          : oneDone
+            ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-champagne/15 text-champagne border border-champagne/30 shrink-0">✍️ 1/2</span>'
+            : '<span class="text-[10px] px-2 py-0.5 rounded-full bg-zinc-900 text-zinc-500 border border-zinc-800 shrink-0">未回覆</span>';
+        const activeBorder = d === dayNum ? 'border-loverpink/50 bg-loverpink/10' : 'border-zinc-800/80 bg-zinc-900/70';
+        historyRows.push(`
+          <button type="button" onclick="selectDiaryDay(${d})" class="w-full text-left px-3 py-2.5 rounded-xl border ${activeBorder} flex items-center justify-between gap-2.5 transition active:scale-[0.99]">
+            <div class="min-w-0">
+              <div class="text-[10px] text-zinc-400">#第${d}個問題 · ${getDiaryDateForDay(d).pretty}</div>
+              <div class="text-xs text-zinc-200 font-medium truncate mt-0.5">${escapeHtml(getDiaryQuestionText(d))}</div>
+            </div>
+            ${badge}
+          </button>
+        `);
+      }
+      const poolCount = getDiaryQuestionPool().length;
+      const countEl = document.getElementById('diaryArchiveCount');
+      if (countEl) countEl.textContent = `共 ${poolCount} 題不重複`;
+      document.getElementById('diaryHistoryList').innerHTML = historyRows.join('');
+    }
+
+    async function submitDiaryAnswer() {
+      const textarea = document.getElementById('diaryAnswerInput');
+      const answer = (textarea?.value || '').trim();
+      if (!answer) return showToast('先寫點什麼再送出吧 ✍️');
+
+      const dayNum = diarySelectedDay || getTodayDiaryDay();
+      const dateInfo = getDiaryDateForDay(dayNum);
+      const question = getDiaryQuestionText(dayNum);
+
+      if (IS_DEMO) {
+        const existingIdx = state.diaryEntries.findIndex(e => Number(e.question_day) === dayNum && e.role === myRole);
+        const row = { question_day: dayNum, entry_date: dateInfo.iso, question_text: question, role: myRole, answer, updated_at: new Date().toISOString() };
+        if (existingIdx >= 0) state.diaryEntries[existingIdx] = row;
+        else state.diaryEntries.unshift(row);
+        renderDiary(true);
+        fireConfetti(0.45);
+        return showToast('已儲存日記回覆！（試玩模式）');
+      }
+
+      const btn = document.getElementById('diarySaveBtn');
+      if (btn) { btn.disabled = true; btn.textContent = '儲存中…'; }
+      try {
+        const { data, error } = await sb.rpc('submit_diary_answer', {
+          p_question_day: dayNum,
+          p_entry_date: dateInfo.iso,
+          p_question_text: question,
+          p_answer: answer
+        });
+        if (error) {
+          const msg = String(error.message || '');
+          if (error.code === '42883' || error.code === 'PGRST202' || msg.includes('submit_diary_answer')) {
+            showToast('請先在 Supabase SQL Editor 執行 supabase_diary_setup.sql 啟用日記功能');
+          } else {
+            showToast(msg || '儲存失敗，請稍後再試');
+          }
+          return;
+        }
+        const existingIdx = state.diaryEntries.findIndex(e => Number(e.question_day) === dayNum && e.role === myRole);
+        const row = { question_day: dayNum, entry_date: dateInfo.iso, question_text: question, role: myRole, answer, updated_at: new Date().toISOString() };
+        if (existingIdx >= 0) state.diaryEntries[existingIdx] = row;
+        else state.diaryEntries.unshift(row);
+        renderDiary(true);
+        const bothDone = state.diaryEntries.some(e => Number(e.question_day) === dayNum && e.role === 'fox')
+          && state.diaryEntries.some(e => Number(e.question_day) === dayNum && e.role === 'husky');
+        fireConfetti(bothDone ? 0.8 : 0.4);
+        showToast(bothDone ? '💕 兩人都完成今天的日記啦！' : '💌 回覆已儲存，已通知對方來看！');
+        requestRefresh(false);
+      } catch {
+        showToast('網路不穩定，請再試一次');
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = '💌 儲存回覆並通知對方'; }
+      }
+    }
+
+    function remindPartnerDiary() {
+      const dayNum = diarySelectedDay || getTodayDiaryDay();
+      const q = getDiaryQuestionText(dayNum);
+      const shortQ = q.length > 24 ? q.slice(0, 24) + '…' : q;
+      callPartner(`📖 該寫 #第${dayNum}個問題 囉：「${shortQ}」`);
     }
 
 

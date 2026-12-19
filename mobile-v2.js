@@ -74,7 +74,7 @@ function resetUI(){
   el('polaroidWall').replaceChildren();
   pendingPhotoData=''; activeMemoryTrackId=null; ++photoToken;
   currentCategory='全部'; currentStatusFilter='all'; trackPage=0;trackStamp='';lastInvites='';stopPhotos();snapshot.clear();lastTracks='';clearTimeout(_trackSearchTimer);
-  state.tracks=[]; state.invitations=[]; state.coupons=[]; state.transactions=[];
+  state.tracks=[]; state.invitations=[]; state.coupons=[]; state.transactions=[]; state.diaryEntries=[]; state.diaryQuestions=[]; diarySelectedDay=null;
   setTrackViewMode('list'); switchTab('home');
   el('vinylCard3D').classList.remove('is-flipped');
   el('vinylCard3D').setAttribute('aria-label','查看卡片背面');
@@ -99,12 +99,14 @@ async function fetchAllData(userId,withTracks=true){
     withTracks?loadTrackIndex():null,
     sb.from('date_invitations').select('*').order('created_at',{ascending:false}).limit(100),
     sb.from('transactions').select('*').order('created_at',{ascending:false}).limit(15),
-    sb.from('coupons').select('*').order('created_at',{ascending:false})
+    sb.from('coupons').select('*').order('created_at',{ascending:false}),
+    sb.from('diary_entries').select('*').order('question_day',{ascending:false}).limit(400),
+    sb.from('diary_questions').select('id,question_text').order('id',{ascending:true}).limit(1000)
   ]);
   if(currentUser!==userId) return;
-  const failed=results.find(r=>r?.error);
+  const failed=results.slice(0,6).find(r=>r?.error);
   if(failed) throw new Error('讀取失敗，請檢查網路與資料庫設定。');
-  const [profiles,bank,tracks,inv,tx,cpn]=results;
+  const [profiles,bank,tracks,inv,tx,cpn,diaryRes,diaryQRes]=results;
   const me=profiles.data.find(p=>p.id===userId);
   if(!me || !profiles.data.some(p=>p.role==='fox') || !profiles.data.some(p=>p.role==='husky'))
     throw new Error('找不到雙人身分，請確認兩個帳號都已綁定。');
@@ -116,6 +118,8 @@ async function fetchAllData(userId,withTracks=true){
     if(lastTracks!==meta){lastTracks=meta;trackRevision++;state.tracks=tracks.data}
   }
   state.invitations=inv.data;state.transactions=tx.data;state.coupons=cpn.data;
+  if(diaryRes && !diaryRes.error && Array.isArray(diaryRes.data)) state.diaryEntries=diaryRes.data;
+  if(diaryQRes && !diaryQRes.error && Array.isArray(diaryQRes.data) && diaryQRes.data.length) state.diaryQuestions=diaryQRes.data;
 }
 function requestRefresh(withTracks=false){
   if(!currentUser || IS_DEMO || el('appShell').classList.contains('hidden'))return;
@@ -163,6 +167,7 @@ async function initAuthenticatedApp(user){
     })
     .on('postgres_changes',{event:'INSERT',schema:'public',table:'transactions'},()=>{if(token===authEpoch)requestRefresh()})
     .on('postgres_changes',{event:'*',schema:'public',table:'date_invitations'},()=>{if(token===authEpoch)requestRefresh()})
+    .on('postgres_changes',{event:'*',schema:'public',table:'diary_entries'},()=>{if(token===authEpoch)requestRefresh()})
     .subscribe(status=>{
       if(token!==authEpoch)return;
       const reconnect=liveChannel?.hadConnection;
@@ -299,10 +304,17 @@ async function loadAlerts(){
     alerts=r.data||[];paintAlerts();
   }catch{if(version===inboxVersion && !alerts.length)el('alertFeed').textContent='無法讀取通知，請確認網路與通知資料表。'}
 }
+function isCallAlert(row){
+  return row && (row.kind==='call' || (typeof row.title==='string' && row.title.includes('呼叫')));
+}
 function receiveAlert(row){
-  if(!row||alerts.some(r=>r.id===row.id))return;
+  if(!row||alerts.some(r=>r.id && row.id && r.id===row.id))return;
   ++inboxVersion;alerts.unshift(row);alerts.length=Math.min(alerts.length,60);paintAlerts();
-  if(!document.hidden && !isRegistered)showToast(row.title+' · '+row.body);
+  if(isCallAlert(row)){
+    triggerCallAlertFeedback(row);
+  }else if(!document.hidden && !isRegistered){
+    showToast(row.title+' · '+row.body);
+  }
   requestRefresh(row.tab==='tracks');
 }
 async function markAlerts(until=alerts[0]?.created_at){
@@ -315,7 +327,7 @@ async function markAlerts(until=alerts[0]?.created_at){
   paintAlerts()
 }
 function routeAlert(tab){
-  if(!['tracks','coupons','award','home'].includes(tab))return;
+  if(!['tracks','coupons','award','home','food','diary'].includes(tab))return;
   if(!currentUser&&!IS_DEMO){pendingRoute=tab;return}
   pendingRoute=null;
   switchTab(tab);requestRefresh(tab==='tracks');
@@ -326,7 +338,7 @@ function routeAlert(tab){
 navigator.serviceWorker?.addEventListener('message',event=>{
   const data=event.data||{};
   if(data.kind==='alert-open'){routeAlert(data.tab);loadAlerts()}
-  if(data.kind==='alert-arrived'){loadAlerts();requestRefresh(data.tab==='tracks')}
+  if(data.kind==='alert-arrived'){if(data.alert && isCallAlert(data.alert))receiveAlert(data.alert);loadAlerts();requestRefresh(data.tab==='tracks')}
 });
 function initAlerts(){
   if(IS_DEMO){
@@ -347,7 +359,7 @@ function pushUI(message,active=false,disabled=false,label=''){
   el('enablePush').textContent=label||(active?'關閉通知':'開啟通知');
   el('enablePush').disabled=disabled;el('pushOptions').hidden=!active;
 }
-const pushExplanation='邀約、回覆、點數、票券和回憶更新都會通知。通知可能顯示在鎖定畫面。';
+const pushExplanation='每日日記提問、呼叫想你、邀約、回覆、點數、票券和回憶更新都會跳出通知。通知可能顯示在鎖定畫面。';
 function pushAvailable(){return window.isSecureContext && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window}
 async function registration(){
   return Promise.race([navigator.serviceWorker.ready,new Promise((_,fail)=>setTimeout(()=>fail(Error('請重新開啟小巴銀行')),8000))])
@@ -454,4 +466,147 @@ async function openArtwork(token){
   document.querySelectorAll('[data-personal]').forEach(item=>item.textContent=fields[item.dataset.personal]);
   privateUrls=[front,back].map(buffer=>URL.createObjectURL(new Blob([buffer],{type:'image/jpeg'})));
   document.querySelectorAll('[data-face]').forEach(img=>img.src=privateUrls[img.dataset.face]);
+}
+
+// =========================================================
+// PARTNER CALL / POKE (想你呼叫鈴 · 震動推播通知)
+// =========================================================
+let callCooldownTimer = null;
+window._callCooldownActive = false;
+
+function playGentleCallChime(){
+  try{
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if(!AC) return;
+    const ctx = new AC();
+    const notes = [587.33, 880, 1046.5];
+    notes.forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = freq;
+      const start = ctx.currentTime + idx * 0.13;
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(0.14, start + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.28);
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(start); osc.stop(start + 0.3);
+    });
+    setTimeout(()=>ctx.close().catch(()=>{}), 900);
+  }catch{}
+}
+
+function triggerCallAlertFeedback(row){
+  try{ navigator.vibrate?.([220, 100, 220, 100, 350]); }catch{}
+  if(!document.hidden){
+    playGentleCallChime();
+    showIncomingCallBanner(row);
+  }
+}
+
+function showIncomingCallBanner(row){
+  const partnerRole = myRole === 'fox' ? 'husky' : 'fox';
+  const partner = state.profiles[partnerRole] || { emoji: '💌', display_name: '對方' };
+  const modal = el('incomingCallModal');
+  if(!modal) return showToast((row.title||'對方在呼叫你') + ' · ' + (row.body||''));
+  el('incomingCallEmoji').textContent = partner.emoji || '💌';
+  el('incomingCallTitle').textContent = row.title || `${partner.display_name} 正在呼叫你！`;
+  el('incomingCallBody').textContent = row.body || '對方想你了！快找找他聊天 🥺';
+  el('incomingCallTime').textContent = new Date(row.created_at || Date.now()).toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' });
+  modal.classList.remove('hidden');
+}
+
+function closeIncomingCallModal(){
+  const modal = el('incomingCallModal');
+  if(modal) modal.classList.add('hidden');
+}
+
+function replyIncomingCall(){
+  closeIncomingCallModal();
+  callPartner('我也想你了！馬上去找你 💓');
+}
+
+function startCallCooldown(seconds = 10){
+  clearInterval(callCooldownTimer);
+  const btn = el('callPartnerBtn');
+  const label = el('callPartnerBtnLabel');
+  const sendBtn = el('customCallSendBtn');
+  const partnerRole = myRole === 'fox' ? 'husky' : 'fox';
+  const partnerName = state.profiles[partnerRole]?.display_name || '對方';
+  let left = seconds;
+  window._callCooldownActive = true;
+  if(btn) btn.disabled = true;
+  if(sendBtn) sendBtn.disabled = true;
+  if(label) label.textContent = `已呼叫 (${left}s)`;
+  callCooldownTimer = setInterval(()=>{
+    left--;
+    if(left <= 0){
+      clearInterval(callCooldownTimer);
+      window._callCooldownActive = false;
+      if(btn) btn.disabled = false;
+      if(sendBtn) sendBtn.disabled = false;
+      if(label) label.textContent = `呼叫${partnerName}`;
+    }else if(label){
+      label.textContent = `已呼叫 (${left}s)`;
+    }
+  }, 1000);
+}
+
+function sendCustomCall(){
+  const input = el('customCallInput');
+  const msg = (input?.value || '').trim();
+  if(!msg) return callPartner('對方想你了！快找找他聊天 🥺');
+  if(input) input.value = '';
+  callPartner(msg);
+}
+
+async function callPartner(customMessage){
+  if(window._callCooldownActive) return showToast('剛呼叫過對方囉，稍等幾秒再呼 💓');
+  const partnerRole = myRole === 'fox' ? 'husky' : 'fox';
+  const me = state.profiles[myRole] || { emoji: '🐺', display_name: '大狗' };
+  const partner = state.profiles[partnerRole] || { emoji: '🦊', display_name: '小狐狸' };
+  const text = (typeof customMessage === 'string' && customMessage.trim())
+    ? customMessage.trim().slice(0, 60)
+    : '對方想你了！快找找他聊天 🥺';
+
+  try{ navigator.vibrate?.(45); }catch{}
+
+  if(IS_DEMO){
+    startCallCooldown(5);
+    showToast(`已呼叫 ${partner.emoji} ${partner.display_name}！（試玩模式預覽通知）`);
+    setTimeout(()=>{
+      showIncomingCallBanner({
+        id: 'demo-' + Date.now(),
+        kind: 'call',
+        title: `${me.emoji} ${me.display_name} 正在呼叫你！`,
+        body: text,
+        created_at: new Date().toISOString()
+      });
+    }, 900);
+    return;
+  }
+
+  if(!navigator.onLine || !currentUser) return showToast('尚未連線，請連線後再呼叫對方');
+
+  const btn = el('callPartnerBtn');
+  if(btn) btn.disabled = true;
+  try{
+    const { data, error } = await sb.rpc('call_partner', { p_message: text });
+    if(error){
+      const msg = String(error.message || '');
+      if(error.code === '42883' || error.code === 'PGRST202' || msg.includes('call_partner')){
+        showToast('請先在 Supabase SQL Editor 執行 supabase_ping_setup.sql 啟用呼叫功能');
+      }else{
+        showToast(msg || '呼叫失敗，請稍後再試');
+      }
+      if(btn) btn.disabled = false;
+      return;
+    }
+    startCallCooldown(10);
+    fireConfetti(0.35);
+    showToast(`💓 已呼叫 ${partner.emoji} ${partner.display_name}！對方手機將跳出震動通知`);
+  }catch{
+    if(btn) btn.disabled = false;
+    showToast('網路不穩定，請再試一次');
+  }
 }

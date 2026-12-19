@@ -1,7 +1,7 @@
 // Bump the revision when changing the shell. Never store authentication or API responses.
 const scope = self.registration.scope;
 const prefix = 'pug-bank-vinyl:' + scope + ':';
-const revision = prefix + '20261218-2';
+const revision = prefix + '20261219-3';
 const url = path => new URL(path, scope).href;
 const entry = url('index.html');
 const assets = ['index.html','app.css','mobile-v2.css','manifest.json','config.js','deps.js',
@@ -51,19 +51,25 @@ self.addEventListener('push',event=>{
  event.waitUntil((async()=>{
    let info={};
    try{info=event.data.json()||{}}catch{}
-   const tab=['home','award','coupons','tracks'].includes(info.tab)?info.tab:'home';
+   const tab=['home','award','coupons','tracks','food','diary'].includes(info.tab)?info.tab:'home';
+   const isCall=info.kind==='call' || (typeof info.title==='string' && info.title.includes('呼叫'));
    await self.registration.showNotification(info.title||'小巴銀行',{
      body:info.body||'你有一則新通知，點開查看。',icon:url('icon-192.png'),
-     tag:'pug-'+(info.id||Date.now()),data:{tab,id:info.id},
-     lang:'zh-Hant-TW',renotify:false
+     badge:url('icon-192.png'),
+     tag:isCall?'pug-call':'pug-'+(info.id||Date.now()),
+     data:{tab,id:info.id,kind:info.kind||''},
+     vibrate:isCall?[220,100,220,100,350]:[140,60,140],
+     lang:'zh-Hant-TW',
+     renotify:isCall,
+     requireInteraction:isCall
    });
    const windows=await self.clients.matchAll({type:'window',includeUncontrolled:true});
-   for(const win of windows)if(win.url.startsWith(scope))win.postMessage({kind:'alert-arrived',tab});
+   for(const win of windows)if(win.url.startsWith(scope))win.postMessage({kind:'alert-arrived',tab,alert:info});
  })())
 });
 self.addEventListener('notificationclick',event=>{
  const data=event.notification.data||{};
- const tab=['home','award','coupons','tracks'].includes(data.tab)?data.tab:'home';
+ const tab=['home','award','coupons','tracks','food','diary'].includes(data.tab)?data.tab:'home';
  event.notification.close();
  event.waitUntil((async()=>{
    const windows=await self.clients.matchAll({type:'window',includeUncontrolled:true});
