@@ -22,7 +22,7 @@
   <script defer src="./config.js"></script>
   <script defer src="./deps.js"></script>
   <script defer src="./cloud.js"></script>
-  <script defer src="./mobile-v2.js"></script>
+  <script defer src="./mobile-v3.js"></script>
   <style>
     :root {
       --sat: env(safe-area-inset-top, 0px);
@@ -304,6 +304,31 @@
     }
   </style>
   <link rel="stylesheet" href="./mobile-v2.css">
+<style>
+    #diaryRepliesBox {display:grid;gap:9px}
+    .pair-status {background:#e5c1850b;border:1px solid #e5c18538;border-radius:16px;padding:13px 15px}
+    .pair-status strong {font-size:14px;color:#f1d4a6}
+    .pair-status.shared {background:#f472b60a;border-color:#f472b63c}
+    .pair-status.shared strong {color:#f7abcd}
+    .pair-status p {font-size:12px;color:#cbc6cd;line-height:1.65;margin-top:4px}
+    .pair-reply {border:1px solid #ffffff12;background:#0c0b1199;border-radius:14px;padding:12px 14px}
+    .pair-reply div {display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px}
+    .pair-reply span {font-size:12px;color:#aaa6b1}
+    .pair-reply .answered {color:#e5c185}
+    .pair-reply p {font-size:15px;line-height:1.85;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:8px}
+    .pair-reply,.pair-status {min-width:0}
+    #diaryError,#diaryNotice {font-size:13px;color:#fdc7af;line-height:1.6}
+    #diaryError button {text-decoration:underline;padding:6px;color:#f5d4ac}
+    #diaryNotice:empty {display:none}
+    #diaryEditor textarea,#customCallInput {min-width:0;font-size:16px}
+    #diarySaveBtn:disabled {opacity:.6}
+    #diarySaveBtn {min-height:44px}
+    #diaryEditorLabel {font-size:14px}
+    #diaryHistoryList .shrink-0 {white-space:nowrap}
+    #diaryHistoryList button {min-width:0}
+    #foodResultText {overflow-wrap:anywhere}
+    #foodPoolChips span {overflow-wrap:anywhere;max-width:100%}
+    </style>
 </head>
 <body class="vinyl-bg min-h-screen font-sans selection:bg-loverpink/30">
 
@@ -568,7 +593,7 @@
               <div class="text-xs font-bold text-loverpink flex items-center gap-1.5">
                 <span>🔔</span> 想你呼叫鈴
               </div>
-              <p class="text-[11px] text-zinc-400 mt-0.5 leading-snug">一鍵呼叫對方，手機立刻跳出震動通知</p>
+              <p class="text-[11px] text-zinc-400 mt-0.5 leading-snug">傳送站內呼叫，已開啟推播的手機也會收到通知</p>
             </div>
             <button id="callPartnerBtn" type="button" onclick="callPartner()" class="call-btn-glow shrink-0 px-4 py-2.5 rounded-2xl bg-gradient-to-r from-loverpink via-rosegold to-champagne text-obsidian font-bold text-xs flex items-center gap-1.5 active:scale-95 transition shadow-lg">
               <span id="callPartnerEmoji">🦊</span>
@@ -841,21 +866,23 @@
             <h3 id="diaryQuestionText" class="text-[19px] font-bold text-zinc-100 leading-snug">你覺得對方像什麼動物呢？</h3>
             <div class="flex items-center justify-between gap-2">
               <div id="diaryQuestionMeta" class="text-xs text-zinc-400 tracking-wide">#第2個問題 · Dec 19. 2026</div>
-              <button type="button" onclick="remindPartnerDiary()" class="text-[11px] text-loverpink hover:underline shrink-0">🔔 提醒對方寫</button>
+              <button type="button" id="diaryRemind" onclick="remindPartnerDiary()" class="text-[11px] text-loverpink hover:underline shrink-0">🔔 提醒對方寫</button>
             </div>
           </div>
 
           <!-- Both Partners' Replies (Clean Stacked Diary Layout) -->
-          <div id="diaryRepliesBox" class="space-y-4 pt-1"></div>
+          <div id="diaryError" class="hidden" role="alert"><span id="diaryErrorText"></span> <button type="button" onclick="syncData()">重新讀取</button></div>
+          <div id="diaryRepliesBox" class="pt-1" aria-live="polite"></div>
+          <p id="diaryNotice" role="status"></p>
         </div>
 
         <!-- My Reply Editor Card -->
-        <div class="glass-card rounded-2xl p-4 space-y-3 border border-champagne/25">
+        <div id="diaryEditor" class="glass-card rounded-2xl p-4 space-y-3 border border-champagne/25">
           <div class="flex items-center justify-between">
             <div id="diaryEditorLabel" class="text-xs font-semibold text-champagne">✍️ 寫下我的回覆</div>
             <span id="diaryEditorHint" class="text-[10px] text-zinc-500">回覆後會自動通知對方</span>
           </div>
-          <textarea id="diaryAnswerInput" rows="3" maxlength="500" placeholder="寫下今天想對對方說的話…" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900/90 border border-zinc-800 text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-loverpink leading-relaxed"></textarea>
+          <textarea id="diaryAnswerInput" aria-labelledby="diaryEditorLabel" autocomplete="off" oninput="rememberDraft()" rows="3" maxlength="500" placeholder="寫下今天想對對方說的話…" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900/90 border border-zinc-800 text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-loverpink leading-relaxed"></textarea>
           <button id="diarySaveBtn" type="button" onclick="submitDiaryAnswer()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-loverpink via-rosegold to-champagne text-obsidian font-bold text-xs active:scale-[0.98] transition">
             💌 儲存回覆並通知對方
           </button>
@@ -2136,7 +2163,7 @@
         }
       });
       if (tabName === 'food') { drawFoodWheel(); renderFoodPoolChips(); }
-      if (tabName === 'diary') { renderDiary(true); }
+      if (tabName === 'diary') { renderDiary(); requestRefresh(); }
       window.scrollTo(0,0);
     }
 
@@ -2452,15 +2479,18 @@
     let lastFoodResult = '';
 
     function saveFoodLists() {
+      lastFoodResult = '';
+      el('foodResultCard').classList.add('hidden');
       if(!storage.set('pug_bank_food_lists',JSON.stringify(foodLists)))showToast('此瀏覽器無法儲存，下次開啟會重設');
     }
 
     function setFoodMode(mode) {
       if (isFoodSpinning || !FOOD_MODE_META[mode]) return;
       foodMode = mode;
+      lastFoodResult = '';
       for (const [key, meta] of Object.entries(FOOD_MODE_META)) {
         const btn = document.getElementById(meta.btnId);
-        if (btn) btn.className = key === mode ? meta.activeClass : FOOD_BTN_IDLE;
+        if (btn) { btn.className = key === mode ? meta.activeClass : FOOD_BTN_IDLE; btn.setAttribute('aria-pressed',String(key === mode)); }
       }
       document.getElementById('foodResultCard').classList.add('hidden');
       drawFoodWheel();
@@ -2519,14 +2549,17 @@
 
     function spinFoodWheel() {
       const items = foodLists[foodMode] || [];
-      if (isFoodSpinning || items.length < 2) return showToast('轉盤至少需要 2 個選項喔！');
+      if (isFoodSpinning) return;
+      if (items.length < 2) return showToast('轉盤至少需要 2 個選項喔！');
 
       isFoodSpinning = true;
       document.getElementById('foodResultCard').classList.add('hidden');
 
       const startAngle = foodAngle;
-      const extraSpins = Math.PI * 2 * (5 + Math.random() * 3);
-      const targetAngle = startAngle + extraSpins;
+      // Stop on a segment centre so the pointer and invitation always agree.
+      const selected = Math.floor(Math.random() * items.length);
+      const turn = Math.PI * 2;
+      const targetAngle = turn * (7 - (selected + .5) / items.length);
       const duration=matchMedia('(prefers-reduced-motion: reduce)').matches?1:3400;
       const startTime = performance.now();
 
@@ -2560,7 +2593,7 @@
     }
 
     function inviteFoodResult() {
-      if (!lastFoodResult) return;
+      if (isFoodSpinning || !lastFoodResult || !foodLists[foodMode].includes(lastFoodResult)) return;
       const meta = FOOD_MODE_META[foodMode] || FOOD_MODE_META.simple;
       openInviteModal(`${meta.invitePrefix}：${lastFoodResult}`, null);
     }
@@ -3102,71 +3135,112 @@
       selectDiaryDay(cur + delta);
     }
 
-    function renderDiary(syncEditor = false) {
+    // Replies live only in the current session. Never cache answers in localStorage.
+    const diaryDrafts = new Map(), diaryMessages = new Map();
+    let diaryBusy = null, diaryRevision = 0, diaryProblem = '', diaryReady = IS_DEMO;
+    let diaryLastToday = null;
+    function resetDiary() {
+      diaryRevision++; diaryReady = IS_DEMO; diaryProblem = '';
+      diaryLastToday = diaryBusy = diarySelectedDay = null;
+      diaryDrafts.clear(); diaryMessages.clear();
+      el('diaryRepliesBox').replaceChildren();
+      el('diaryHistoryList').replaceChildren();
+      el('diaryAnswerInput').value = '';
+      el('diaryQuestionText').textContent = '';
+      el('diaryNotice').textContent = '';
+    }
+    function diaryReadError() {
+      diaryProblem = diaryReady ? '更新失敗，以下是上次同步的紀錄。' : '暫時讀不到日記，請重新讀取。';
+      renderDiary();
+    }
+    function diaryRead(revision, entries, questions) {
+      if (revision !== diaryRevision || diaryBusy !== null) return;
+      if (entries?.error || questions?.error || !Array.isArray(entries?.data)
+          || !Array.isArray(questions?.data) || !questions.data.length) return diaryReadError();
+      // Recover a committed first answer even when its HTTP receipt was lost.
+      for (const entry of entries.data) {
+        const day = Number(entry.question_day);
+        if (entry.role === myRole && !state.diaryEntries.some(old => old.role === myRole && Number(old.question_day) === day)) {
+          diaryDrafts.delete(day); diaryMessages.delete(day);
+        }
+      }
+      state.diaryEntries = entries.data;
+      state.diaryQuestions = questions.data;
+      diaryReady = true; diaryProblem = '';
+    }
+    function rememberDraft() {
+      const day = diarySelectedDay;
+      if (!day || diaryBusy === day) return;
+      diaryDrafts.set(day, el('diaryAnswerInput').value);
+      diaryMessages.delete(day);
+      el('diaryNotice').textContent = '';
+    }
+    function renderDiary() {
       const maxDay = getTodayDiaryDay();
-      if (!diarySelectedDay || diarySelectedDay > maxDay) diarySelectedDay = maxDay;
+      if (!diarySelectedDay || diarySelectedDay > maxDay ||
+          (diaryLastToday !== maxDay && diarySelectedDay === diaryLastToday &&
+            !diaryDrafts.has(diarySelectedDay) && diaryBusy === null)) diarySelectedDay = maxDay;
+      diaryLastToday = maxDay;
       const dayNum = diarySelectedDay;
-      const dateInfo = getDiaryDateForDay(dayNum);
-      const question = getDiaryQuestionText(dayNum);
       const entries = state.diaryEntries || [];
       const dayEntries = entries.filter(e => Number(e.question_day) === dayNum);
-      const foxEntry = dayEntries.find(e => e.role === 'fox');
-      const huskyEntry = dayEntries.find(e => e.role === 'husky');
       const myEntry = dayEntries.find(e => e.role === myRole);
-
-      // Unread dot on nav bar if I haven't answered today's question
-      const answeredToday = entries.some(e => Number(e.question_day) === maxDay && e.role === myRole);
-      const dot = document.getElementById('diaryUnreadDot');
-      if (dot) dot.classList.toggle('hidden', answeredToday);
-
-      const qEl = document.getElementById('diaryQuestionText');
-      if (!qEl) return;
-      qEl.textContent = question;
-      document.getElementById('diaryQuestionMeta').textContent = `#第${dayNum}個問題 · ${dateInfo.pretty}`;
-
-      const prevBtn = document.getElementById('diaryPrevBtn');
-      const nextBtn = document.getElementById('diaryNextBtn');
-      const todayBtn = document.getElementById('diaryTodayBtn');
-      if (prevBtn) prevBtn.disabled = dayNum <= 1;
-      if (nextBtn) nextBtn.disabled = dayNum >= maxDay;
-      if (todayBtn) todayBtn.classList.toggle('opacity-50', dayNum === maxDay);
-
-      const fox = state.profiles.fox || { emoji: '🦊', display_name: '小狐狸' };
-      const husky = state.profiles.husky || { emoji: '🐺', display_name: '大狗' };
-      const pair = [
-        { profile: fox, entry: foxEntry, isMe: myRole === 'fox' },
-        { profile: husky, entry: huskyEntry, isMe: myRole === 'husky' }
-      ];
-
-      document.getElementById('diaryRepliesBox').innerHTML = pair.map(({ profile, entry, isMe }) => {
-        const timeStr = entry?.updated_at
-          ? new Date(entry.updated_at).toLocaleString('zh-TW', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })
-          : '';
-        const bodyHtml = entry?.answer
-          ? `<p class="text-[14px] text-zinc-100 leading-7 whitespace-pre-line break-words">${escapeHtml(entry.answer)}</p>`
-          : `<p class="text-xs text-zinc-500 italic">${isMe ? '你還沒寫下這一題的回覆喔，在下方寫給對方看吧 ✍️' : `${escapeHtml(profile.display_name)} 還沒回覆這一題，可以點右上角提醒他 🔔`}</p>`;
-        return `
-          <div class="rounded-2xl p-4 bg-zinc-950/55 border ${entry?.answer ? 'border-zinc-800/90' : 'border-dashed border-zinc-800'} space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <div class="text-sm font-bold text-champagne flex items-center gap-1.5">
-                <span>${escapeHtml(profile.emoji)}</span>
-                <span>${escapeHtml(profile.display_name)}</span>
-              </div>
-              ${timeStr ? `<span class="text-[10px] text-zinc-500">${timeStr}</span>` : ''}
-            </div>
-            ${bodyHtml}
-          </div>
-        `;
-      }).join('');
-
-      document.getElementById('diaryEditorLabel').textContent = myEntry
-        ? `✏️ 修改我在「#第${dayNum}個問題」的回覆`
-        : `✍️ 寫下我在「#第${dayNum}個問題」的回覆`;
-
-      const textarea = document.getElementById('diaryAnswerInput');
-      if (textarea && (syncEditor || document.activeElement !== textarea)) {
-        textarea.value = myEntry?.answer || '';
+      const other = myRole === 'fox' ? 'husky' : 'fox';
+      const partnerEntry = dayEntries.find(e => e.role === other);
+      const open = Boolean(myEntry?.answer && partnerEntry?.answer);
+      const question = getDiaryQuestionText(dayNum);
+      el('diaryQuestionText').textContent = diaryReady ? question : '正在等候題目';
+      el('diaryQuestionMeta').textContent = '第 ' + dayNum + ' 題　·　' + getDiaryDateForDay(dayNum).iso;
+      el('diaryPrevBtn').disabled = dayNum <= 1;
+      el('diaryNextBtn').disabled = dayNum >= maxDay;
+      el('diaryTodayBtn').classList.toggle('opacity-50', dayNum === maxDay);
+      el('diaryUnreadDot').classList.toggle('hidden', !diaryReady || entries.some(e => Number(e.question_day) === maxDay && e.role === myRole));
+      el('diaryRemind').classList.toggle('hidden', Boolean(partnerEntry) || !diaryReady || !!diaryProblem);
+      el('diaryError').classList.toggle('hidden', !diaryProblem);
+      el('diaryErrorText').textContent = diaryProblem;
+      el('diaryNotice').textContent = diaryMessages.get(dayNum) || '';
+      const box = el('diaryRepliesBox');
+      box.replaceChildren();
+      if (diaryReady) {
+        const status = document.createElement('div');
+        status.className = 'pair-status' + (open ? ' shared' : '');
+        const heading = document.createElement('strong');
+        heading.textContent = open ? '💕 雙方已回覆' : myEntry ? '✓ 我的回覆已送出' :
+          partnerEntry ? '💌 對方已回覆，等你寫下答案' : '🔒 一起寫下這一題的答案';
+        const hint = document.createElement('p');
+        hint.textContent = open ? '這一題的兩份答案都已解鎖。' : myEntry ?
+          '已儲存到雲端。等對方回覆，就能一起看答案。' : '同一題兩人都送出後，才會顯示彼此的答案。';
+        status.append(heading,hint);
+        box.append(status);
+        for (const [role, entry] of [[myRole,myEntry],[other,partnerEntry]]) {
+          const profile = state.profiles[role];
+          const card = document.createElement('section');
+          card.className = 'pair-reply';
+          const row = document.createElement('div'), name = document.createElement('b'), badge = document.createElement('span');
+          name.textContent = profile.emoji + ' ' + profile.display_name + (role === myRole ? '（我）' : '');
+          badge.textContent = entry ? (role === myRole ? '已送出' : '已回覆') : '尚未回覆';
+          if (entry) badge.className = 'answered';
+          row.append(name,badge); card.append(row);
+          if (open) {
+            const answer = document.createElement('p');
+            answer.textContent = entry.answer;
+            card.append(answer);
+          }
+          box.append(card);
+        }
       }
+      const showEditor = diaryReady && (!myEntry || open);
+      el('diaryEditor').classList.toggle('hidden', !showEditor);
+      el('diaryEditorLabel').textContent = myEntry ? '修改我的回覆' : '寫下我的回覆';
+      el('diaryEditorHint').textContent = '最多 500 字';
+      const input = el('diaryAnswerInput');
+      const value = showEditor ? (diaryDrafts.get(dayNum) ?? myEntry?.answer ?? '') : '';
+      if (input.value !== value) input.value = value;
+      input.disabled = diaryBusy === dayNum || !showEditor;
+      el('diarySaveBtn').disabled = diaryBusy !== null || !showEditor || !!diaryProblem;
+      el('diarySaveBtn').textContent = diaryBusy === dayNum ? '送出中…' : myEntry ? '儲存修改' : '💌 送出回覆';
+      el('diaryHistoryList').replaceChildren();
+      if (!diaryReady) { el('diaryArchiveCount').textContent = '尚未同步'; return; }
 
       // Render past diary history (newest first, up to 30 days)
       const startDay = Math.max(1, maxDay - 29);
@@ -3178,7 +3252,7 @@
         const badge = bothDone
           ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-loverpink/15 text-loverpink border border-loverpink/30 shrink-0">💕 雙方已寫</span>'
           : oneDone
-            ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-champagne/15 text-champagne border border-champagne/30 shrink-0">✍️ 1/2</span>'
+            ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-champagne/15 text-champagne border border-champagne/30 shrink-0">${dEntries[0].role === myRole ? "我已送出" : "對方已回覆"}</span>`
             : '<span class="text-[10px] px-2 py-0.5 rounded-full bg-zinc-900 text-zinc-500 border border-zinc-800 shrink-0">未回覆</span>';
         const activeBorder = d === dayNum ? 'border-loverpink/50 bg-loverpink/10' : 'border-zinc-800/80 bg-zinc-900/70';
         historyRows.push(`
@@ -3198,58 +3272,62 @@
     }
 
     async function submitDiaryAnswer() {
-      const textarea = document.getElementById('diaryAnswerInput');
-      const answer = (textarea?.value || '').trim();
+      const day = diarySelectedDay;
+      if (diaryBusy !== null || !diaryReady || diaryProblem || el('diaryAnswerInput').disabled) return;
+      const answer = el('diaryAnswerInput').value.trim();
       if (!answer) return showToast('先寫點什麼再送出吧 ✍️');
-
-      const dayNum = diarySelectedDay || getTodayDiaryDay();
-      const dateInfo = getDiaryDateForDay(dayNum);
-      const question = getDiaryQuestionText(dayNum);
-
-      if (IS_DEMO) {
-        const existingIdx = state.diaryEntries.findIndex(e => Number(e.question_day) === dayNum && e.role === myRole);
-        const row = { question_day: dayNum, entry_date: dateInfo.iso, question_text: question, role: myRole, answer, updated_at: new Date().toISOString() };
-        if (existingIdx >= 0) state.diaryEntries[existingIdx] = row;
-        else state.diaryEntries.unshift(row);
-        renderDiary(true);
-        fireConfetti(0.45);
-        return showToast('已儲存日記回覆！（試玩模式）');
+      const mine = row => Number(row.question_day) === day && row.role === myRole;
+      if (state.diaryEntries.find(mine)?.answer === answer) return showToast('回覆沒有變更，已儲存的內容會保留。');
+      rememberDraft();
+      if (!IS_DEMO && (!navigator.onLine || !currentUser)) {
+        diaryMessages.set(day,'尚未送出。請連線後再試，文字會保留在本頁。');
+        return renderDiary();
       }
-
-      const btn = document.getElementById('diarySaveBtn');
-      if (btn) { btn.disabled = true; btn.textContent = '儲存中…'; }
+      const token = authEpoch;
+      const question = getDiaryQuestionText(day);
+      const date = getDiaryDateForDay(day).iso;
+      diaryBusy = day; diaryRevision++; renderDiary();
+      let confirmed = false;
       try {
-        const { data, error } = await sb.rpc('submit_diary_answer', {
-          p_question_day: dayNum,
-          p_entry_date: dateInfo.iso,
-          p_question_text: question,
-          p_answer: answer
-        });
-        if (error) {
-          const msg = String(error.message || '');
-          if (error.code === '42883' || error.code === 'PGRST202' || msg.includes('submit_diary_answer')) {
-            showToast('請先在 Supabase SQL Editor 執行 supabase_diary_setup.sql 啟用日記功能');
-          } else {
-            showToast(msg || '儲存失敗，請稍後再試');
+        let rows;
+        if (IS_DEMO) {
+          rows = state.diaryEntries.filter(e => !mine(e));
+          rows.push({question_day: day, entry_date: date, role: myRole, answer, question_text: question});
+        } else {
+          const { data, error } = await sb.rpc('submit_diary_answer', {
+            p_question_day: day, p_entry_date: date, p_question_text: question, p_answer: answer
+          });
+          if (token !== authEpoch) return;
+          if (error || data?.status !== 'ok' || data.question_day !== day || data.role !== myRole ||
+              !Array.isArray(data.entries) || !data.entries.some(mine)) {
+            diaryMessages.set(day, error?.code === 'P0001' ? error.message : '尚未確認送出結果。請重新同步後核對，文字暫存於本頁。');
+            return;
           }
-          return;
+          rows = data.entries;
         }
-        const existingIdx = state.diaryEntries.findIndex(e => Number(e.question_day) === dayNum && e.role === myRole);
-        const row = { question_day: dayNum, entry_date: dateInfo.iso, question_text: question, role: myRole, answer, updated_at: new Date().toISOString() };
-        if (existingIdx >= 0) state.diaryEntries[existingIdx] = row;
-        else state.diaryEntries.unshift(row);
-        renderDiary(true);
-        const bothDone = state.diaryEntries.some(e => Number(e.question_day) === dayNum && e.role === 'fox')
-          && state.diaryEntries.some(e => Number(e.question_day) === dayNum && e.role === 'husky');
-        fireConfetti(bothDone ? 0.8 : 0.4);
-        showToast(bothDone ? '💕 兩人都完成今天的日記啦！' : '💌 回覆已儲存，已通知對方來看！');
-        requestRefresh(false);
+        state.diaryEntries = rows;
+        diaryDrafts.delete(day); diaryMessages.delete(day);
+        diaryProblem = ''; confirmed = true;
       } catch {
-        showToast('網路不穩定，請再試一次');
+        if (token === authEpoch) diaryMessages.set(day,'連線中斷，尚未確認送出結果。請重新同步後核對。');
       } finally {
-        if (btn) { btn.disabled = false; btn.textContent = '💌 儲存回覆並通知對方'; }
+        if (token === authEpoch) {
+          diaryBusy = null; diaryRevision++;
+          renderDiary(); requestRefresh();
+          if (confirmed) {
+            showToast('第 ' + day + ' 題已儲存' + (IS_DEMO ? '（試玩模式）' : ' ✓'));
+            fireConfetti(0.4);
+          }
+        }
       }
     }
+
+    // Resync while waiting if the realtime connection goes down.
+    setInterval(() => {
+      if (currentUser && currentTab === 'diary' && !document.hidden && navigator.onLine && diaryBusy === null) {
+        if (!subscribed || diaryProblem || diaryLastToday !== getTodayDiaryDay()) requestRefresh();
+      }
+    }, 30000);
 
     function remindPartnerDiary() {
       const dayNum = diarySelectedDay || getTodayDiaryDay();

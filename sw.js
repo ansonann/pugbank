@@ -1,11 +1,11 @@
 // Bump the revision when changing the shell. Never store authentication or API responses.
 const scope = self.registration.scope;
 const prefix = 'pug-bank-vinyl:' + scope + ':';
-const revision = prefix + '20261219-4';
+const revision = prefix + '20261219-pair-5';
 const url = path => new URL(path, scope).href;
 const entry = url('index.html');
 const assets = ['index.html','app.css','mobile-v2.css','manifest.json','config.js','deps.js',
-  'cloud.js','mobile-v2.js','icon-192.png','icon-512.png','apple-touch-icon.png'].map(url);
+  'cloud.js','mobile-v3.js','icon-192.png','icon-512.png','apple-touch-icon.png'].map(url);
 self.addEventListener('install', event => {
   event.waitUntil((async()=>{
     const cache = await caches.open(revision);
@@ -64,7 +64,7 @@ self.addEventListener('push',event=>{
      requireInteraction:isCall
    });
    const windows=await self.clients.matchAll({type:'window',includeUncontrolled:true});
-   for(const win of windows)if(win.url.startsWith(scope))win.postMessage({kind:'alert-arrived',tab,alert:info});
+   for(const win of windows)if(win.url.startsWith(scope))win.postMessage({kind:'alert-arrived',tab,alert:{id:info.id}});
  })())
 });
 self.addEventListener('notificationclick',event=>{
@@ -76,7 +76,7 @@ self.addEventListener('notificationclick',event=>{
    const win=windows.find(w=>w.url.startsWith(scope));
    if(win){
      await win.focus();
-     win.postMessage({kind:'alert-open',tab});
-   }else await self.clients.openWindow(url('./?alert='+tab));
+     win.postMessage({kind:'alert-open',tab,id:data.id});
+   }else await self.clients.openWindow(url('./?alert='+tab+(data.id?'&notice='+encodeURIComponent(data.id):'')));
  })())
 });
