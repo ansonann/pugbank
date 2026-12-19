@@ -1,7 +1,7 @@
 // Bump the revision when changing the shell. Never store authentication or API responses.
 const scope = self.registration.scope;
 const prefix = 'pug-bank-vinyl:' + scope + ':';
-const revision = prefix + '20261219-3';
+const revision = prefix + '20261219-4';
 const url = path => new URL(path, scope).href;
 const entry = url('index.html');
 const assets = ['index.html','app.css','mobile-v2.css','manifest.json','config.js','deps.js',
