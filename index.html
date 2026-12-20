@@ -22,7 +22,9 @@
   <script defer src="./config.js"></script>
   <script defer src="./deps.js"></script>
   <script defer src="./cloud.js"></script>
-  <script defer src="./mobile-v3.js"></script>
+  <script defer src="./mobile-v4.js"></script>
+  <script defer src="./pair.js"></script>
+  <script defer src="./shiba.js"></script>
   <style>
     :root {
       --sat: env(safe-area-inset-top, 0px);
@@ -245,7 +247,7 @@
       top: 6px;
       bottom: 6px;
       left: 6px;
-      width: calc((100% - 12px) / 6);
+      width: calc((100% - 12px) / 7);
       border-radius: 9999px;
       background: linear-gradient(
         155deg,
@@ -304,6 +306,7 @@
     }
   </style>
   <link rel="stylesheet" href="./mobile-v2.css">
+  <link rel="stylesheet" href="./shiba.css">
 <style>
     #diaryRepliesBox {display:grid;gap:9px}
     .pair-status {background:#e5c1850b;border:1px solid #e5c18538;border-radius:16px;padding:13px 15px}
@@ -774,6 +777,7 @@
             </button>
           </div>
 
+          <button class="date-archive" onclick="Pair.archive()">查看已完成的自訂約會 <span aria-hidden="true">→</span></button>
           <!-- View Switcher: List vs Polaroid Memory Wall -->
           <div class="grid grid-cols-2 gap-1.5 pt-1">
             <button id="viewModeList" onclick="setTrackViewMode('list')" class="py-1.5 rounded-xl bg-zinc-200 text-obsidian text-[11px] font-bold transition">📋 100 曲目清單</button>
@@ -905,13 +909,34 @@
         </div>
       </div>
 
+<section id="tab-pet" class="tab-panel hidden">
+  <div class="dog-top"><div><h2>柴柴的小院</h2><p id="dogAge">正在回家…</p></div>
+  <button class="dog-mini" onclick="Shiba.diary()"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="4"/><path d="M7 3v4m10-4v4M3 10h18M8 15h2m4 0h2"/></svg>狗糧日記</button></div>
+  <div id="petError" role="status" hidden></div>
+  <div class="garden">
+    <div id="dogStage" role="button" tabindex="0" aria-label="摸摸柴柴" onclick="Shiba.touch(event)">
+      <div id="dogCanvas"></div><div id="dogSpeech" aria-live="polite">汪！等你回來好久了。</div>
+      <span id="dogHour"></span><div id="dogFX"></div>
+    </div>
+    <div class="dog-status"><div><b id="dogMood">期待中</b><span id="dogClean"></span></div><div id="dogFood"></div></div>
+    <div id="dogActions"></div>
+  </div>
+  <div class="dog-feed"><div><h3>今天的狗糧</h3><div id="dogFed"></div></div>
+    <button class="dog-primary" onclick="Shiba.feed()"><svg viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/></svg>照片餵食</button>
+  </div>
+  <div class="dog-row">
+    <button onclick="Shiba.shop()"><svg viewBox="0 0 24 24"><path d="M4 10v11h16V10M2 10l3-7h14l3 7a3.3 3.3 0 0 1-6.7 0 3.3 3.3 0 0 1-6.6 0A3.3 3.3 0 0 1 2 10ZM9 21v-6h6v6"/></svg>柴柴小舖</button>
+    <button onclick="Shiba.guide()"><svg viewBox="0 0 24 24"><path d="M12 21C1 14-1 7 5 4c3-1 5 0 7 3 2-3 4-4 7-3 6 3 4 10-7 17Z"/></svg>成長手冊</button>
+  </div>
+  <div class="dog-paper"><div><span>柴柴叼回來的本週提案</span><p id="dogIdea">等我去散個步…</p></div><button id="dogInvite" onclick="Shiba.invite()">邀約 →</button></div>
+</section>
     </main>
 
-    <!-- iOS Liquid Glass Floating Tab Bar (6 Tabs) -->
+    <!-- iOS Liquid Glass Floating Tab Bar (7 Tabs) -->
     <nav class="liquid-dock-wrap" aria-label="主導覽列">
       <div class="liquid-dock">
         <div id="navLiquidPill" class="liquid-active-pill" style="transform: translateX(0%);"></div>
-        <div class="grid grid-cols-6 relative">
+        <div class="grid dock-seven relative">
           <button onclick="switchTab('home')" data-tab="home" data-idx="0" class="nav-btn liquid-nav-btn flex flex-col items-center justify-center gap-0.5 py-2 text-champagne">
             <i data-lucide="credit-card" class="w-[19px] h-[19px]"></i>
             <span class="text-[10px] font-semibold tracking-wide">卡片</span>
@@ -923,7 +948,7 @@
           </button>
           <button onclick="switchTab('tracks')" data-tab="tracks" data-idx="2" class="nav-btn liquid-nav-btn flex flex-col items-center justify-center gap-0.5 py-2 text-zinc-300/70">
             <i data-lucide="disc" class="w-[19px] h-[19px]"></i>
-            <span class="text-[10px] font-medium">100 曲目</span>
+            <span class="text-[10px] font-medium">曲目</span>
           </button>
           <button onclick="switchTab('award')" data-tab="award" data-idx="3" class="nav-btn liquid-nav-btn flex flex-col items-center justify-center gap-0.5 py-2 text-zinc-300/70">
             <i data-lucide="heart" class="w-[19px] h-[19px]"></i>
@@ -938,6 +963,10 @@
             <span class="text-[10px] font-medium">日記</span>
             <span id="diaryUnreadDot" class="hidden absolute top-1.5 right-3 w-2 h-2 rounded-full bg-loverpink shadow-[0_0_8px_#f472b6]"></span>
           </button>
+          <button onclick="switchTab('pet')" data-tab="pet" data-idx="6" class="nav-btn liquid-nav-btn flex flex-col items-center justify-center gap-0.5 py-2 text-zinc-300/70">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 17c0-2.8 4-7 7-7s7 4.2 7 7c0 4.8-4 2.4-7 2.4S5 21.8 5 17Z"/><ellipse cx="3.3" cy="10" rx="1.8" ry="2.4"/><ellipse cx="8.5" cy="5" rx="2" ry="2.6"/><ellipse cx="15.5" cy="5" rx="2" ry="2.6"/><ellipse cx="20.7" cy="10" rx="1.8" ry="2.4"/></svg>
+            <span class="text-[10px] font-medium">柴柴</span>
+          </button>
         </div>
       </div>
     </nav>
@@ -946,6 +975,11 @@
   <!-- ========================================================= -->
   <!-- 4. TRANSFER MODAL                                         -->
   <!-- ========================================================= -->
+  <aside id="datePrompt" role="status" hidden><button id="dateGo"></button><button id="dateLater">稍後</button></aside>
+<div class="hidden fixed inset-0 flex justify-center" id="petModal" onclick="if(event.target===this)Shiba.close()">
+ <div class="dog-sheet"><div class="dog-sheet-head"><h2 id="dogHeading"></h2><button aria-label="關閉" onclick="Shiba.close()">×</button></div>
+ <div id="dogContent"></div></div>
+</div>
   <div id="transferModal" class="hidden fixed inset-0 z-[110] bg-black/75 flex items-end sm:items-center justify-center p-4">
     <div class="w-full max-w-sm glass-card rounded-3xl p-5 border border-champagne/30 space-y-4">
       <div class="flex items-center justify-between">
@@ -1040,8 +1074,8 @@
       </div>
 
       <div>
-        <label class="block text-xs text-zinc-400 mb-1">預計時間（選填）</label>
-        <input id="invTime" type="text" placeholder="例如：這週六下午 2:00 / 下次放假" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-loverpink" />
+        <label class="block text-xs text-zinc-400 mb-1">預計時間（台北時間，選填）</label>
+        <input id="invTime" type="datetime-local" step="60" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-loverpink" />
       </div>
 
       <div>
@@ -1049,6 +1083,7 @@
         <input id="invNote" type="text" placeholder="例如：好想見你，想抱緊緊 ❤️" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-loverpink" />
       </div>
 
+      <p class="text-xs text-zinc-400">對方答應後，時間一到就會收進自訂約會，提醒你們補合照或心得。時間留白可手動完成。</p>
       <button onclick="submitInvitation()" class="w-full py-3 rounded-xl bg-gradient-to-r from-loverpink via-rosegold to-champagne text-obsidian font-bold text-sm active:scale-[0.98] transition">
         寄出專屬約會邀請 💌
       </button>
@@ -1207,14 +1242,14 @@
         <div id="pushOptions" hidden><label><input type="checkbox" id="hideDetail" onchange="setPrivacy()"> 隱藏通知內容</label><button onclick="testPush()">發送測試</button></div>
       </div>
       <div class="flex justify-between items-center"><h3 class="text-sm font-semibold text-champagne">最近的互動</h3><button onclick="markAlerts()" id="readButton">全部已讀</button></div>
-      <div id="alertFeed"></div>
+      <p class="text-xs text-zinc-400">每人保留最近 30 天，最多 60 則。清理通知不影響回憶。</p><div id="alertFeed"></div>
     </div>
   </div>
   <div id="incomingCallModal" onclick="if(event.target===this) closeIncomingCallModal()" class="hidden fixed inset-0 z-[120] bg-black/80 flex items-center justify-center p-5">
     <div class="w-full max-w-sm rounded-3xl p-6 border border-loverpink/45 text-center space-y-4 call-modal-card">
-      <div class="mx-auto w-16 h-16 rounded-full bg-loverpink/20 border border-loverpink/50 flex items-center justify-center text-3xl call-pulse-ring" id="incomingCallEmoji">🦊</div>
+      <div id="callDog"><span id="incomingCallEmoji">🐕</span></div>
       <div class="space-y-1.5">
-        <div class="text-[10px] tracking-[0.22em] uppercase text-loverpink font-semibold">LOVE CALL · 呼叫通知</div>
+        <div class="text-[10px] tracking-[0.22em] uppercase text-loverpink font-semibold">LOVE CALL · 柴柴來傳話</div>
         <h3 id="incomingCallTitle" class="text-lg font-bold text-zinc-100">小狐狸 正在呼叫你！</h3>
         <p id="incomingCallBody" class="text-sm text-zinc-200 leading-relaxed pt-1">對方想你了！快找找他聊天 🥺</p>
         <div id="incomingCallTime" class="text-[11px] text-zinc-400"></div>
@@ -1340,8 +1375,10 @@
           { id: 'demo-inv-1', from_role: 'fox', to_role: 'husky', title: '挑一間口袋名單質感咖啡廳探店，拍出讓彼此都滿意的男友視角大片', proposed_time: '這週六下午 2:30', note: '想跟你一起去喝拿鐵拍片 ❤️', status: 'pending' }
         ];
         document.getElementById('appShell').classList.remove('hidden');
+        state.bank.activated=true;
         renderAll(); initAlerts();
-        if (!state.bank.activated) openCeremony(false);
+        Shiba.demoStart();
+        switchTab('pet');
         return;
       }
 
@@ -1553,7 +1590,7 @@
     let activeMemoryTrackId = null;
     let activeMemoryEditOnly = false;
     let photoToken=0;
-    let pendingPhotoData = '';
+    let pendingPhotoData = '', memoryVersion=0, memoryFile=null;
 
     function completeTrack(id) {
       openMemoryModal(id, false);
@@ -1563,7 +1600,7 @@
       const item = state.tracks.find((t) => t.id === id);
       if (!item) return;
       ++photoToken;el('memorySubmitBtn').disabled=false;
-      activeMemoryTrackId = id;
+      activeMemoryTrackId = id; memoryVersion=item.pug_edit||0; memoryFile=null;
       activeMemoryEditOnly = editOnly;
       pendingPhotoData = item.photo_data || '';
 
@@ -1581,6 +1618,10 @@
         document.getElementById('memoryPhotoPreviewWrap').classList.add('hidden');
         document.getElementById('memoryPhotoPlaceholder').classList.remove('hidden');
       }
+      if(item.category==='自訂約會'){
+        el('memoryModalHeading').textContent='留下約會回憶';
+        el('memorySubmitBtn').textContent='儲存回憶';
+      }
       document.getElementById('memoryModal').classList.remove('hidden');
       if(editOnly && !IS_DEMO && hasPicture(item)){
         const token=photoToken;
@@ -1594,7 +1635,7 @@
     }
 
     function closeMemoryModal() {
-      ++photoToken;pendingPhotoData='';el('memoryPhotoInput').value='';el('memoryPhotoPreview').removeAttribute('src');
+      memoryFile=null; ++photoToken;pendingPhotoData='';el('memoryPhotoInput').value='';el('memoryPhotoPreview').removeAttribute('src');
       document.getElementById('memoryModal').classList.add('hidden');
     }
 
@@ -1602,24 +1643,18 @@
       const file = e.target.files && e.target.files[0];
       if (!file) return;
       const token=++photoToken;
-      const url=URL.createObjectURL(file);
       el('memorySubmitBtn').disabled=true;
       try {
-        const img=new Image(); img.src=url; await img.decode();
+        const blob=await Pair.compress(file);
+        const data=await Pair.asData(blob);
         if(token!==photoToken)return;
-        const scale=Math.min(1,1200/Math.max(img.naturalWidth,img.naturalHeight));
-        const canvas=document.createElement('canvas');
-        canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));
-        canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
-        canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
-        const data=canvas.toDataURL('image/jpeg',.8);
-        if(!data.startsWith('data:image/jpeg;')) throw new Error();
+        memoryFile=blob;
         pendingPhotoData=data;
         el('memoryPhotoPreview').src=data;
         el('memoryPhotoPreviewWrap').classList.remove('hidden');
         el('memoryPhotoPlaceholder').classList.add('hidden');
       } catch {if(token===photoToken)showToast('無法讀取照片，請改選 JPG 或 PNG。')}
-      finally{URL.revokeObjectURL(url); if(token===photoToken)el('memorySubmitBtn').disabled=false}
+      finally{if(token===photoToken)el('memorySubmitBtn').disabled=false}
     }
 
     async function submitTrackMemory() {
@@ -1644,26 +1679,16 @@
         return showToast(activeMemoryEditOnly ? '拍立得回憶已更新 📸' : '曲目解鎖成功！獎勵與回憶已保存 🎵');
       }
 
-      if (activeMemoryEditOnly) {
-        const { error } = await writeData('update_bucket_memory', {
-          p_item_id: item.id,
-          p_memory_note: note,
-          p_photo_data: pendingPhotoData || null
-        });
-        if (error) return showToast(error.message);
+      const token=photoToken, editing=activeMemoryEditOnly;
+      el('memorySubmitBtn').disabled=true;
+      try {
+        await Pair.saveMemory(item.id,editing,note,memoryFile,memoryVersion);
+        if(token!==photoToken)return;
         closeMemoryModal();
-        return showToast('拍立得回憶已同步更新 📸');
-      }
-
-      const { error } = await writeData('complete_bucket_item', {
-        p_item_id: item.id,
-        p_memory_note: note,
-        p_photo_data: pendingPhotoData
-      });
-      if (error) return showToast(error.message);
-      closeMemoryModal();
-      fireConfetti(0.7);
-      showToast('曲目解鎖成功！獎勵與回憶已同步 🎵');
+        if(!editing)fireConfetti(0.7);
+        showToast(editing?'回憶已同步更新 📸':'曲目解鎖成功！獎勵與回憶已同步 🎵');
+      }catch(err){if(token===photoToken)showToast(err.message)}
+      finally{if(token===photoToken)el('memorySubmitBtn').disabled=false}
     }
 
     // Custom Track Modal
@@ -1727,7 +1752,8 @@
 
     async function submitInvitation() {
       const title = document.getElementById('invTitle').value.trim();
-      const proposedTime = document.getElementById('invTime').value.trim();
+      if(!el('invTime').reportValidity())return;
+      const proposedTime = el('invTime').value.replace('T',' ');
       const note = document.getElementById('invNote').value.trim();
       if (!title) return showToast('請輸入想邀請對方做的事！');
 
@@ -1740,6 +1766,7 @@
           bucket_item_id: inviteBucketItemId,
           title,
           proposed_time: proposedTime,
+          scheduled_at: proposedTime ? new Date(proposedTime.replace(' ','T')+':00+08:00').toISOString() : null,
           note,
           status: 'pending'
         });
@@ -1843,12 +1870,13 @@
     }
 
     function renderInvitations() {
+      Pair.schedule();
       const next=myRole+JSON.stringify(state.invitations);
       if(next===lastInvites)return;
       lastInvites=next;
       const incoming = state.invitations.filter((i) => i.to_role === myRole && i.status === 'pending');
-      const outgoing = state.invitations.filter((i) => i.from_role === myRole && i.status === 'pending').slice(0, 2);
-      const accepted = state.invitations.filter((i) => i.status === 'accepted').slice(0, 2);
+      const outgoing = state.invitations.filter((i) => i.from_role === myRole && i.status === 'pending');
+      const accepted = state.invitations.filter((i) => i.status === 'accepted' && !i.archived_track).sort((a,b)=>(a.scheduled_at||'z').localeCompare(b.scheduled_at||'z'));
 
       const dot = document.getElementById('homeInviteDot');
       if (incoming.length > 0) dot.classList.remove('hidden');
@@ -1867,7 +1895,7 @@
             </div>
             ${(inv.proposed_time || inv.note) ? `<div class="text-[11px] text-zinc-300 space-y-0.5">${inv.proposed_time ? `<div>🗓️ 時間：${escapeHtml(inv.proposed_time)}</div>` : ''}${inv.note ? `<div>💬 留言：${escapeHtml(inv.note)}</div>` : ''}</div>` : ''}
             <div class="grid grid-cols-2 gap-2 pt-1">
-              <button onclick="respondInvitation('${inv.id}', 'accepted')" class="py-2 rounded-xl bg-gradient-to-r from-loverpink to-rosegold text-obsidian font-bold text-xs active:scale-95 transition">我赴約！接受 ✨</button>
+              <button onclick="respondInvitation('${inv.id}', 'accepted')" class="py-2 rounded-xl bg-gradient-to-r from-loverpink to-rosegold text-obsidian font-bold text-xs active:scale-95 transition">好呀，我答應！</button>
               <button onclick="respondInvitation('${inv.id}', 'reschedule')" class="py-2 rounded-xl bg-zinc-900 border border-zinc-700 text-zinc-300 text-xs font-medium active:scale-95 transition">改個時間 🗓️</button>
             </div>
             <button class="decline" onclick="respondInvitation('${inv.id}', 'declined')">這次先婉拒</button>
@@ -1891,10 +1919,10 @@
         html += `
           <div class="glass-card rounded-xl px-3.5 py-2.5 border-emerald-500/30 flex items-center justify-between gap-2">
             <div class="min-w-0">
-              <div class="text-[11px] text-emerald-300 font-medium truncate">✨ 約會已成立：${escapeHtml(inv.title)}</div>
-              <div class="text-[10px] text-zinc-400">${inv.proposed_time ? escapeHtml(inv.proposed_time) : '準備一起出發吧！'}</div>
+              <div class="text-[11px] text-emerald-300 font-medium truncate">✨ ${escapeHtml(inv.title)}</div>
+              <div class="text-[10px] text-zinc-400">${inv.proposed_time ? escapeHtml(inv.proposed_time) : '時間待定'}${inv.scheduled_at ? ' · 台北時間' : ''}</div>
             </div>
-            <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 shrink-0">已赴約</span>
+            <div class="date-actions"><span>已答應</span>${!inv.scheduled_at ? `<button onclick="Pair.finish('${inv.id}')">完成約會</button>` : ''}</div>
           </div>
         `;
       });
@@ -2032,7 +2060,7 @@
         <button onclick="setTrackStatusFilter('${s.key}')" class="px-2.5 py-1 rounded-lg text-[11px] font-medium transition ${currentStatusFilter === s.key ? 'bg-zinc-200 text-obsidian font-bold' : 'bg-zinc-900 text-zinc-400 border border-zinc-800'}">${s.label}</button>
       `).join('');
 
-      const cats = ['全部', '音樂劇＆黑膠', '拍片＆咖啡廳', '旅行＆高雄', '親密＆微醺', '運動＆日常', '自訂曲目'];
+      const cats = ['全部', '自訂約會', '音樂劇＆黑膠', '拍片＆咖啡廳', '旅行＆高雄', '親密＆微醺', '運動＆日常', '自訂曲目'];
       document.getElementById('trackCategories').innerHTML = cats.map((c) => `
         <button onclick="setTrackCategory('${c}')" class="px-3 py-1.5 rounded-full text-[11px] font-medium shrink-0 transition ${currentCategory === c ? 'bg-champagne text-obsidian font-bold' : 'bg-zinc-900/90 border border-zinc-800 text-zinc-400'}">${c}</button>
       `).join('');
@@ -2052,6 +2080,7 @@
         return matchStatus && matchCat && matchQ;
       });
 
+      if(currentCategory==='自訂約會')filtered.sort((a,b)=>new Date(b.completed_at)-new Date(a.completed_at));
       const pool=trackViewMode==='wall'?filtered.filter(t=>t.completed):filtered;
       trackPage=Math.min(trackPage,Math.max(0,Math.ceil(pool.length/pageSize)-1));
       const start=trackPage*pageSize;
@@ -2078,12 +2107,12 @@
               </div>
               <div class="min-w-0 flex-1">
                 <div class="flex flex-wrap items-center gap-1.5 mb-1">
-                  <span class="text-[10px] px-2 py-0.5 rounded-full border ${diffCls} font-semibold">${escapeHtml(t.difficulty || '中級')}</span>
+                  ${t.category==='自訂約會'?'':`<span class="text-[10px] px-2 py-0.5 rounded-full border ${diffCls} font-semibold">${escapeHtml(t.difficulty || '中級')}</span>`}
                   <span class="text-[10px] text-zinc-500">${escapeHtml(t.category)}</span>
                   ${t.is_custom ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-zinc-800 text-champagne">自訂</span>' : ''}
                 </div>
-                <div class="text-xs font-medium leading-relaxed ${t.completed ? 'line-through text-zinc-400' : 'text-zinc-100'}">${escapeHtml(t.title)}</div>
-                <div class="text-[10px] text-zinc-400 mt-1">雙方各 <span class="text-champagne font-semibold">+${t.fox_reward}</span> · 共同基金 <span class="text-rosegold font-semibold">+${t.joint_reward}</span></div>
+                <div class="text-xs font-medium leading-relaxed ${t.completed && t.category!=='自訂約會' ? 'line-through text-zinc-400' : 'text-zinc-100'}">${escapeHtml(t.title)}</div>
+                <div class="text-[10px] text-zinc-400 mt-1">${t.category==='自訂約會'?Pair.dateLabel(t.completed_at):`雙方各 <span class="text-champagne font-semibold">+${t.fox_reward}</span> · 共同基金 <span class="text-rosegold font-semibold">+${t.joint_reward}</span>`}</div>
               </div>
             </div>
             ${!t.completed ? `
@@ -2162,6 +2191,7 @@
           btn.classList.add('text-zinc-300/70');
         }
       });
+      Shiba.tab(tabName);
       if (tabName === 'food') { drawFoodWheel(); renderFoodPoolChips(); }
       if (tabName === 'diary') { renderDiary(); requestRefresh(); }
       window.scrollTo(0,0);
@@ -2273,7 +2303,7 @@
         return;
       }
       wall.innerHTML = done.map((t) => {
-        const dt = t.completed_at ? new Date(t.completed_at).toLocaleDateString('zh-TW') : '已解鎖';
+        const dt = t.completed_at ? new Date(t.completed_at).toLocaleDateString('zh-TW',{timeZone:'Asia/Taipei'}) : '已解鎖';
         return `
           <div onclick="openLightbox(${t.id})" class="bg-zinc-950 border border-champagne/25 rounded-2xl p-2 pb-3 shadow-xl cursor-pointer active:scale-[0.98] transition flex flex-col justify-between">
             <div class="aspect-square rounded-xl overflow-hidden bg-zinc-900 mb-2 flex items-center justify-center relative">
@@ -2306,7 +2336,7 @@
       el('lightboxImg').src=src;
       document.getElementById('lightboxTitle').textContent = `#${String(t.id).padStart(3,'0')} ${t.title}`;
       document.getElementById('lightboxNote').textContent = t.memory_note || '屬於大狗與小狐狸的珍藏回憶 ❤️';
-      document.getElementById('lightboxDate').textContent = t.completed_at ? new Date(t.completed_at).toLocaleDateString('zh-TW') : '';
+      document.getElementById('lightboxDate').textContent = t.completed_at ? new Date(t.completed_at).toLocaleDateString('zh-TW',{timeZone:'Asia/Taipei'}) : '';
       document.getElementById('lightboxModal').classList.remove('hidden');
     }
 

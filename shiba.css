@@ -1,0 +1,762 @@
+/* Pug Bank — shared courtyard */
+.liquid-dock .dock-seven {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  align-items: center;
+}
+#toast {
+  z-index: 151;
+}
+#datePrompt:not([hidden]) {
+  position: fixed;
+  display: flex;
+  gap: 8px;
+  top: calc(var(--sat) + 74px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(91%, 395px);
+  border-radius: 18px;
+  box-shadow: 0 10px 34px #07060478;
+  border: 1px solid #fad89a66;
+  background: #30232d;
+  color: #ffdda9;
+  z-index: 92;
+  align-items: center;
+  padding: 12px 16px;
+}
+#dateGo {
+  font-size: 14px;
+  text-align: left;
+  line-height: 1.6;
+  flex: 1;
+}
+#dateLater {
+  color: #ebbdc9;
+  font-size: 13px;
+  padding: 10px 4px;
+}
+body:has([id$='Modal']:not(.hidden)) #datePrompt,
+body:has(#ceremonyOverlay:not(.hidden)) #datePrompt {
+  display: none;
+}
+.date-archive {
+  color: #fac1ca;
+  font-size: 13px;
+  width: 100%;
+  padding: 6px;
+  text-align: left;
+}
+.date-archive span {
+  float: right;
+}
+.date-actions {
+  color: #8aebbd;
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  font-size: 12px;
+  flex-shrink: 0;
+  flex-direction: column;
+}
+.date-actions button {
+  background: #294136;
+  border-radius: 10px;
+  padding: 8px 10px;
+}
+#invTime {
+  min-height: 46px;
+  display: block;
+  appearance: none;
+}
+#tab-pet,
+#petModal {
+  --warm: #f6d295;
+  --muted: #b9b5bd;
+  --panel: #1d1c21;
+  --line: #373338;
+  --soft: #fff6e7;
+  font-size: 14px;
+  color: var(--soft);
+  line-height: 1.5;
+}
+#tab-pet button,
+#petModal button {
+  transition:
+    background 0.18s,
+    transform 0.16s;
+}
+#tab-pet button:active,
+#petModal button:active {
+  transform: scale(0.96);
+}
+#tab-pet svg,
+#petModal svg {
+  width: 20px;
+  height: 20px;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+  flex: none;
+}
+#tab-pet h2,
+#petModal h2 {
+  font-size: 21px;
+  font-weight: 750;
+  letter-spacing: 0.04em;
+  line-height: 1.35;
+}
+.dog-top,
+.dog-sheet-head,
+.dog-month,
+.dog-feed,
+.dog-status,
+.dog-paper,
+.dog-credit {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.dog-top {
+  margin: 0 1px 14px;
+}
+#dogAge,
+.dog-hint,
+.dog-credit {
+  color: var(--muted);
+  font-size: 12px;
+  letter-spacing: 0.025em;
+  margin-top: 3px;
+}
+#petError:not([hidden]) {
+  padding: 12px;
+  background: #4a2228;
+  border-radius: 15px;
+  color: #ffcbce;
+  margin-bottom: 12px;
+}
+.dog-mini,
+.dog-primary,
+.dog-row button,
+.dog-heart {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 43px;
+  font-weight: 650;
+  font-size: 13px;
+  border-radius: 15px;
+  padding: 0 13px;
+}
+.dog-mini,
+.dog-row button {
+  background: #211f22;
+  color: var(--warm);
+  border: 1px solid #4b4140;
+}
+.dog-primary {
+  color: #301813;
+  background: linear-gradient(105deg, #ffdb98, #ffb694);
+  min-height: 46px;
+  font-size: 14px;
+  box-shadow: inset 0 1px 0 #fff4;
+}
+.garden {
+  border-radius: 25px;
+  overflow: hidden;
+  background: linear-gradient(140deg, #29242a, #1b191e 95%);
+  box-shadow:
+    0 6px 20px #0002,
+    inset 0 0 0 1px #fff1;
+}
+#dogStage {
+  position: relative;
+  isolation: isolate;
+  aspect-ratio: 1.365;
+  background: linear-gradient(#595d87, #ffd5b1);
+  cursor: pointer;
+  overflow: hidden;
+  touch-action: manipulation;
+}
+#dogCanvas,
+#dogFX {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+#dogCanvas canvas,
+#callDog canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+#dogSpeech {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  top: 6%;
+  width: max-content;
+  max-width: 86%;
+  padding: 8px 14px;
+  border-radius: 17px;
+  background: #fffbecf5;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 650;
+  color: #54352b;
+  line-height: 1.46;
+  box-shadow: 0 3px 14px #47312721;
+  text-wrap: balance;
+}
+#dogSpeech:after {
+  content: '';
+  position: absolute;
+  bottom: -6px;
+  left: calc(50% - 6px);
+  border: 7px solid transparent;
+  border-top: 7px solid #fffbecf5;
+  border-bottom: none;
+}
+#dogHour {
+  position: absolute;
+  bottom: 10px;
+  left: 12px;
+  font-size: 11px;
+  background: #26222794;
+  color: white;
+  padding: 3px 10px;
+  border-radius: 30px;
+  letter-spacing: 0.04em;
+}
+#dogFX b {
+  position: absolute;
+  animation: dog-float 1.4s ease-out both;
+  font-size: 22px;
+  color: #f44273;
+  text-shadow:
+    0 0 4px #fff,
+    0 0 10px #fff;
+}
+@keyframes dog-float {
+  0% {
+    opacity: 0;
+    transform: translateY(0) scale(0.2);
+  }
+  22% {
+    opacity: 1;
+    transform: translateY(-20px);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-94px) scale(1.25);
+  }
+}
+.dog-fallback {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  font-size: 85px;
+}
+.dog-status {
+  margin: 0 15px;
+  padding: 11px 0;
+  border-bottom: 1px solid #ffffff12;
+  font-size: 12px;
+  color: var(--muted);
+}
+#dogMood {
+  color: #ffd595;
+  font-size: 14px;
+  margin-right: 8px;
+}
+#dogFood {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  color: #eee0d8;
+}
+#dogFood progress {
+  width: 45px;
+  height: 6px;
+  background: #51464b;
+  border-radius: 8px;
+  overflow: hidden;
+  appearance: none;
+  accent-color: #efb478;
+}
+#dogFood progress::-webkit-progress-bar {
+  background: #51464b;
+}
+#dogFood progress::-webkit-progress-value {
+  background: #efb478;
+  border-radius: 8px;
+}
+#dogActions {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  padding: 6px 4px 9px;
+}
+#dogActions button {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 12px;
+  justify-content: center;
+  min-height: 57px;
+  color: #eee3df;
+  border-radius: 14px;
+}
+#dogActions button svg {
+  color: #f4c38e;
+  width: 23px;
+  height: 23px;
+}
+#dogActions button.dirty {
+  background: #423235;
+}
+#dogActions button:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+.dog-feed {
+  border: 1px solid #594034;
+  background: linear-gradient(112deg, #332721, #2a1d24);
+  padding: 14px;
+  border-radius: 21px;
+  margin-top: 13px;
+}
+.dog-feed h3 {
+  font-size: 15px;
+  font-weight: 670;
+}
+#dogFed {
+  display: flex;
+  gap: 9px;
+  margin-top: 4px;
+  font-size: 12px;
+  color: #c9b8b2;
+}
+#dogFed span.full {
+  color: #9ae9bd;
+}
+.dog-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 12px 0;
+}
+.dog-row button {
+  color: #f2e3d4;
+  font-size: 14px;
+  min-height: 48px;
+}
+.dog-row button svg {
+  color: var(--warm);
+}
+.dog-paper {
+  border: 1px dashed #7e664a;
+  color: #e9c59c;
+  background: linear-gradient(135deg, #292424, #1d191b);
+  border-radius: 17px;
+  padding: 13px 15px;
+}
+.dog-paper span {
+  font-size: 11px;
+  letter-spacing: 0.06em;
+}
+.dog-paper p {
+  font-size: 14px;
+  color: var(--soft);
+  margin-top: 4px;
+}
+#dogInvite {
+  min-height: 42px;
+  flex-shrink: 0;
+  font-weight: bold;
+  color: #ffc0c0;
+}
+#petModal {
+  z-index: 116;
+}
+#petModal .dog-sheet {
+  width: 100%;
+  max-width: 410px;
+  margin-inline: auto;
+  position: relative;
+  border: 1px solid #50433d;
+  border-radius: 26px;
+  overflow: hidden;
+  padding: 19px;
+}
+#petModal .dog-sheet-head {
+  margin-bottom: 12px;
+}
+#petModal .dog-sheet-head h2 {
+  font-size: 19px;
+}
+.dog-sheet-head button {
+  font-size: 26px;
+}
+.dog-guide p {
+  color: #d2c8c4;
+  font-size: 14px;
+  line-height: 1.85;
+  margin-top: 8px;
+}
+.dog-guide h3 {
+  font-weight: 650;
+  color: var(--warm);
+  margin-top: 15px;
+}
+.dog-picker {
+  display: grid;
+  place-items: center;
+  border-radius: 17px;
+  border: 1px dashed #85644b;
+  background: #100e11;
+  color: var(--warm);
+  font-size: 13px;
+  min-height: 130px;
+  cursor: pointer;
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+.dog-picker span {
+  padding: 14px;
+}
+.dog-picker img {
+  object-fit: contain;
+  max-height: 32dvh;
+}
+#dogCaption,
+#dogEntries input {
+  width: 100%;
+  padding: 12px;
+  border-radius: 14px;
+  border: 1px solid #454048;
+  color: #fafafa;
+  background: #101014;
+}
+#dogCaption {
+  margin: 12px 0;
+  resize: vertical;
+}
+.dog-primary.wide {
+  width: 100%;
+}
+.dog-store {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+  margin-top: 12px;
+}
+.dog-store button {
+  display: flex;
+  text-align: left;
+  align-items: center;
+  gap: 8px;
+  border-radius: 14px;
+  background: #26252a;
+  min-height: 74px;
+  padding: 10px;
+  border: 1px solid #ffffff12;
+  font-size: 14px;
+  font-weight: 650;
+}
+#petModal .dog-store svg {
+  width: 25px;
+  height: 25px;
+  color: var(--sku);
+}
+.dog-store small {
+  display: block;
+  color: #dfc9bb;
+  font-size: 11px;
+  font-weight: 400;
+  margin-top: 3px;
+}
+.dog-store .wear {
+  border-color: var(--sku);
+}
+.dog-month button {
+  width: 44px;
+  height: 39px;
+  color: #f5ca97;
+  font-size: 23px;
+}
+#dogCalendar {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  text-align: center;
+  gap: 3px;
+  font-size: 14px;
+}
+#dogCalendar small {
+  text-align: center;
+  color: #a6a2a9;
+  margin-bottom: 4px;
+}
+#dogCalendar button {
+  position: relative;
+  border-radius: 11px;
+  min-height: 40px;
+  background: #26242b;
+  color: #e9e5e3;
+}
+#dogCalendar button:disabled,
+.dog-month button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+#dogCalendar button i {
+  font: 6px system-ui;
+  position: absolute;
+  bottom: 2px;
+  left: 0;
+  right: 0;
+  color: #ffafbe;
+}
+#dogCalendar button.today {
+  outline: 1px solid #d49a6b;
+}
+#dogCalendar button[aria-pressed='true'] {
+  background: #f8cd99;
+  color: #291b14;
+  font-weight: 700;
+}
+#dogCalendar button[aria-pressed='true'] i {
+  color: #892b49;
+}
+#dogEntries {
+  margin-top: 16px;
+}
+#dogEntries article {
+  padding: 12px 0;
+  border-top: 1px solid #373538;
+  margin-top: 8px;
+}
+.dog-credit strong {
+  color: #f6d295;
+  font-size: 14px;
+}
+#dogEntries article img {
+  margin: 10px auto;
+  border-radius: 15px;
+  max-height: 45dvh;
+  object-fit: contain;
+}
+#dogEntries article p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.dog-heart {
+  color: #ffc3cb;
+  font-weight: 500;
+  padding-left: 1px;
+}
+#petModal .dog-heart.liked svg {
+  fill: #eb768d;
+  stroke: #eb768d;
+}
+#dogEntries form {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 9px;
+}
+#dogEntries form button {
+  min-height: 44px;
+  color: #ffd093;
+  flex: none;
+}
+#dogEntries .comment {
+  padding: 4px 0;
+  font-size: 13px;
+}
+#dogEntries .comment b {
+  color: #e5ba91;
+}
+#callDog {
+  height: 185px;
+  display: grid;
+  place-items: center;
+  font-size: 60px;
+}
+#callDog canvas {
+  height: 185px;
+}
+#demoBanner button {
+  text-decoration: underline;
+  padding: 5px;
+}
+@media (max-width: 355px) {
+  .dog-status {
+    margin: 0 11px;
+  }
+  #dogFood progress {
+    width: 31px;
+  }
+  .dog-feed {
+    padding: 12px 10px;
+  }
+  .dog-primary {
+    padding: 0 10px;
+    font-size: 13px;
+  }
+  .dog-store button {
+    flex-direction: column;
+    text-align: center;
+  }
+  .dog-store {
+    gap: 6px;
+  }
+  .dog-store small {
+    font-size: 10px;
+  }
+  #dogSpeech {
+    font-size: 12px;
+    padding: 6px 10px;
+  }
+  #dogMood {
+    font-size: 13px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #dogFX b {
+    animation: none;
+    display: none;
+  }
+}
+#dogCalendar[hidden] {
+  display: none;
+}
+.album-switch {
+  display: flex;
+  gap: 5px;
+  background: #111016;
+  border-radius: 13px;
+  padding: 4px;
+  margin: 6px 0 13px;
+}
+.album-switch button {
+  flex: 1;
+  font-size: 13px;
+  min-height: 36px;
+  border-radius: 10px;
+  color: #d3c8bf;
+}
+.album-switch button[aria-pressed='true'] {
+  background: #493831;
+  color: #ffda9e;
+  font-weight: 650;
+}
+.meal-wall {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin: 10px 0 4px;
+}
+.meal-wall button {
+  border: 1px solid #4c3e38;
+  padding: 4px;
+  border-radius: 13px;
+  color: #ffdbac;
+  background: #292327;
+  text-align: center;
+  overflow: hidden;
+}
+.meal-wall img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 9px;
+  background: #111016;
+  font-size: 10px;
+}
+.meal-wall small {
+  display: block;
+  font-size: 10px;
+  line-height: 1.9;
+  white-space: nowrap;
+}
+#petModal .dog-sheet-head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #19181d;
+  padding-block: 5px;
+}
+#petModal .dog-sheet {
+  overflow: visible;
+}
+#demoBanner:not(.hidden) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3px;
+  flex-wrap: wrap;
+}
+#homeInvitationsBox .date-actions span,
+#tracksInvitationsBox .date-actions span {
+  font-size: 13px;
+  font-weight: 600;
+}
+#homeInvitationsBox .border-emerald-500\/30 .truncate,
+#tracksInvitationsBox .border-emerald-500\/30 .truncate {
+  font-size: 13px;
+  white-space: normal;
+}
+@media (max-width: 356px) {
+  #demoBanner {
+    padding-inline: 8px;
+    font-size: 10px;
+  }
+}
+#incomingCallModal .call-modal-card {
+  margin-block: auto;
+}
+#callDog {
+  position: relative;
+}
+@keyframes pawstroke {
+  0%,
+  48%,
+  100% {
+    opacity: 0;
+    transform: translateY(-8px) rotate(16deg);
+  }
+  18% {
+    opacity: 0.77;
+    transform: translateY(8px) rotate(16deg);
+  }
+}
+#callDog:before,
+#callDog:after {
+  content: '';
+  position: absolute;
+  left: 27%;
+  width: 2px;
+  height: 27px;
+  background: #ffebc7;
+  box-shadow:
+    6px 0 0 #ffebc7,
+    -6px 0 0 #ffebc7;
+  top: 52%;
+  opacity: 0;
+  border-radius: 90%;
+  animation: pawstroke 0.83s ease-in-out 1s 6;
+}
+#callDog:after {
+  left: 72%;
+  animation-delay: 1.42s;
+}
+@media (prefers-reduced-motion: reduce) {
+  #callDog:before,
+  #callDog:after {
+    animation: none;
+  }
+}

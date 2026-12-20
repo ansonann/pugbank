@@ -1,7 +1,7 @@
 {
   "name": "小巴銀行 PUG BANK",
   "short_name": "小巴銀行",
-  "description": "小巴銀行專屬黑膠告白卡與雙人戀愛積分 App",
+  "description": "雙人愛心點數、約會回憶、狗糧日記與一起照顧的柴柴",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
