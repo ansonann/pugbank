@@ -24,7 +24,8 @@
   <script defer src="./cloud.js"></script>
   <script defer src="./mobile-v4.js"></script>
   <script defer src="./pair.js"></script>
-  <script defer src="./shiba.js"></script>
+  <script defer src="./voices.js"></script>
+  <script defer src="./shiba-v5.js"></script>
   <style>
     :root {
       --sat: env(safe-area-inset-top, 0px);
@@ -307,6 +308,7 @@
   </style>
   <link rel="stylesheet" href="./mobile-v2.css">
   <link rel="stylesheet" href="./shiba.css">
+  <link rel="stylesheet" href="./bank-v5.css">
 <style>
     #diaryRepliesBox {display:grid;gap:9px}
     .pair-status {background:#e5c1850b;border:1px solid #e5c18538;border-radius:16px;padding:13px 15px}
@@ -536,23 +538,17 @@
       <!-- ==================== TAB 1: HOME ==================== -->
       <div id="tab-home" class="tab-panel space-y-5">
 
-        <!-- Live Incoming / Upcoming Date Invitations Banner -->
-        <div id="homeInvitationsBox" class="hidden space-y-2.5"></div>
-
-        <!-- Days Counter Strip -->
-        <div class="glass-card rounded-2xl px-4 py-3 flex items-center justify-between">
-          <div>
-            <div id="dayCounterLabel" class="text-[11px] text-zinc-400">距離 2026/12/18 正式交往</div>
-            <div id="dayCounterValue" class="text-lg font-bold gold-gradient-text mt-0.5">倒數 4 天</div>
-          </div>
-          <div class="text-right">
-            <div class="text-[10px] tracking-widest uppercase text-zinc-500">CARD STATUS</div>
-            <div id="cardStatusBadge" class="text-xs font-medium text-champagne mt-0.5">● Lover Vinyl 啟用中</div>
-          </div>
-        </div>
-
-        <!-- 3D Flippable Physical Card -->
-        <div>
+        <section class="vinyl-account" aria-label="雙人帳戶">
+           <div class="since"><div><div id="dayCounterLabel"></div><div id="dayCounterValue"></div></div>
+             <button onclick="document.getElementById('cardViewer').showModal()" aria-label="開啟黑膠卡">查看卡片 <span>↗</span></button>
+           </div>
+           <div class="balances">
+             <div><div><span id="balMyEmoji"></span> <span id="balMyName"></span></div><div id="balMyPoints"></div></div>
+             <div><div><span id="balPartnerEmoji"></span> <span id="balPartnerName"></span></div><div id="balPartnerPoints"></div></div>
+           </div>
+        </section>
+        <dialog id="cardViewer" aria-label="我的黑膠卡">
+          <div><span id="cardStatusBadge"></span><button aria-label="關閉" onclick="this.closest('dialog').close()">×</button></div>
           <div class="card-scene">
             <div id="vinylCard3D" role="button" tabindex="0" aria-label="翻轉卡片" class="card-3d" onclick="flipCard(this)">
               <div class="card-face">
@@ -563,82 +559,26 @@
               </div>
             </div>
           </div>
-          <p class="text-center text-[11px] text-zinc-500 mt-2.5 flex items-center justify-center gap-1.5">
-            <i data-lucide="refresh-cw" class="w-3 h-3 text-champagne/70"></i> 輕觸卡片翻面檢視背面簽名與專屬卡號
-          </p>
-        </div>
-
-        <!-- Balances Grid -->
-        <div class="grid grid-cols-2 gap-3">
-          <div class="glass-card rounded-2xl p-4 border-champagne/30">
-            <div class="text-[11px] text-zinc-400 flex items-center justify-between">
-              <span>我的積分餘額</span>
-              <span id="balMyEmoji">🐺</span>
-            </div>
-            <div id="balMyPoints" class="text-2xl font-bold text-zinc-100 mt-1.5 tracking-tight">200 <span class="text-xs font-normal text-champagne">pts</span></div>
-            <div id="balMyName" class="text-[10px] text-zinc-500 mt-1">大狗帳戶</div>
-          </div>
-
-          <div class="glass-card rounded-2xl p-4">
-            <div class="text-[11px] text-zinc-400 flex items-center justify-between">
-              <span>對方的餘額</span>
-              <span id="balPartnerEmoji">🦊</span>
-            </div>
-            <div id="balPartnerPoints" class="text-2xl font-bold text-zinc-200 mt-1.5 tracking-tight">200 <span class="text-xs font-normal text-zinc-400">pts</span></div>
-            <div id="balPartnerName" class="text-[10px] text-zinc-500 mt-1">小狐狸帳戶</div>
-          </div>
-        </div>
-
-        <!-- Call Partner Card (想你呼叫鈴) -->
-        <div id="callPartnerCard" class="glass-card rounded-2xl p-4 space-y-3 border border-loverpink/30 bg-gradient-to-br from-loverpink/10 via-zinc-900/95 to-rosegold/10">
-          <div class="flex items-center justify-between gap-3">
-            <div class="min-w-0">
-              <div class="text-xs font-bold text-loverpink flex items-center gap-1.5">
-                <span>🔔</span> 想你呼叫鈴
-              </div>
-              <p class="text-[11px] text-zinc-400 mt-0.5 leading-snug">傳送站內呼叫，已開啟推播的手機也會收到通知</p>
-            </div>
-            <button id="callPartnerBtn" type="button" onclick="callPartner()" class="call-btn-glow shrink-0 px-4 py-2.5 rounded-2xl bg-gradient-to-r from-loverpink via-rosegold to-champagne text-obsidian font-bold text-xs flex items-center gap-1.5 active:scale-95 transition shadow-lg">
-              <span id="callPartnerEmoji">🦊</span>
-              <span id="callPartnerBtnLabel">呼叫小狐狸</span>
-            </button>
-          </div>
-          <div class="flex flex-wrap gap-1.5">
-            <button type="button" onclick="callPartner('對方想你了！快找找他聊天 🥺')" class="px-2.5 py-1.5 rounded-full bg-zinc-900/90 hover:bg-zinc-800 border border-loverpink/25 text-[11px] text-zinc-200 active:scale-95 transition">🥺 想你了快找我</button>
-            <button type="button" onclick="callPartner('在幹嘛呀～快理我一下嘛 🫶')" class="px-2.5 py-1.5 rounded-full bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-800 text-[11px] text-zinc-300 active:scale-95 transition">🫶 在幹嘛呀</button>
-            <button type="button" onclick="callPartner('肚子餓了，等等去吃宵夜嗎 🌙')" class="px-2.5 py-1.5 rounded-full bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-800 text-[11px] text-zinc-300 active:scale-95 transition">🌙 去吃宵夜嗎</button>
-            <button type="button" onclick="callPartner('突然好想抱抱你 🫂')" class="px-2.5 py-1.5 rounded-full bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-800 text-[11px] text-zinc-300 active:scale-95 transition">🫂 好想抱抱</button>
-          </div>
-          <div class="flex gap-2">
-            <input id="customCallInput" type="text" maxlength="60" onkeydown="if(event.key==='Enter'){event.preventDefault();sendCustomCall()}" placeholder="或輸入一句悄悄話呼叫對方…" class="flex-1 px-3 py-2 rounded-xl bg-zinc-900/90 border border-zinc-800 text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-loverpink" />
-            <button id="customCallSendBtn" type="button" onclick="sendCustomCall()" class="px-3.5 py-2 rounded-xl bg-loverpink/20 border border-loverpink/40 text-loverpink font-bold text-xs shrink-0 active:scale-95 transition">送出</button>
-          </div>
-        </div>
-
+          <p>輕點卡片翻面，查看簽名與卡號</p>
+        </dialog>
+        <div class="quick-row"><button onclick="openTransferModal()"><svg viewBox="0 0 24 24"><path d="M3 7h17l-4-4M21 17H4l4 4"/></svg>轉帳</button><button onclick="openInviteModal('', null)"><svg viewBox="0 0 24 24"><path d="M3 5h18v14H3zM3 6l9 7 9-7"/></svg>邀約</button><button onclick="switchTab('award')"><svg viewBox="0 0 24 24"><path d="M12 21C1 14-1 7 5 4c3-1 5 0 7 3 2-3 4-4 7-3 6 3 4 10-7 17Z"/></svg>送獎賞</button><button onclick="switchTab('coupons')"><svg viewBox="0 0 24 24"><path d="M3 5h18v5a2 2 0 0 0 0 4v5H3v-5a2 2 0 0 0 0-4zM15 5v3m0 3v2m0 3v3"/></svg>特權券</button></div>
+        <div id="homeInvitationsBox" class="hidden space-y-2.5"></div>
         <!-- Joint Fund Card + Dream Goal Progress Bar -->
-        <div class="glass-card rounded-2xl p-4 space-y-3 bg-gradient-to-r from-zinc-900/90 to-rosegold/10 border-rosegold/25">
+        <div id="fund" class="glass-card rounded-2xl p-4 space-y-3 bg-gradient-to-r from-zinc-900/90 to-rosegold/10 border-rosegold/25">
           <div class="flex items-center justify-between gap-2">
             <div>
               <div class="text-[11px] text-rosegold font-medium flex items-center gap-1.5">
-                <i data-lucide="disc" class="w-3.5 h-3.5 spin-vinyl"></i> 雙人共同夢想基金
+                <i data-lucide="disc" class="w-3.5 h-3.5 spin-vinyl"></i> 共同夢想基金
               </div>
               <div id="balJointFund" class="text-2xl font-bold text-zinc-100 mt-1">520 <span class="text-xs font-normal text-rosegold">pts</span></div>
             </div>
-            <div class="flex items-center gap-1.5">
-              <button onclick="openInviteModal('', null)" class="px-3 py-2 rounded-xl bg-loverpink/15 hover:bg-loverpink/25 border border-loverpink/40 text-loverpink text-xs font-semibold active:scale-95 transition flex items-center gap-1">
-                <span>💌</span> 約會
-              </button>
-              <button onclick="openTransferModal()" class="px-3 py-2 rounded-xl bg-champagne/15 hover:bg-champagne/25 border border-champagne/40 text-champagne text-xs font-semibold active:scale-95 transition flex items-center gap-1">
-                <span>💸</span> 轉帳
-              </button>
-            </div>
+            <button onclick="openDreamModal()" class="edit-dream">修改目標</button>
           </div>
-
           <!-- Dream Goal Progress -->
           <div class="pt-2.5 border-t border-zinc-800/80 space-y-1.5">
             <div class="flex items-center justify-between text-[11px]">
               <span id="dreamGoalTitle" class="text-zinc-200 font-medium truncate">✈️ 雙人出國看劇旅行基金</span>
-              <button onclick="openDreamModal()" class="text-[10px] text-champagne/80 hover:text-champagne shrink-0 ml-2">✏️ 改目標</button>
+
             </div>
             <div class="w-full h-2 rounded-full bg-zinc-950/90 overflow-hidden border border-zinc-800">
               <div id="dreamGoalBar" class="h-full bg-gradient-to-r from-champagne via-rosegold to-loverpink transition-all duration-700" style="width: 26%"></div>
@@ -650,6 +590,30 @@
           </div>
         </div>
 
+        <!-- Call Partner Card (想你呼叫鈴) -->
+        <div id="callPartnerCard" class="glass-card rounded-2xl p-4 space-y-3 border border-loverpink/30 bg-gradient-to-br from-loverpink/10 via-zinc-900/95 to-rosegold/10">
+          <div class="call-head">
+            <button class="expand-call" aria-expanded="false" aria-controls="callExtras" onclick="const more=document.getElementById('callExtras');more.hidden=!more.hidden;this.setAttribute('aria-expanded',String(!more.hidden))">
+              <i data-lucide="heart"></i> 悄悄話 <i data-lucide="chevron-down"></i>
+            </button>
+            <button id="callPartnerBtn" type="button" onclick="callPartner()" class="call-btn-glow shrink-0 px-4 py-2.5 rounded-2xl bg-gradient-to-r from-loverpink via-rosegold to-champagne text-obsidian font-bold text-xs flex items-center gap-1.5 active:scale-95 transition shadow-lg">
+              <span id="callPartnerEmoji">🦊</span>
+              <span id="callPartnerBtnLabel">呼叫小狐狸</span>
+            </button>
+          </div>
+          <div id="callExtras" hidden>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" onclick="callPartner('對方想你了！快找找他聊天 🥺')" class="px-2.5 py-1.5 rounded-full bg-zinc-900/90 hover:bg-zinc-800 border border-loverpink/25 text-[11px] text-zinc-200 active:scale-95 transition">🥺 想你了快找我</button>
+            <button type="button" onclick="callPartner('在幹嘛呀～快理我一下嘛 🫶')" class="px-2.5 py-1.5 rounded-full bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-800 text-[11px] text-zinc-300 active:scale-95 transition">🫶 在幹嘛呀</button>
+            <button type="button" onclick="callPartner('肚子餓了，等等去吃宵夜嗎 🌙')" class="px-2.5 py-1.5 rounded-full bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-800 text-[11px] text-zinc-300 active:scale-95 transition">🌙 去吃宵夜嗎</button>
+            <button type="button" onclick="callPartner('突然好想抱抱你 🫂')" class="px-2.5 py-1.5 rounded-full bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-800 text-[11px] text-zinc-300 active:scale-95 transition">🫂 好想抱抱</button>
+          </div>
+          <div class="flex gap-2">
+            <input id="customCallInput" type="text" maxlength="60" onkeydown="if(event.key==='Enter'){event.preventDefault();sendCustomCall()}" placeholder="想跟對方說什麼？" class="flex-1 px-3 py-2 rounded-xl bg-zinc-900/90 border border-zinc-800 text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-loverpink" />
+            <button id="customCallSendBtn" type="button" onclick="sendCustomCall()" class="px-3.5 py-2 rounded-xl bg-loverpink/20 border border-loverpink/40 text-loverpink font-bold text-xs shrink-0 active:scale-95 transition">送出</button>
+          </div>
+        </div>
+        </div>
         <!-- Recent Activity -->
         <div>
           <div class="flex items-center justify-between mb-2.5">
@@ -660,15 +624,23 @@
         </div>
       </div>
 
+      <nav class="subnav" data-group="tracks" aria-label="約會" hidden>
+        <button data-page="tracks" onclick="switchTab('tracks')"><i data-lucide="disc"></i>戀愛曲目</button>
+        <button data-page="food" onclick="switchTab('food')"><i data-lucide="utensils"></i>吃什麼</button>
+      </nav>
+      <nav class="subnav" data-group="award" aria-label="點數" hidden>
+        <button data-page="award" onclick="switchTab('award')"><i data-lucide="heart"></i>送獎賞</button>
+        <button data-page="coupons" onclick="switchTab('coupons')"><i data-lucide="ticket"></i>特權券</button>
+      </nav>
       <!-- ==================== TAB 2: FOOD ROULETTE (今天吃什麼) ==================== -->
       <div id="tab-food" class="tab-panel hidden space-y-4">
         <div class="glass-card rounded-2xl p-4 space-y-3 border-champagne/25">
           <div class="flex items-center justify-between">
             <div>
-              <h2 class="text-sm font-bold text-zinc-100">🍜 今天吃什麼・黑膠轉盤</h2>
-              <p class="text-[11px] text-zinc-400 mt-0.5">選擇預算價位或宵夜模式，轉出要一起吃的美食</p>
+              <h2 class="text-sm font-bold text-zinc-100">美食轉盤</h2>
+              <p class="text-[11px] text-zinc-400 mt-0.5">選個預算，轉出今天的餐點。</p>
             </div>
-            <button onclick="openFoodEditModal()" class="px-2.5 py-1.5 rounded-lg bg-zinc-900 border border-zinc-700 text-[11px] text-champagne font-medium active:scale-95">➕ 自訂清單</button>
+            <button onclick="openFoodEditModal()" class="px-2.5 py-1.5 rounded-lg bg-zinc-900 border border-zinc-700 text-[11px] text-champagne font-medium active:scale-95">編輯清單</button>
           </div>
 
           <!-- Budget & Supper Mode Toggle -->
@@ -716,21 +688,21 @@
         </div>
 
         <!-- Current Pool Preview Chips -->
-        <div class="glass-card rounded-2xl p-4 space-y-2">
-          <div class="flex items-center justify-between">
+        <details class="glass-card rounded-2xl p-4 space-y-2">
+          <summary class="flex items-center justify-between">
             <span id="foodPoolLabel" class="text-xs font-semibold text-zinc-300">目前轉盤選項（簡單吃）</span>
             <span id="foodPoolCount" class="text-[10px] text-zinc-500">12 項</span>
-          </div>
+          </summary>
           <div id="foodPoolChips" class="flex flex-wrap gap-1.5"></div>
-        </div>
+        </details>
       </div>
 
       <!-- ==================== TAB 2: AWARD PARTNER ==================== -->
       <div id="tab-award" class="tab-panel hidden space-y-4">
         <div class="glass-card rounded-2xl p-4 border-rosegold/25">
-          <div class="text-xs text-champagne font-semibold mb-1">💝 頒發暖心積分給 <span id="awardPartnerNameLabel">小狐狸</span></div>
+          <div class="text-xs text-champagne font-semibold mb-1">送愛心點數給 <span id="awardPartnerNameLabel">小狐狸</span></div>
           <p class="text-[11px] text-zinc-400 leading-relaxed">
-            你的手機已綁定專屬身分，點擊下方任務會直接把積分發給對方（無法幫自己刷分喔！）。
+            點選任務就會直接發送點數。
           </p>
         </div>
 
@@ -757,8 +729,8 @@
         <div class="glass-card rounded-2xl p-4 space-y-3">
           <div class="flex items-center justify-between">
             <div>
-              <div class="text-sm font-bold text-zinc-100">我們的 100+ 首戀愛曲目</div>
-              <div class="text-[11px] text-zinc-400">依難易度分級給分 · 支援自訂事件與約會邀請</div>
+              <div class="text-sm font-bold text-zinc-100">我們的戀愛曲目</div>
+              <div class="text-[11px] text-zinc-400">完成約會，累積點數</div>
             </div>
             <div id="trackProgressText" class="text-lg font-bold gold-gradient-text">0 / 100</div>
           </div>
@@ -777,11 +749,11 @@
             </button>
           </div>
 
-          <button class="date-archive" onclick="Pair.archive()">查看已完成的自訂約會 <span aria-hidden="true">→</span></button>
+          <button class="date-archive" onclick="Pair.archive()">已完成的自訂約會 <span aria-hidden="true">→</span></button>
           <!-- View Switcher: List vs Polaroid Memory Wall -->
           <div class="grid grid-cols-2 gap-1.5 pt-1">
-            <button id="viewModeList" onclick="setTrackViewMode('list')" class="py-1.5 rounded-xl bg-zinc-200 text-obsidian text-[11px] font-bold transition">📋 100 曲目清單</button>
-            <button id="viewModeWall" onclick="setTrackViewMode('wall')" class="py-1.5 rounded-xl bg-zinc-900 text-zinc-400 border border-zinc-800 text-[11px] font-medium transition">📸 回憶拍立得牆</button>
+            <button id="viewModeList" onclick="setTrackViewMode('list')" class="py-1.5 rounded-xl bg-zinc-200 text-obsidian text-[11px] font-bold transition">曲目清單</button>
+            <button id="viewModeWall" onclick="setTrackViewMode('wall')" class="py-1.5 rounded-xl bg-zinc-900 text-zinc-400 border border-zinc-800 text-[11px] font-medium transition">拍立得牆</button>
           </div>
         </div>
 
@@ -812,7 +784,7 @@
       <!-- ==================== TAB 4: COUPONS & SETTINGS ==================== -->
       <div id="tab-coupons" class="tab-panel hidden space-y-5">
         <div>
-          <h3 class="text-xs font-semibold tracking-wider uppercase text-zinc-400 mb-2.5">特權兌換商城（扣自己的積分）</h3>
+          <h3 class="text-xs font-semibold tracking-wider uppercase text-zinc-400 mb-2.5">用我的點數兌換</h3>
           <div id="couponShopGrid" class="grid grid-cols-2 gap-2.5"></div>
         </div>
 
@@ -911,12 +883,13 @@
 
 <section id="tab-pet" class="tab-panel hidden">
   <div class="dog-top"><div><h2>柴柴的小院</h2><p id="dogAge">正在回家…</p></div>
+  <button id="dogSound" type="button"><svg viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3z"/><path class="audible" d="M16 8q4 4 0 8M19 5q7 7 0 14"/><path class="silent" d="M16 9l6 6m0-6-6 6"/></svg></button>
   <button class="dog-mini" onclick="Shiba.diary()"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="4"/><path d="M7 3v4m10-4v4M3 10h18M8 15h2m4 0h2"/></svg>狗糧日記</button></div>
   <div id="petError" role="status" hidden></div>
   <div class="garden">
-    <div id="dogStage" role="button" tabindex="0" aria-label="摸摸柴柴" onclick="Shiba.touch(event)">
+    <div id="dogStage" role="button" tabindex="0" aria-label="摸摸柴柴，按 Enter 摸頭、空白鍵搔癢">
       <div id="dogCanvas"></div><div id="dogSpeech" aria-live="polite">汪！等你回來好久了。</div>
-      <span id="dogHour"></span><div id="dogFX"></div>
+      <span id="dogHour"></span><span class="touch-tip">輕點摸頭 · 長按撒嬌</span><div id="dogFX"></div>
     </div>
     <div class="dog-status"><div><b id="dogMood">期待中</b><span id="dogClean"></span></div><div id="dogFood"></div></div>
     <div id="dogActions"></div>
@@ -928,48 +901,36 @@
     <button onclick="Shiba.shop()"><svg viewBox="0 0 24 24"><path d="M4 10v11h16V10M2 10l3-7h14l3 7a3.3 3.3 0 0 1-6.7 0 3.3 3.3 0 0 1-6.6 0A3.3 3.3 0 0 1 2 10ZM9 21v-6h6v6"/></svg>柴柴小舖</button>
     <button onclick="Shiba.guide()"><svg viewBox="0 0 24 24"><path d="M12 21C1 14-1 7 5 4c3-1 5 0 7 3 2-3 4-4 7-3 6 3 4 10-7 17Z"/></svg>成長手冊</button>
   </div>
-  <div class="dog-paper"><div><span>柴柴叼回來的本週提案</span><p id="dogIdea">等我去散個步…</p></div><button id="dogInvite" onclick="Shiba.invite()">邀約 →</button></div>
+  <div class="dog-paper"><div><span>本週約會提案</span><p id="dogIdea">等我去散個步…</p></div><button id="dogInvite" onclick="Shiba.invite()">邀約 →</button></div>
 </section>
     </main>
 
     <!-- iOS Liquid Glass Floating Tab Bar (7 Tabs) -->
-    <nav class="liquid-dock-wrap" aria-label="主導覽列">
-      <div class="liquid-dock">
-        <div id="navLiquidPill" class="liquid-active-pill" style="transform: translateX(0%);"></div>
-        <div class="grid dock-seven relative">
-          <button onclick="switchTab('home')" data-tab="home" data-idx="0" class="nav-btn liquid-nav-btn flex flex-col items-center justify-center gap-0.5 py-2 text-champagne">
+    <nav class="liquid-dock-wrap" aria-label="主導覽列"><div class="liquid-dock">
+      <div id="navLiquidPill" class="liquid-active-pill"></div>
+      <div class="dock-five"><button onclick="switchTab('home')" aria-current="page" data-tab="home" data-idx="0" class="nav-btn liquid-nav-btn flex flex-col items-center justify-center gap-0.5 py-2 text-champagne">
             <i data-lucide="credit-card" class="w-[19px] h-[19px]"></i>
-            <span class="text-[10px] font-semibold tracking-wide">卡片</span>
+            <span class="text-[10px] font-semibold tracking-wide">首頁</span>
             <span id="homeInviteDot" class="hidden absolute top-1.5 right-4 w-2 h-2 rounded-full bg-loverpink shadow-[0_0_8px_#f472b6]"></span>
           </button>
-          <button onclick="switchTab('food')" data-tab="food" data-idx="1" class="nav-btn liquid-nav-btn flex flex-col items-center justify-center gap-0.5 py-2 text-zinc-300/70">
-            <i data-lucide="utensils" class="w-[19px] h-[19px]"></i>
-            <span class="text-[10px] font-medium">吃什麼</span>
-          </button>
-          <button onclick="switchTab('tracks')" data-tab="tracks" data-idx="2" class="nav-btn liquid-nav-btn flex flex-col items-center justify-center gap-0.5 py-2 text-zinc-300/70">
+<button onclick="switchTab('tracks')" data-tab="tracks" data-idx="1" class="nav-btn liquid-nav-btn flex flex-col items-center justify-center gap-0.5 py-2 text-zinc-300/70">
             <i data-lucide="disc" class="w-[19px] h-[19px]"></i>
-            <span class="text-[10px] font-medium">曲目</span>
+            <span class="text-[10px] font-medium">約會</span>
           </button>
-          <button onclick="switchTab('award')" data-tab="award" data-idx="3" class="nav-btn liquid-nav-btn flex flex-col items-center justify-center gap-0.5 py-2 text-zinc-300/70">
-            <i data-lucide="heart" class="w-[19px] h-[19px]"></i>
-            <span class="text-[10px] font-medium">獎賞</span>
+<button onclick="switchTab('pet')" data-tab="pet" data-idx="2" class="nav-btn liquid-nav-btn flex flex-col items-center justify-center gap-0.5 py-2 text-zinc-300/70">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 17c0-2.8 4-7 7-7s7 4.2 7 7c0 4.8-4 2.4-7 2.4S5 21.8 5 17Z"/><ellipse cx="3.3" cy="10" rx="1.8" ry="2.4"/><ellipse cx="8.5" cy="5" rx="2" ry="2.6"/><ellipse cx="15.5" cy="5" rx="2" ry="2.6"/><ellipse cx="20.7" cy="10" rx="1.8" ry="2.4"/></svg>
+            <span class="text-[10px] font-medium">柴柴</span>
           </button>
-          <button onclick="switchTab('coupons')" data-tab="coupons" data-idx="4" class="nav-btn liquid-nav-btn flex flex-col items-center justify-center gap-0.5 py-2 text-zinc-300/70">
-            <i data-lucide="ticket" class="w-[19px] h-[19px]"></i>
-            <span class="text-[10px] font-medium">特權券</span>
-          </button>
-          <button onclick="switchTab('diary')" data-tab="diary" data-idx="5" class="nav-btn liquid-nav-btn flex flex-col items-center justify-center gap-0.5 py-2 text-zinc-300/70">
+<button onclick="switchTab('diary')" data-tab="diary" data-idx="3" class="nav-btn liquid-nav-btn flex flex-col items-center justify-center gap-0.5 py-2 text-zinc-300/70">
             <svg class="w-[19px] h-[19px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="M12 11.8c-1.4-1.2-3.2-.2-3.2 1.3 0 1.4 1.6 2.5 3.2 3.7 1.6-1.2 3.2-2.3 3.2-3.7 0-1.5-1.8-2.5-3.2-1.3Z"/></svg>
             <span class="text-[10px] font-medium">日記</span>
             <span id="diaryUnreadDot" class="hidden absolute top-1.5 right-3 w-2 h-2 rounded-full bg-loverpink shadow-[0_0_8px_#f472b6]"></span>
           </button>
-          <button onclick="switchTab('pet')" data-tab="pet" data-idx="6" class="nav-btn liquid-nav-btn flex flex-col items-center justify-center gap-0.5 py-2 text-zinc-300/70">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 17c0-2.8 4-7 7-7s7 4.2 7 7c0 4.8-4 2.4-7 2.4S5 21.8 5 17Z"/><ellipse cx="3.3" cy="10" rx="1.8" ry="2.4"/><ellipse cx="8.5" cy="5" rx="2" ry="2.6"/><ellipse cx="15.5" cy="5" rx="2" ry="2.6"/><ellipse cx="20.7" cy="10" rx="1.8" ry="2.4"/></svg>
-            <span class="text-[10px] font-medium">柴柴</span>
+<button onclick="switchTab('award')" data-tab="award" data-idx="4" class="nav-btn liquid-nav-btn flex flex-col items-center justify-center gap-0.5 py-2 text-zinc-300/70">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 16.5C3 11 9.8 6 12 9.7 14.2 6 21 11 12 16.5Z"/></svg>
+            <span class="text-[10px] font-medium">點數</span>
           </button>
-        </div>
-      </div>
-    </nav>
+</div></div></nav>
   </div>
 
   <!-- ========================================================= -->
@@ -1845,11 +1806,11 @@
       document.getElementById('myNameLabel').textContent = me.display_name;
       document.getElementById('balMyEmoji').textContent = me.emoji;
       document.getElementById('balMyPoints').innerHTML = `${me.points} <span class="text-xs font-normal text-champagne">pts</span>`;
-      document.getElementById('balMyName').textContent = `${me.display_name}（本機綁定）`;
+      document.getElementById('balMyName').textContent = `${me.display_name}（我）`;
 
       document.getElementById('balPartnerEmoji').textContent = partner.emoji;
       document.getElementById('balPartnerPoints').innerHTML = `${partner.points} <span class="text-xs font-normal text-zinc-400">pts</span>`;
-      document.getElementById('balPartnerName').textContent = `${partner.display_name}帳戶`;
+      document.getElementById('balPartnerName').textContent = `${partner.display_name}`;
 
       document.getElementById('balJointFund').innerHTML = `${state.bank.joint_fund} <span class="text-xs font-normal text-rosegold">pts</span>`;
       document.getElementById('awardPartnerNameLabel').textContent = `${partner.emoji} ${partner.display_name}`;
@@ -1894,11 +1855,10 @@
               ${escapeHtml(sender.emoji)} ${escapeHtml(sender.display_name)} 提出了「<span class="text-champagne">${escapeHtml(inv.title)}</span>」的邀請
             </div>
             ${(inv.proposed_time || inv.note) ? `<div class="text-[11px] text-zinc-300 space-y-0.5">${inv.proposed_time ? `<div>🗓️ 時間：${escapeHtml(inv.proposed_time)}</div>` : ''}${inv.note ? `<div>💬 留言：${escapeHtml(inv.note)}</div>` : ''}</div>` : ''}
-            <div class="grid grid-cols-2 gap-2 pt-1">
-              <button onclick="respondInvitation('${inv.id}', 'accepted')" class="py-2 rounded-xl bg-gradient-to-r from-loverpink to-rosegold text-obsidian font-bold text-xs active:scale-95 transition">好呀，我答應！</button>
-              <button onclick="respondInvitation('${inv.id}', 'reschedule')" class="py-2 rounded-xl bg-zinc-900 border border-zinc-700 text-zinc-300 text-xs font-medium active:scale-95 transition">改個時間 🗓️</button>
-            </div>
-            <button class="decline" onclick="respondInvitation('${inv.id}', 'declined')">這次先婉拒</button>
+            <div class="invite-actions">
+              <button onclick="respondInvitation('${inv.id}', 'accepted')" class="py-2 rounded-xl bg-gradient-to-r from-loverpink to-rosegold text-obsidian font-bold text-xs active:scale-95 transition">答應</button>
+              <button onclick="respondInvitation('${inv.id}', 'reschedule')" class="py-2 rounded-xl bg-zinc-900 border border-zinc-700 text-zinc-300 text-xs font-medium active:scale-95 transition">改時間</button>
+            <button class="decline" onclick="respondInvitation('${inv.id}', 'declined')">婉拒</button></div>
           </div>
         `;
       });
@@ -1952,7 +1912,7 @@
       } else {
         const together = Math.floor((now - target) / (1000 * 60 * 60 * 24)) + 1;
         labelEl.textContent = 'SINCE '+day.replaceAll('-','.')+' · 在一起';
-        valEl.textContent = `第 ${together} 天 ❤️`;
+        valEl.textContent = `第 ${together} 天 ♥`;
       }
     }
 
@@ -2171,6 +2131,11 @@
     // =========================================================
     // NAVIGATION & HELPERS
     // =========================================================
+    document.getElementById('cardViewer').addEventListener('close',()=>{
+      const card=document.getElementById('vinylCard3D');
+      card.classList.remove('is-flipped');
+      card.setAttribute('aria-label','查看卡片背面');
+    });
     function switchTab(tabName) {
       if(currentTab==='tracks' && tabName!=='tracks' && trackViewMode==='wall'){stopPhotos();trackStamp='';el('polaroidWall').replaceChildren()}
       currentTab=tabName;
@@ -2178,16 +2143,23 @@
       if(tabName==='tracks')renderTracks();
       document.querySelectorAll('.tab-panel').forEach((el) => el.classList.add('hidden'));
       document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+      if(document.getElementById('cardViewer').open)document.getElementById('cardViewer').close();
+      const group=({food:'tracks',coupons:'award'})[tabName]||tabName;
+      document.querySelectorAll('.subnav').forEach(bar=>{
+        bar.hidden=bar.dataset.group!==group;
+        bar.querySelectorAll('button').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.page===tabName)));
+      });
       const pill = document.getElementById('navLiquidPill');
       document.querySelectorAll('.nav-btn').forEach((btn) => {
-        if (btn.dataset.tab === tabName) {
+        if (btn.dataset.tab === group) {
+          btn.setAttribute('aria-current','page');
           btn.classList.remove('text-zinc-300/70');
           btn.classList.add('text-champagne');
           if (pill && btn.dataset.idx !== undefined) {
             pill.style.transform = `translateX(${Number(btn.dataset.idx) * 100}%)`;
           }
         } else {
-          btn.classList.remove('text-champagne');
+          btn.removeAttribute('aria-current');btn.classList.remove('text-champagne');
           btn.classList.add('text-zinc-300/70');
         }
       });

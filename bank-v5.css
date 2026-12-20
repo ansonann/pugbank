@@ -1,0 +1,587 @@
+/* Pug Bank • Lover Vinyl */
+body.vinyl-bg,
+body.reading-tracks {
+  background:
+    radial-gradient(ellipse at 50% 4%, #251d24, transparent 520px), #100f14;
+}
+#appShell {
+  padding-top: calc(var(--sat) + 64px);
+}
+#appShell header {
+  height: calc(var(--sat) + 64px);
+  background: #100f14;
+  border-color: #ffffff0b;
+}
+#appShell main {
+  padding-top: 12px;
+  padding-bottom: calc(var(--sab) + 102px);
+}
+#appShell main > .tab-panel:not(.hidden) > * + * {
+  margin-top: 12px;
+}
+#appShell .glass-card {
+  border-radius: 18px;
+  border-color: #ffffff15;
+  background-color: #1c1b21;
+}
+#appShell .liquid-dock {
+  border-radius: 26px;
+  border-color: #ffffff24;
+  background: #211f26f7;
+  box-shadow:
+    0 6px 22px #0008,
+    inset 0 1px #ffffff13;
+  padding: 5px;
+}
+.liquid-dock::before {
+  display: none;
+}
+.dock-five,
+.quick-row,
+.balances,
+.subnav:not([hidden]),
+.invite-actions {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.dock-five .nav-btn {
+  height: 53px;
+  gap: 4px;
+  color: #b6b2bc;
+}
+.dock-five .nav-btn[aria-current] {
+  color: #ffd69f;
+}
+.liquid-dock .nav-btn span {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+}
+.liquid-dock #navLiquidPill {
+  width: calc((100% - 10px) / 5);
+  left: 5px;
+  top: 5px;
+  bottom: 5px;
+  border-radius: 20px;
+  background: linear-gradient(125deg, #ffcd8226, #ef93891c);
+  box-shadow: none;
+  border-color: #ffddad20;
+  transition: transform 0.25s ease-out;
+}
+.dock-five .nav-btn svg,
+.quick-row svg {
+  width: 22px;
+  height: 22px;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.75;
+  fill: none;
+}
+#homeInviteDot,
+#diaryUnreadDot {
+  left: calc(50% + 8px);
+  top: 4px;
+  right: auto;
+  box-shadow: 0 0 0 2px #28232a;
+  background: #ff95b9;
+}
+.subnav:not([hidden]) {
+  grid-template-columns: 1fr 1fr;
+  margin: 0 0 12px;
+  background: #16151a;
+  padding: 4px;
+  border: 1px solid #ffffff12;
+  border-radius: 16px;
+}
+.subnav button,
+.expand-call,
+.quick-row button,
+#dogSound {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 41px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.subnav button {
+  color: #c7c1c9;
+  border-radius: 12px;
+}
+.subnav button[aria-pressed="true"] {
+  color: #ffdaab;
+  background: #3c302e;
+  box-shadow: 0 1px 4px #0003;
+}
+.subnav svg,
+.expand-call svg {
+  width: 17px;
+  height: 17px;
+}
+.vinyl-account {
+  border-radius: 23px;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 18px 20px;
+  background: linear-gradient(115deg, #ffe3b9 0%, #f5cca1 54%, #edaaa0 110%);
+  color: #321e20;
+  box-shadow:
+    inset 0 1px #fffa,
+    0 6px 20px #0002;
+}
+.vinyl-account:before {
+  content: "";
+  position: absolute;
+  z-index: -2;
+  right: -64px;
+  top: -82px;
+  width: 251px;
+  height: 251px;
+  border-radius: 50%;
+  background:
+    repeating-radial-gradient(circle, #5724241a 0 0.7px, transparent 1px 4px),
+    conic-gradient(
+      from 25deg,
+      #a1504233,
+      #fff4cc70,
+      #a2523e30,
+      #fdf3d755,
+      #aa60532a,
+      #fff0bd70,
+      #a1504233
+    );
+  mask-image: radial-gradient(circle, transparent 0 24%, #000 25%, #0006 72%);
+  transform: rotate(15deg);
+}
+.vinyl-account:after {
+  content: "";
+  position: absolute;
+  inset: 42% 0 0;
+  background: linear-gradient(0deg, #ffdbb686, transparent);
+  z-index: -1;
+}
+.since,
+.call-head,
+#cardViewer > div:first-child {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+#dayCounterLabel {
+  color: #724433;
+  font-weight: 600;
+  letter-spacing: 0.045em;
+  font-size: 11px;
+}
+#dayCounterValue {
+  letter-spacing: 0.01em;
+  color: #40211d;
+  line-height: 1.35;
+  font-size: 22px;
+  font-weight: 750;
+}
+.since button,
+.edit-dream {
+  border-radius: 14px;
+  min-height: 40px;
+  font-size: 13px;
+  padding: 0 12px;
+  font-weight: 600;
+}
+.since button {
+  background: #fff1df92;
+  color: #5a3127;
+  box-shadow: inset 0 0 0 1px #fff3;
+}
+.since button span {
+  margin-left: 3px;
+}
+.balances {
+  grid-template-columns: 1fr 1fr;
+  border-top: 1px solid #64291629;
+  padding-top: 13px;
+  margin-top: 13px;
+}
+.balances > div + div {
+  border-left: 1px solid #64291629;
+  padding-left: 17px;
+}
+.balances > div > div:first-child {
+  font-size: 13px;
+  font-weight: 550;
+  color: #653c2b;
+}
+#balMyPoints,
+#balPartnerPoints {
+  font-size: clamp(23px, 7vw, 30px);
+  line-height: 1.3;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+.balances span.text-xs {
+  color: #6d4532;
+  font-weight: 600;
+}
+#cardViewer {
+  margin: auto;
+  width: min(94%, 420px);
+  padding: 10px 16px 18px;
+  border-radius: 22px;
+  background: #1d1a20;
+  color: white;
+  border: 1px solid #ffe2a536;
+}
+#cardViewer::backdrop {
+  background: #09070cda;
+}
+#cardViewer button {
+  width: 44px;
+  height: 44px;
+  font-size: 25px;
+}
+#cardViewer .card-scene {
+  margin: 12px 0 16px;
+}
+#cardViewer p {
+  text-align: center;
+  font-size: 13px;
+  color: #d8cfc2;
+}
+.quick-row {
+  grid-template-columns: repeat(4, 1fr);
+  padding: 1px 0 4px;
+}
+.quick-row button {
+  flex-direction: column;
+  font-size: 13px;
+  min-height: 65px;
+  gap: 6px;
+}
+.quick-row button svg {
+  width: 41px;
+  height: 41px;
+  color: #ffcf9b;
+  padding: 10px;
+  background: #342a29;
+  border-radius: 15px;
+}
+.quick-row button:nth-child(2) svg,
+.quick-row button:nth-child(3) svg {
+  color: #ffadc1;
+  background: #38262f;
+}
+.quick-row button:active svg {
+  transform: scale(0.94);
+}
+#homeInvitationsBox > .glass-card,
+#tracksInvitationsBox > .glass-card {
+  padding: 13px 15px;
+  background: linear-gradient(130deg, #32212d, #221e26);
+  border-color: #ffb7c726;
+}
+.invite-actions {
+  grid-template-columns: 1.2fr 1.1fr 0.8fr;
+  gap: 7px;
+}
+.invite-actions button,
+#tab-tracks .grid button {
+  min-height: 40px;
+  font-size: 13px;
+  margin: 0 !important;
+}
+.invite-actions .decline {
+  color: #ddbbc9;
+}
+#fund {
+  padding: 14px 16px;
+}
+#fund > div:first-child > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+#fund > div:first-child > div > div:first-child {
+  font-size: 13px;
+  color: #f7ca98;
+}
+#fund > div + div {
+  margin-top: 8px;
+}
+#balJointFund {
+  margin: 0;
+  line-height: 1.25;
+}
+#dreamGoalTitle {
+  font-size: 13px;
+}
+.edit-dream {
+  background: #ffffff08;
+  color: #e3ccc2;
+}
+#callPartnerCard {
+  padding: 10px 14px;
+}
+#callPartnerBtn {
+  min-height: 42px;
+  box-shadow: none;
+  animation: none;
+  background: linear-gradient(125deg, #ffb4bd, #fad39f);
+}
+.expand-call {
+  color: #f3c4ce;
+}
+.expand-call[aria-expanded="true"] svg:last-child {
+  transform: rotate(180deg);
+}
+#callExtras > div:first-child {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin-bottom: 10px;
+}
+#callExtras button {
+  min-height: 38px;
+  font-size: 12px;
+}
+#tab-food details {
+  padding: 0 16px;
+}
+#tab-food summary {
+  min-height: 50px;
+  cursor: pointer;
+  gap: 8px;
+}
+#foodPoolCount {
+  margin-left: auto;
+}
+#tab-food summary:after {
+  content: "⌄";
+  color: var(--gold);
+}
+#tab-food details[open] summary:after {
+  transform: rotate(180deg);
+}
+#foodPoolChips {
+  padding-bottom: 14px;
+}
+#tab-tracks .glass-card:has(#trackProgressBar) > * + * {
+  margin-top: 8px;
+}
+#tab-tracks .date-archive {
+  min-height: 34px;
+}
+#tab-tracks #trackStatusFilters button {
+  min-height: 38px;
+}
+#tab-award > .glass-card:first-child {
+  padding: 13px 16px;
+}
+#tab-award > .glass-card:first-child > div {
+  font-size: 16px;
+}
+#presetTasksGrid {
+  gap: 7px;
+}
+#presetTasksGrid button {
+  padding: 10px 13px;
+}
+#tab-diary .diary-paper-card {
+  padding: 16px;
+}
+.diary-paper-card > div:first-child {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  text-align: left;
+}
+.diary-paper-card > div:first-child > div {
+  padding: 0;
+  margin: 0;
+}
+.diary-paper-card > div:first-child svg[width="132"] {
+  width: 76px;
+  height: 44px;
+}
+.diary-paper-card > div:first-child > div:last-child {
+  grid-column: 1/-1;
+  justify-content: space-between;
+  margin-top: 6px;
+}
+.diary-paper-card > div:first-child button {
+  min-height: 39px;
+  min-width: 28%;
+  font-size: 13px;
+}
+.diary-paper-card > div + div {
+  margin-top: 11px;
+}
+#diaryQuestionText {
+  font-size: 18px;
+  margin-top: 9px;
+}
+#diaryNotice:empty {
+  display: none;
+}
+#diaryAnswerInput {
+  min-height: 82px;
+}
+#tab-pet .dog-top {
+  margin: 0 0 11px;
+}
+#tab-pet .garden {
+  margin-top: 0 !important;
+  border-radius: 20px;
+}
+#dogSound {
+  color: var(--warm);
+  margin-left: auto;
+  width: 42px;
+  border-radius: 50%;
+  background: #ffffff0d;
+}
+#dogSound[aria-pressed="true"] .silent,
+#dogSound[aria-pressed="false"] .audible {
+  display: none;
+}
+#dogStage {
+  cursor: default;
+  touch-action: pan-y pinch-zoom;
+}
+#dogCanvas {
+  pointer-events: auto;
+}
+#dogCanvas svg.dog-fallback {
+  height: 100%;
+  width: 100%;
+  display: block;
+  stroke: none;
+  fill: inherit;
+}
+#dogSpeech {
+  padding: 6px 12px;
+  top: 4%;
+  max-width: 91%;
+}
+.touch-tip {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  color: #fff;
+  background: #201e1aca;
+  border-radius: 16px;
+  font-size: 11px;
+  line-height: 17px;
+  padding: 3px 10px;
+}
+#dogHour {
+  background: #201e1ac2;
+}
+#dogActions {
+  grid-template-columns: repeat(3, 1fr);
+  padding: 5px 9px 9px;
+  gap: 4px;
+}
+#dogActions button {
+  flex-direction: row;
+  min-height: 43px;
+  font-size: 13px;
+  gap: 7px;
+}
+#dogActions button svg {
+  width: 20px;
+  height: 20px;
+}
+.dog-row {
+  margin: 10px 0;
+}
+.dog-row button {
+  min-height: 44px;
+}
+.dog-status {
+  padding: 10px 0;
+}
+.dog-paper,
+.dog-feed {
+  padding: 11px 14px;
+  border-radius: 17px;
+}
+.dog-paper {
+  margin-bottom: 4px;
+}
+#demoBanner:not(.hidden) {
+  margin-inline: 16px;
+  padding: 4px 10px;
+  border: 0;
+  background: #332926;
+  color: #f0c9a4;
+}
+@media (max-width: 360px) {
+  .vinyl-account {
+    padding: 15px;
+  }
+  .since button {
+    padding: 0 8px;
+  }
+  #tab-pet .dog-top {
+    gap: 5px;
+  }
+  #tab-pet h2 {
+    font-size: 18px;
+  }
+  #dogAge {
+    font-size: 11px;
+  }
+  .dog-mini {
+    padding-inline: 8px;
+    font-size: 12px;
+  }
+  .dog-status {
+    margin: 0 9px;
+    font-size: 11px;
+  }
+  #dogSpeech {
+    font-size: 12px;
+  }
+  #dogActions button {
+    gap: 4px;
+  }
+  #dogActions button svg {
+    width: 17px;
+  }
+  #tab-tracks .grid button {
+    font-size: 12px;
+  }
+}
+#appShell main > .subnav:not([hidden]) {
+  margin: 0 0 12px;
+}
+#appShell main > .tab-panel:not(.hidden) > [id$="InvitationsBox"].hidden + * {
+  margin-top: 0;
+}
+#appShell .dock-five .nav-btn svg {
+  width: 21px;
+  height: 21px;
+  max-width: 22px;
+  max-height: 22px;
+}
+#dogStage .touch-tip {
+  left: 50%;
+  right: auto;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  bottom: 5px;
+  background: #20251ad4;
+  line-height: 16px;
+}
+#dogHour {
+  bottom: 5px;
+}
+#dogSpeech {
+  pointer-events: auto;
+}
+#dogCanvas svg.dog-fallback [data-zone] * {
+  pointer-events: visiblePainted;
+}
