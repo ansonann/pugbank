@@ -1,11 +1,11 @@
 // Bump the revision when changing the shell. Never store authentication or API responses.
 const scope = self.registration.scope;
 const prefix = 'pug-bank-vinyl:' + scope + ':';
-const revision = prefix + '20261221-shiba-6';
+const revision = prefix + '20261222-shiba-7';
 const url = path => new URL(path, scope).href;
 const entry = url('index.html');
 const assets = ['index.html','app.css','mobile-v2.css','manifest.json','config.js','deps.js',
-  'cloud.js','mobile-v6.js','pair.js','shiba-v6.js','glass-v6.js','voices.js','bank-v6.css','shiba.css','scene-v6.js','vendor/three.min.js','icon-192.png','icon-512.png','apple-touch-icon.png'].map(url);
+  'cloud.js','mobile-v6.js','pair.js','shiba-v7.js','glass-v6.js','voices.js','bank-v6.css','shiba.css','scene-v6.js','vendor/three.min.js','icon-192.png','icon-512.png','apple-touch-icon.png'].map(url);
 self.addEventListener('install', event => {
   event.waitUntil((async()=>{
     const cache = await caches.open(revision);
