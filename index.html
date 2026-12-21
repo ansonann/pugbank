@@ -22,10 +22,11 @@
   <script defer src="./config.js"></script>
   <script defer src="./deps.js"></script>
   <script defer src="./cloud.js"></script>
-  <script defer src="./mobile-v4.js"></script>
+  <script defer src="./mobile-v6.js"></script>
   <script defer src="./pair.js"></script>
   <script defer src="./voices.js"></script>
-  <script defer src="./shiba-v5.js"></script>
+  <script defer src="./shiba-v6.js"></script>
+  <script defer src="./glass-v6.js"></script>
   <style>
     :root {
       --sat: env(safe-area-inset-top, 0px);
@@ -195,85 +196,6 @@
       animation: fadeSlideUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
-    /* iOS Liquid Glass Floating Tab Bar */
-    .liquid-dock-wrap {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: calc(var(--sab) + 12px);
-      z-index: 45;
-      display: flex;
-      justify-content: center;
-      padding: 0 14px;
-      pointer-events: none;
-    }
-    .liquid-dock {
-      pointer-events: auto;
-      position: relative;
-      width: 100%;
-      max-width: 404px;
-      padding: 6px;
-      border-radius: 9999px;
-      background: linear-gradient(
-        165deg,
-        rgba(255, 255, 255, 0.16) 0%,
-        rgba(32, 32, 42, 0.44) 46%,
-        rgba(18, 18, 24, 0.56) 100%
-      );
-      backdrop-filter: blur(28px) saturate(200%) brightness(1.08);
-      -webkit-backdrop-filter: blur(28px) saturate(200%) brightness(1.08);
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      box-shadow:
-        inset 0 1.2px 0.8px rgba(255, 255, 255, 0.44),
-        inset 0 -1px 1px rgba(212, 154, 137, 0.18),
-        0 18px 42px -8px rgba(0, 0, 0, 0.82),
-        0 0 0 0.5px rgba(229, 193, 133, 0.16);
-      overflow: hidden;
-    }
-    .liquid-dock::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      border-radius: inherit;
-      background: radial-gradient(
-        ellipse 85% 45% at 50% 0%,
-        rgba(255, 255, 255, 0.22) 0%,
-        rgba(255, 255, 255, 0.03) 55%,
-        transparent 100%
-      );
-      pointer-events: none;
-    }
-    .liquid-active-pill {
-      position: absolute;
-      top: 6px;
-      bottom: 6px;
-      left: 6px;
-      width: calc((100% - 12px) / 7);
-      border-radius: 9999px;
-      background: linear-gradient(
-        155deg,
-        rgba(255, 255, 255, 0.24) 0%,
-        rgba(229, 193, 133, 0.18) 55%,
-        rgba(244, 114, 182, 0.12) 100%
-      );
-      border: 1px solid rgba(255, 255, 255, 0.3);
-      box-shadow:
-        inset 0 1px 1px rgba(255, 255, 255, 0.55),
-        inset 0 -1px 2px rgba(212, 154, 137, 0.25),
-        0 4px 16px rgba(0, 0, 0, 0.35);
-      transition: transform 0.46s cubic-bezier(0.32, 1.18, 0.45, 1);
-      pointer-events: none;
-      z-index: 1;
-    }
-    .liquid-nav-btn {
-      position: relative;
-      z-index: 2;
-      transition: color 0.25s ease, transform 0.18s ease;
-    }
-    .liquid-nav-btn:active {
-      transform: scale(0.92);
-    }
-
     /* Mobile 60fps Performance: Lightweight list card without expensive per-item backdrop-filter */
     .track-card {
       background: rgba(19, 19, 24, 0.94);
@@ -308,7 +230,7 @@
   </style>
   <link rel="stylesheet" href="./mobile-v2.css">
   <link rel="stylesheet" href="./shiba.css">
-  <link rel="stylesheet" href="./bank-v5.css">
+  <link rel="stylesheet" href="./bank-v6.css">
 <style>
     #diaryRepliesBox {display:grid;gap:9px}
     .pair-status {background:#e5c1850b;border:1px solid #e5c18538;border-radius:16px;padding:13px 15px}
@@ -888,13 +810,13 @@
   <div id="petError" role="status" hidden></div>
   <div class="garden">
     <div id="dogStage" role="button" tabindex="0" aria-label="摸摸柴柴，按 Enter 摸頭、空白鍵搔癢">
-      <div id="dogCanvas"></div><div id="dogSpeech" aria-live="polite">汪！等你回來好久了。</div>
+      <div id="dogCanvas"></div><div id="dogShield" aria-hidden="true" draggable="false"></div><div id="dogSpeech" aria-live="polite">汪！等你回來好久了。</div>
       <span id="dogHour"></span><span class="touch-tip">輕點摸頭 · 長按撒嬌</span><div id="dogFX"></div>
     </div>
     <div class="dog-status"><div><b id="dogMood">期待中</b><span id="dogClean"></span></div><div id="dogFood"></div></div>
     <div id="dogActions"></div>
   </div>
-  <div class="dog-feed"><div><h3>今天的狗糧</h3><div id="dogFed"></div></div>
+  <div class="dog-feed"><div><h3>今天的狗糧</h3><div id="dogFed"></div><div id="lastMeal"></div></div>
     <button class="dog-primary" onclick="Shiba.feed()"><svg viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/></svg>照片餵食</button>
   </div>
   <div class="dog-row">
@@ -907,7 +829,7 @@
 
     <!-- iOS Liquid Glass Floating Tab Bar (7 Tabs) -->
     <nav class="liquid-dock-wrap" aria-label="主導覽列"><div class="liquid-dock">
-      <div id="navLiquidPill" class="liquid-active-pill"></div>
+      <div id="navLiquidPill" class="liquid-active-pill" aria-hidden="true"><div class="glass-lens"></div></div>
       <div class="dock-five"><button onclick="switchTab('home')" aria-current="page" data-tab="home" data-idx="0" class="nav-btn liquid-nav-btn flex flex-col items-center justify-center gap-0.5 py-2 text-champagne">
             <i data-lucide="credit-card" class="w-[19px] h-[19px]"></i>
             <span class="text-[10px] font-semibold tracking-wide">首頁</span>
@@ -1111,7 +1033,7 @@
 
       <!-- Photo Upload Preview -->
       <div>
-        <label class="block text-xs text-zinc-400 mb-1.5">上傳合照或紀念照（選填，會自動壓縮）</label>
+        <label class="block text-xs text-zinc-400 mb-1.5">上傳合照或紀念照（選填）</label>
         <label class="block w-full rounded-2xl border border-dashed border-zinc-700 hover:border-champagne/60 bg-zinc-950/70 p-3 text-center cursor-pointer transition">
           <input id="memoryPhotoInput" type="file" accept="image/*" class="hidden" onchange="handleMemoryPhotoSelect(event)" />
           <div id="memoryPhotoPreviewWrap" class="hidden">
@@ -2156,7 +2078,7 @@
           btn.classList.remove('text-zinc-300/70');
           btn.classList.add('text-champagne');
           if (pill && btn.dataset.idx !== undefined) {
-            pill.style.transform = `translateX(${Number(btn.dataset.idx) * 100}%)`;
+            pill.parentElement.style.setProperty("--chosen",btn.dataset.idx);
           }
         } else {
           btn.removeAttribute('aria-current');btn.classList.remove('text-champagne');
