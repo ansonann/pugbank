@@ -22,10 +22,10 @@
   <script defer src="./config.js"></script>
   <script defer src="./deps.js"></script>
   <script defer src="./cloud.js"></script>
-  <script defer src="./mobile-v6.js"></script>
+  <script defer src="./mobile-v8.js"></script>
   <script defer src="./pair.js"></script>
   <script defer src="./voices.js"></script>
-  <script defer src="./shiba-v7.js"></script>
+  <script defer src="./shiba-v8.js"></script>
   <script defer src="./glass-v6.js"></script>
   <style>
     :root {
@@ -229,7 +229,7 @@
     }
   </style>
   <link rel="stylesheet" href="./mobile-v2.css">
-  <link rel="stylesheet" href="./shiba.css">
+  <link rel="stylesheet" href="./shiba-v8.css">
   <link rel="stylesheet" href="./bank-v6.css">
 <style>
     #diaryRepliesBox {display:grid;gap:9px}
@@ -804,7 +804,7 @@
       </div>
 
 <section id="tab-pet" class="tab-panel hidden">
-  <div class="dog-top"><div><h2>柴柴的小院</h2><p id="dogAge">正在回家…</p></div>
+  <div class="dog-top"><div><h2><button id="dogEdit" type="button" onclick="Shiba.rename()" aria-label="幫柴柴取名" disabled><span id="dogName">柴柴</span><span class="name-suffix">的小院</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l5 5M4 16l12-12a2.8 2.8 0 014 4L8 20l-5 1z"/></svg></button></h2><p id="dogAge">正在回家…</p></div>
   <button id="dogSound" type="button"><svg viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3z"/><path class="audible" d="M16 8q4 4 0 8M19 5q7 7 0 14"/><path class="silent" d="M16 9l6 6m0-6-6 6"/></svg></button>
   <button class="dog-mini" onclick="Shiba.diary()"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="4"/><path d="M7 3v4m10-4v4M3 10h18M8 15h2m4 0h2"/></svg>狗糧日記</button></div>
   <div id="petError" role="status" hidden></div>
@@ -820,7 +820,7 @@
     <button class="dog-primary" onclick="Shiba.feed()"><svg viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/></svg>照片餵食</button>
   </div>
   <div class="dog-row">
-    <button onclick="Shiba.shop()"><svg viewBox="0 0 24 24"><path d="M4 10v11h16V10M2 10l3-7h14l3 7a3.3 3.3 0 0 1-6.7 0 3.3 3.3 0 0 1-6.6 0A3.3 3.3 0 0 1 2 10ZM9 21v-6h6v6"/></svg>柴柴小舖</button>
+    <button onclick="Shiba.shop()"><svg viewBox="0 0 24 24"><path d="M4 10v11h16V10M2 10l3-7h14l3 7a3.3 3.3 0 0 1-6.7 0 3.3 3.3 0 0 1-6.6 0A3.3 3.3 0 0 1 2 10ZM9 21v-6h6v6"/></svg><span id="dogStoreLabel">柴柴小舖</span></button>
     <button onclick="Shiba.guide()"><svg viewBox="0 0 24 24"><path d="M12 21C1 14-1 7 5 4c3-1 5 0 7 3 2-3 4-4 7-3 6 3 4 10-7 17Z"/></svg>成長手冊</button>
   </div>
   <div class="dog-paper"><div><span>本週約會提案</span><p id="dogIdea">等我去散個步…</p></div><button id="dogInvite" onclick="Shiba.invite()">邀約 →</button></div>
@@ -1132,7 +1132,7 @@
     <div class="w-full max-w-sm rounded-3xl p-6 border border-loverpink/45 text-center space-y-4 call-modal-card">
       <div id="callDog"><span id="incomingCallEmoji">🐕</span></div>
       <div class="space-y-1.5">
-        <div class="text-[10px] tracking-[0.22em] uppercase text-loverpink font-semibold">LOVE CALL · 柴柴來傳話</div>
+        <div class="text-[10px] tracking-[0.22em] uppercase text-loverpink font-semibold">LOVE CALL · 狗狗來傳話</div>
         <h3 id="incomingCallTitle" class="text-lg font-bold text-zinc-100">小狐狸 正在呼叫你！</h3>
         <p id="incomingCallBody" class="text-sm text-zinc-200 leading-relaxed pt-1">對方想你了！快找找他聊天 🥺</p>
         <div id="incomingCallTime" class="text-[11px] text-zinc-400"></div>

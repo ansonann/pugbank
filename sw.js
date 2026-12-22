@@ -1,11 +1,11 @@
 // Bump the revision when changing the shell. Never store authentication or API responses.
 const scope = self.registration.scope;
 const prefix = 'pug-bank-vinyl:' + scope + ':';
-const revision = prefix + '20261222-shiba-7';
+const revision = prefix + '20261222-shiba-8';
 const url = path => new URL(path, scope).href;
 const entry = url('index.html');
 const assets = ['index.html','app.css','mobile-v2.css','manifest.json','config.js','deps.js',
-  'cloud.js','mobile-v6.js','pair.js','shiba-v7.js','glass-v6.js','voices.js','bank-v6.css','shiba.css','scene-v6.js','vendor/three.min.js','icon-192.png','icon-512.png','apple-touch-icon.png'].map(url);
+  'cloud.js','mobile-v8.js','pair.js','shiba-v8.js','glass-v6.js','voices.js','bank-v6.css','shiba-v8.css','scene-v6.js','vendor/three.min.js','icon-192.png','icon-512.png','apple-touch-icon.png'].map(url);
 self.addEventListener('install', event => {
   event.waitUntil((async()=>{
     const cache = await caches.open(revision);
@@ -52,11 +52,11 @@ self.addEventListener('push',event=>{
    let info={};
    try{info=event.data.json()||{}}catch{}
    const tab=['home','award','coupons','tracks','food','diary','pet'].includes(info.tab)?info.tab:'home';
-   const isCall=info.kind==='call' || (typeof info.title==='string' && info.title.includes('呼叫'));
+   const isCall=info.kind==='call' || (tab!=='pet' && typeof info.title==='string' && info.title.includes('呼叫'));
    await self.registration.showNotification(info.title||'小巴銀行',{
      body:info.body||'你有一則新通知，點開查看。',icon:url('icon-192.png'),
      badge:url('icon-192.png'),
-     tag:isCall?'pug-call':tab==='pet'?'pug-fed-reminder':'pug-'+(info.id||Date.now()),
+     tag:isCall?'pug-call':'pug-'+(info.id||Date.now()),
      data:{tab,id:info.id,kind:info.kind||''},
      vibrate:isCall?[220,100,220,100,350]:[140,60,140],
      lang:'zh-Hant-TW',
